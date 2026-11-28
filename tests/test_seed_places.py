@@ -20,10 +20,10 @@ plan = seed_places.validate(seed_places.expand(seed_places.load_plan(Path(__file
 codes, names = [p["code"] for p in plan], [p["name"] for p in plan]
 assert len(codes) == len(set(codes)) and len(names) == len(set(names))
 assert all(seed_places.CODE.fullmatch(code) for code in codes)
-assert "ARM1-L-S1" in codes and "SOLDA-D-R-S3" in codes
-cabinet_codes = {f"ARM{i}" for i in range(1, 5)} | {f"SOLDA-{c}" for c in "ABCD"}
-assert sum(1 for p in plan if p["code"] in cabinet_codes) == 8
-assert {"STORE2", "B2-UNMAPPED"} <= set(codes)
+assert "ARM1-L" in codes and "SOLDA-B-R" in codes and not any("-S" in c for c in codes)
+cabinet_codes = {f"ARM{i}" for i in range(1, 5)} | {f"SOLDA-{c}" for c in "AB"}
+assert sum(1 for p in plan if p["code"] in cabinet_codes) == 6
+assert {"LEJ", "PHC", "BOOTH", "STORE", "B2-UNMAPPED"} <= set(codes)
 known = {p["code"] for p in plan} | {p["code"] for p in seed_places.KNOWN_EXISTING}
 assert all(p["parent"] is None or p["parent"] in known for p in plan)
 new, same, conflicts = seed_places.diff(plan, seed_places.KNOWN_EXISTING)
@@ -40,5 +40,5 @@ assert seed_places.can_apply(conflicts)
 
 sql = seed_places.apply_sql(new)
 assert "on conflict (code) do nothing" in sql and "delete" not in sql.lower() and "update" not in sql.lower()
-assert sql.index("'ARM1'") < sql.index("'ARM1-L'") < sql.index("'ARM1-L-S1'")
+assert sql.index("'STORE'") < sql.index("'ARM1'") < sql.index("'ARM1-L'")
 print("ok")

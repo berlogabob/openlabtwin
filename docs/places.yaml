@@ -1,92 +1,70 @@
-# DRAFT - CONFIRM shelf counts before running scripts/seed_places.py --apply
-# CONFIRM main storage room is R15; existing R15-L/R15-R cabinets are left untouched.
+# Confirmed with the owner 2026-11-28. One zone, "Lab. e Estudo de Jogos - Tech Lab":
+# Tech Lab (existing LAB) and Physical Computing, with the tech booth and the main
+# storage as a separator in the middle; a free passage, so moving between them never
+# leaves the zone. R15 is a separate office (gabinete), not the main storage.
+# Later, after the reorganisation: shelves inside the cabinets, Solda open shelves,
+# and the boxes from docs/boxes-draft.md.
 places:
-  - code: STORE2
-    name: Storage room between TechLab and Physical Computing
+  - code: LEJ
+    name: Lab. e Estudo de Jogos - Tech Lab (zone)
     kind: room
     tier: null
     parent: null
+  - code: PHC
+    name: Physical Computing
+    kind: room
+    tier: null
+    parent: LEJ
+  - code: BOOTH
+    name: Tech booth
+    kind: room
+    tier: null
+    parent: LEJ
+  - code: STORE
+    name: Main storage (between Tech Lab and Physical Computing)
+    kind: room
+    tier: null
+    parent: LEJ
   - code: B2-UNMAPPED
     name: Downstairs storage (unmapped)
     kind: storage
     tier: long
     parent: B2
 
-  - code: R15-BOX-CABLES
-    name: Box, cables and power cords
-    kind: storage
-    tier: fast
-    parent: R15 # CONFIRM which shelf
-  - code: R15-BOX-NET
-    name: Box, adapters and network
-    kind: storage
-    tier: fast
-    parent: R15 # CONFIRM which shelf
-  - code: R15-BOX-PERIPH
-    name: Box, mice and keyboards
-    kind: storage
-    tier: fast
-    parent: R15 # CONFIRM which shelf
-  - code: R15-BOX-MCU
-    name: Box, microcontrollers and electronics
-    kind: storage
-    tier: fast
-    parent: R15 # CONFIRM which shelf
-
 cabinets:
   - code: ARM1
     name: Armario 1
-    parent: R15
+    parent: STORE
     tier: fast
     doors: [L, R]
-    shelves: 3 # CONFIRM shelves per door
-    note: Floor cabinet, 2 locking doors
+    note: Floor cabinet, 2 doors, 1 lock for both
   - code: ARM2
     name: Armario 2
-    parent: R15
+    parent: STORE
     tier: fast
     doors: [L, R]
-    shelves: 3 # CONFIRM shelves per door
-    note: Floor cabinet, 2 locking doors
+    note: Floor cabinet, 2 doors, 1 lock for both
   - code: ARM3
     name: Armario 3
-    parent: R15
+    parent: STORE
     tier: fast
     doors: [L, R]
-    shelves: 3 # CONFIRM shelves per door
-    note: Floor cabinet, 2 locking doors
+    note: Floor cabinet, 2 doors, 1 lock for both
   - code: ARM4
     name: Armario 4
-    parent: R15
+    parent: STORE
     tier: fast
     doors: [L, R]
-    shelves: 3 # CONFIRM shelves per door
-    note: Floor cabinet, 2 locking doors
+    note: Floor cabinet, 2 doors, 1 lock for both
   - code: SOLDA-A
     name: Solda A
-    parent: R15
+    parent: LAB
     tier: fast
     doors: [L, R]
-    shelves: 3 # CONFIRM shelves per door
-    note: Hanging cabinet, 2 doors, 1 lock
+    note: 2 doors, each with its own lock and key; open shelves too
   - code: SOLDA-B
     name: Solda B
-    parent: R15
+    parent: LAB
     tier: fast
     doors: [L, R]
-    shelves: 3 # CONFIRM shelves per door
-    note: Hanging cabinet, 2 doors, 1 lock
-  - code: SOLDA-C
-    name: Solda C
-    parent: R15
-    tier: fast
-    doors: [L, R]
-    shelves: 3 # CONFIRM shelves per door
-    note: Hanging cabinet, 2 doors, 1 lock
-  - code: SOLDA-D
-    name: Solda D
-    parent: R15
-    tier: fast
-    doors: [L, R]
-    shelves: 3 # CONFIRM shelves per door
-    note: Hanging cabinet, 2 doors, 1 lock
+    note: 2 doors, each with its own lock and key; open shelves too
