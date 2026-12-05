@@ -88,6 +88,62 @@ void main() {
     await t.pumpAndSettle();
     expect(written, [expected('issue', from: 1, person: 2, asset: 4)]);
   });
+  testWidgets('hand out with course', (t) async {
+    List<Rec>? written;
+    await t.pumpWidget(
+      MaterialApp(
+        home: AssetPage(
+          refs: refs,
+          asset: refs.assets.first,
+          loadPlaces: () async => [
+            {'asset_id': 4, 'place_id': 1},
+          ],
+          loadHistory: () async => [],
+          save: (rows) async {
+            written = rows;
+          },
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Hand out'));
+    await t.pumpAndSettle();
+    await choose(t, 'Person', 'Ana');
+    await t.enterText(
+      find.widgetWithText(TextField, 'Course (optional)'),
+      ' Design 2 ',
+    );
+    await t.tap(find.text('Confirm'));
+    await t.pumpAndSettle();
+    expect(written, [
+      {...expected('issue', from: 1, person: 2, asset: 4), 'course': 'Design 2'},
+    ]);
+  });
+  testWidgets('hand out without course omits the key', (t) async {
+    List<Rec>? written;
+    await t.pumpWidget(
+      MaterialApp(
+        home: AssetPage(
+          refs: refs,
+          asset: refs.assets.first,
+          loadPlaces: () async => [
+            {'asset_id': 4, 'place_id': 1},
+          ],
+          loadHistory: () async => [],
+          save: (rows) async {
+            written = rows;
+          },
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Hand out'));
+    await t.pumpAndSettle();
+    await choose(t, 'Person', 'Ana');
+    await t.tap(find.text('Confirm'));
+    await t.pumpAndSettle();
+    expect(written!.single.containsKey('course'), isFalse);
+  });
   testWidgets('tagged take back uses last shelf', (t) async {
     List<Rec>? written;
     await t.pumpWidget(
@@ -160,7 +216,6 @@ void main() {
       refs.assets,
       9,
     );
-    List<Rec>? written;
     await t.pumpWidget(
       MaterialApp(
         home: ItemPage(
@@ -177,9 +232,6 @@ void main() {
             <Rec>[],
             <Rec>[],
           ),
-          save: (rows) async {
-            written = rows;
-          },
         ),
       ),
     );

@@ -63,6 +63,7 @@ Future<bool> everydayMovement(
   int? person = location?['person_id'] as int? ??
       (action == 'Take back' && holders.length == 1 ? holders.single : null);
   final qty = TextEditingController(text: '1');
+  final course = TextEditingController();
   var saving = false;
   final result = await showDialog<bool>(
     context: context,
@@ -185,6 +186,13 @@ Future<bool> everydayMovement(
                       child: const Text('Add person'),
                     ),
                 ],
+                if (action == 'Hand out')
+                  TextField(
+                    controller: course,
+                    decoration: const InputDecoration(
+                      labelText: 'Course (optional)',
+                    ),
+                  ),
                 if (asset == null)
                   TextField(
                     controller: qty,
@@ -223,6 +231,9 @@ Future<bool> everydayMovement(
                           byStaff: refs.me,
                           assetId: asset?['id'] as int?,
                         );
+                        if (action == 'Hand out' && course.text.trim().isNotEmpty) {
+                          row['course'] = course.text.trim();
+                        }
                         set(() => saving = true);
                         await (save ?? addMovements)([row]);
                         if (dialog.mounted) Navigator.pop(dialog, true);
