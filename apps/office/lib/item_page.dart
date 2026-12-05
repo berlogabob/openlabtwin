@@ -55,7 +55,13 @@ Future<bool> everydayMovement(
       ? (history.where((h) => h['kind'] == 'issue').firstOrNull?['from_place']
             as int?)
       : null;
-  int? person = location?['person_id'] as int?;
+  final holders = loans
+      .where((l) => l['item_id'] == item['id'] && (l['qty'] as num) > 0)
+      .map((l) => l['person_id'] as int?)
+      .toSet();
+  // One holder means nothing to ask (user 2026-12-04).
+  int? person = location?['person_id'] as int? ??
+      (action == 'Take back' && holders.length == 1 ? holders.single : null);
   final qty = TextEditingController(text: '1');
   var saving = false;
   final result = await showDialog<bool>(

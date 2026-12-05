@@ -117,6 +117,78 @@ void main() {
     await t.pumpAndSettle();
     expect(written, [expected('return', to: 1, person: 2, asset: 4)]);
   });
+  testWidgets('untagged take back preselects the single holder', (t) async {
+    List<Rec>? written;
+    await t.pumpWidget(
+      MaterialApp(
+        home: ItemPage(
+          refs: refs,
+          item: refs.items.first,
+          loader: () async => (
+            [
+              {'item_id': 3, 'place_id': 1, 'qty': 5},
+            ],
+            [
+              {'item_id': 3, 'person_id': 2, 'qty': 1},
+            ],
+            <Rec>[],
+            <Rec>[],
+          ),
+          save: (rows) async {
+            written = rows;
+          },
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Take back'));
+    await t.pumpAndSettle();
+    await choose(t, 'To', 'S1 · Shelf');
+    await t.tap(find.text('Confirm'));
+    await t.pumpAndSettle();
+    expect(written, [expected('return', to: 1, person: 2)]);
+  });
+  testWidgets('untagged take back with two holders leaves the holder empty', (t) async {
+    final refsWithRui = Refs(
+      refs.places,
+      [
+        ...refs.people,
+        {'id': 6, 'name': 'Rui'},
+      ],
+      refs.orgs,
+      refs.items,
+      refs.assets,
+      9,
+    );
+    List<Rec>? written;
+    await t.pumpWidget(
+      MaterialApp(
+        home: ItemPage(
+          refs: refsWithRui,
+          item: refs.items.first,
+          loader: () async => (
+            [
+              {'item_id': 3, 'place_id': 1, 'qty': 5},
+            ],
+            [
+              {'item_id': 3, 'person_id': 2, 'qty': 1},
+              {'item_id': 3, 'person_id': 6, 'qty': 1},
+            ],
+            <Rec>[],
+            <Rec>[],
+          ),
+          save: (rows) async {
+            written = rows;
+          },
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Take back'));
+    await t.pumpAndSettle();
+    final holder = t.widget<TextField>(find.widgetWithText(TextField, 'Holder'));
+    expect(holder.controller?.text, isEmpty);
+  });
   testWidgets('untagged move of five', (t) async {
     List<Rec>? written;
     await t.pumpWidget(
