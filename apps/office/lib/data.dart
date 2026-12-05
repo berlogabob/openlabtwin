@@ -37,7 +37,7 @@ class Refs {
 Future<Refs> loadRefs() async {
   final r = await Future.wait([
     db.from('places').select(placeCols).order('name'),
-    db.from('people').select('id,name,kind,email').order('name'),
+    db.from('people').select('id,name,kind,email,student_number').order('name'),
     db.from('organizations').select('id,name').order('name'),
     db.from('items').select('id,name,kind,note,lendable').isFilter('merged_into', null).order('name'),
     db.from('assets').select('id,item_id,tag,serial,condition').order('tag'),
@@ -58,6 +58,24 @@ Future<(List<Rec>, List<Rec>, List<Rec>)> reportSource(String from, String to) a
     db.from('movements').select('activity_id,kind,qty,item_id').inFilter('activity_id', ids).inFilter('kind', ['issue', 'return']),
   ]);
   return (activities, rows[0], rows[1]);
+}
+
+/// Every movement in [from, to] (yyyy-mm-dd, inclusive), oldest first, plus the purpose of the
+/// activities they belong to (for the course column).
+Future<(List<Rec>, List<Rec>)> movementsIn(String from, String to) async {
+  final end = DateTime.parse(to).add(const Duration(days: 1)).toIso8601String().substring(0, 10);
+  final moves = <Rec>[];
+  for (var i = 0; ; i += 1000) {
+    final page = await db.from('movements')
+        .select('id,at,kind,item_id,asset_id,qty,from_place,to_place,person_id,activity_id,by_staff,note,course')
+        .gte('at', from).lt('at', end).order('at').range(i, i + 999);
+    moves.addAll(page);
+    if (page.length < 1000) break;
+  }
+  final ids = {for (final m in moves) if (m['activity_id'] != null) m['activity_id'] as int}.toList();
+  if (ids.isEmpty) return (moves, <Rec>[]);
+  final activities = await db.from('activities').select('id,purpose').inFilter('id', ids);
+  return (moves, activities);
 }
 
 const placeCols = 'id,name,iade_name,kind,tier,parent_id,code,counted_at';
