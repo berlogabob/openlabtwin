@@ -368,4 +368,176 @@ void main() {
     expect(csv.contains('2,1,1'), isTrue);
     expect(csv.contains('2.0'), isFalse);
   });
+
+  group('movement rows', () {
+    final movementPeople = [
+      {'id': 1, 'name': 'Ana Silva', 'student_number': 'S-104'},
+      {'id': 2, 'name': 'Luis, "Lu"', 'student_number': 'S-205'},
+      {'id': 3, 'name': 'Morgan Staff', 'student_number': ''},
+    ];
+
+    test('courseOf extracts a trimmed course line', () {
+      expect(courseOf('For a class: Design 2'), 'Design 2');
+      expect(
+        courseOf('Workshop\nFor a class:  Robotics 101  \nRoom 4'),
+        'Robotics 101',
+      );
+      expect(courseOf(null), isNull);
+      expect(courseOf(''), isNull);
+      expect(courseOf('For another class: Design 2'), isNull);
+    });
+
+    test('builds issue and return rows in move order with resolved fields', () {
+      final rows = movementRows(
+        [
+          {
+            'at': '2026-03-15T09:30:00Z',
+            'kind': 'issue',
+            'item_id': 10,
+            'asset_id': 50,
+            'qty': 2.0,
+            'from_place': 7,
+            'to_place': 8,
+            'person_id': 1,
+            'by_staff': 3,
+            'activity_id': 90,
+            'purpose': 'For a class: Ignored purpose',
+            'course': 'Chosen course',
+            'note': 'Bring to class',
+          },
+          {
+            'at': '2026-03-16T10:00:00Z',
+            'kind': 'return',
+            'item_id': 11,
+            'asset_id': null,
+            'qty': 1.5,
+            'from_place': 8,
+            'to_place': 7,
+            'person_id': 999,
+            'by_staff': null,
+            'activity_id': 91,
+            'purpose': 'For a class: Physics',
+            'course': '',
+            'note': null,
+          },
+          {
+            'at': '2026-03-17',
+            'kind': 'issue',
+            'item_id': 99,
+            'qty': 1,
+            'from_place': null,
+            'to_place': 999,
+            'activity_id': null,
+          },
+        ],
+        people: movementPeople,
+        placeNames: {7: 'Store', 8: 'Room 2'},
+        itemNames: itemNames,
+        assets: [
+          {'id': 50, 'tag': 'ASSET-50'},
+        ],
+        activities: [
+          {'id': 90, 'purpose': 'For a class: Activity course'},
+          {'id': 91, 'purpose': 'Project\nFor a class: Physics\nOther'},
+        ],
+      );
+
+      expect(rows, hasLength(3));
+      expect(rows[0], {
+        'date': '2026-03-15',
+        'kind': 'issue',
+        'item': 'Laser cutter',
+        'tag': 'ASSET-50',
+        'qty': '2',
+        'from': 'Store',
+        'to': 'Room 2',
+        'student_number': 'S-104',
+        'person': 'Ana Silva',
+        'course': 'Chosen course',
+        'staff': 'Morgan Staff',
+        'note': 'Bring to class',
+      });
+      expect(rows[1], {
+        'date': '2026-03-16',
+        'kind': 'return',
+        'item': 'Oscilloscope',
+        'tag': '',
+        'qty': '1.5',
+        'from': 'Room 2',
+        'to': 'Store',
+        'student_number': '',
+        'person': '?',
+        'course': 'Physics',
+        'staff': '',
+        'note': '',
+      });
+      expect(rows[2], {
+        'date': '2026-03-17',
+        'kind': 'issue',
+        'item': '?',
+        'tag': '',
+        'qty': '1',
+        'from': '',
+        'to': '',
+        'student_number': '',
+        'person': '',
+        'course': '',
+        'staff': '',
+        'note': '',
+      });
+    });
+
+    test('filterRows applies each filter and combines them with AND', () {
+      final rows = [
+        {
+          'item': 'Laser cutter', 'person': 'Ana Silva',
+          'student_number': 'S-104', 'from': 'Store', 'to': 'Room 2',
+          'kind': 'issue', 'course': 'Design 2',
+        },
+        {
+          'item': 'Oscilloscope', 'person': 'Luis Costa',
+          'student_number': 'S-205', 'from': 'Room 2', 'to': 'Store',
+          'kind': 'return', 'course': 'Physics',
+        },
+        {
+          'item': 'Laser cutter', 'person': 'Ana Silva',
+          'student_number': 'S-104', 'from': 'Room 2', 'to': '',
+          'kind': 'return', 'course': '',
+        },
+      ];
+      expect(filterRows(rows, item: 'Laser cutter'), [rows[0], rows[2]]);
+      expect(filterRows(rows, person: 'Ana Silva'), [rows[0], rows[2]]);
+      expect(filterRows(rows, person: 'S-205'), [rows[1]]);
+      expect(filterRows(rows, place: 'Store'), [rows[0], rows[1]]);
+      expect(filterRows(rows, kind: 'return'), [rows[1], rows[2]]);
+      expect(filterRows(rows, course: 'SIGN'), [rows[0]]);
+      expect(
+        filterRows(
+          rows,
+          item: 'Laser cutter',
+          person: 'S-104',
+          place: 'Store',
+          kind: 'issue',
+          course: 'design',
+        ),
+        [rows[0]],
+      );
+      expect(filterRows(rows, item: '', person: null, course: ''), rows);
+      expect(filterRows(rows, course: 'design'), [rows[0]]);
+    });
+
+    test('movement CSV uses movement columns and quotes fields', () {
+      expect(movementColumns, [
+        'date', 'kind', 'item', 'tag', 'qty', 'from', 'to',
+        'student_number', 'person', 'course', 'staff', 'note',
+      ]);
+      final csv = reportCsv([
+        {'student_number': 'S-205', 'person': 'Luis, "Lu"'},
+      ], columns: movementColumns);
+      final lines = csv.split('\n');
+      expect(lines.first, movementColumns.join(','));
+      expect(lines.first.indexOf('student_number'), lessThan(lines.first.indexOf('person')));
+      expect(lines[1], ',,,,,,,S-205,"Luis, ""Lu""",,,');
+    });
+  });
 }
