@@ -181,12 +181,18 @@ List<Map<String, dynamic>> filterRows(
   return rows.where((row) {
     if (item != null && item.isNotEmpty && row['item'] != item) return false;
     if (person != null && person.isNotEmpty &&
-        row['person'] != person && row['student_number'] != person) return false;
+        row['person'] != person && row['student_number'] != person) {
+      return false;
+    }
     if (place != null && place.isNotEmpty &&
-        row['from'] != place && row['to'] != place) return false;
+        row['from'] != place && row['to'] != place) {
+      return false;
+    }
     if (kind != null && kind.isNotEmpty && row['kind'] != kind) return false;
     if (courseFilter != null && courseFilter.isNotEmpty &&
-        !(row['course'] as String? ?? '').toLowerCase().contains(courseFilter.toLowerCase())) return false;
+        !(row['course'] as String? ?? '').toLowerCase().contains(courseFilter.toLowerCase())) {
+      return false;
+    }
     return true;
   }).toList();
 }

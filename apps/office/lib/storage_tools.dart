@@ -6,6 +6,7 @@ import 'places.dart';
 import 'pairing_screen.dart';
 import 'archive_screen.dart';
 import 'usage_screen.dart';
+import 'movements_report_screen.dart';
 
 class StorageTools extends StatelessWidget {
   const StorageTools({super.key, required this.refs});
@@ -54,6 +55,15 @@ class StorageTools extends StatelessWidget {
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute<void>(builder: (_) => UsageScreen(refs: refs)),
+          ),
+        ),
+        ListTile(
+          title: const Text('Loans & movements report'),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => MovementsReportScreen(refs: refs),
+            ),
           ),
         ),
       ],
