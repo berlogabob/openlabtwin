@@ -1,0 +1,13 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(5);
+insert into items (name, kind) values ('Course test item', 'portable');
+insert into places (name, kind, tier) values ('Course test shelf', 'storage', 'fast');
+insert into people (name, kind) values ('Course test borrower', 'student');
+select has_column('public', 'movements', 'course', 'movement course exists');
+select lives_ok($$insert into movements (item_id, qty, from_place, person_id, kind, course) values ((select id from items where name = 'Course test item'), 1, (select id from places where name = 'Course test shelf'), (select id from people where name = 'Course test borrower'), 'issue', 'Design 2')$$, 'issue with course inserts');
+select throws_ok($$insert into movements (item_id, qty, from_place, person_id, kind, course) values ((select id from items where name = 'Course test item'), 1, (select id from places where name = 'Course test shelf'), (select id from people where name = 'Course test borrower'), 'issue', '  ')$$, '23514', null, 'blank course rejected');
+select lives_ok($$insert into movements (item_id, qty, from_place, person_id, kind) values ((select id from items where name = 'Course test item'), 1, (select id from places where name = 'Course test shelf'), (select id from people where name = 'Course test borrower'), 'issue')$$, 'issue without course inserts');
+select ok(not has_table_privilege('anon', 'public.movements', 'select'), 'anon cannot select');
+select * from finish();
+rollback;
