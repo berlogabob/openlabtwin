@@ -43,6 +43,8 @@ jobs:
 
   deploy:
     needs: sync
+    # A refused scrape must not block app deploys: main still holds the last good data (OLT.6).
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
