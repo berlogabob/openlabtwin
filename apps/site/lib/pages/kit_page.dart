@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
+import 'package:universal_web/web.dart' as web;
 
 import '../book.dart';
 import '../calendar.dart';
@@ -78,7 +79,7 @@ class KitPageState extends State<KitPage> {
   }
 
   Component _field(String caption, String value, void Function(String) set, {InputType type = InputType.text}) =>
-      label([.text(caption), input<String>(type: type, value: value, onInput: (v) => setState(() => set(v)))]);
+      label([.text(caption), input<String>(type: type, value: value, events: {'input': (e) => setState(() => set((e.target as web.HTMLInputElement).value))})]);
 
   /// The quantity inside an item's chip.
   Component _qty(String itemName) {

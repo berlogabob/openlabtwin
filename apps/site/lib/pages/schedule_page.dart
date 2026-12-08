@@ -252,11 +252,11 @@ class SchedulePageState extends State<SchedulePage> {
           if (f.view == 'list') ...[
             label(classes: 'date-field', [
               .text('From'),
-              input<String>(type: InputType.date, value: f.from, onInput: (v) => _update(() => f.from = v)),
+              input<String>(type: InputType.date, value: f.from, events: {'input': (e) => _update(() => f.from = (e.target as web.HTMLInputElement).value)}),
             ]),
             label(classes: 'date-field', [
               .text('To'),
-              input<String>(type: InputType.date, value: f.to, onInput: (v) => _update(() => f.to = v)),
+              input<String>(type: InputType.date, value: f.to, events: {'input': (e) => _update(() => f.to = (e.target as web.HTMLInputElement).value)}),
             ]),
           ],
         ]),
