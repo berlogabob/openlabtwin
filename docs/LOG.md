@@ -4,6 +4,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 
 ## 2026-12-11 (Friday)
 
+- Timetable sync stuck since Dec 9: on Dec 8 a wrong IADE index (1926 pages, other campuses) reached `lessons` (8013 rows instead of about 2600), so every later scrape of the normal index was refused as "more than 25% apart". `sync.yml` now has a **force** input for Run workflow, so the repair runs from GitHub.
 - /kit/ (equipment requests): a take-home kit picked up today no longer fails with "Pick a date from today up to 6 months ahead" after 11:00 (it starts now instead of at 10:00); the form checks the date window itself before sending, date fields can't go before today, and date and time fields also read the change event, which some phone pickers send instead of input. The Dec 8 fix (date inputs read the raw value) was live already.
 
 ## 2026-11-21 (Saturday)
