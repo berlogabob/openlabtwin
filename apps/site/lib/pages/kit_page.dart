@@ -54,7 +54,7 @@ class KitPageState extends State<KitPage> {
   String get course => coursesPicked.join('; ');
 
   // a take-home loan is picked up and brought back on two days; a class or lab work is one time slot
-  DateTime? get _start => use == 'home' ? localAt(day, '10:00') : localAt(day, from);
+  DateTime? get _start => kitStart(use, day, from);
   DateTime? get _end => use == 'home' ? localAt(backDay, '18:00') : localAt(day, to);
 
   Future<void> _send() async {
@@ -78,8 +78,18 @@ class KitPageState extends State<KitPage> {
     }
   }
 
-  Component _field(String caption, String value, void Function(String) set, {InputType type = InputType.text}) =>
-      label([.text(caption), input<String>(type: type, value: value, events: {'input': (e) => setState(() => set((e.target as web.HTMLInputElement).value))})]);
+  // Reads the raw value (Jaspr hands date and time inputs a DateTime) on both events: some phone date pickers only fire change.
+  Component _field(String caption, String value, void Function(String) set, {InputType type = InputType.text}) {
+    void read(web.Event e) => setState(() => set((e.target as web.HTMLInputElement).value));
+    return label([
+      .text(caption),
+      input<String>(
+          type: type,
+          value: value,
+          attributes: {if (type == InputType.date) 'min': iso(DateTime.now())},
+          events: {'input': read, 'change': read}),
+    ]);
+  }
 
   /// The quantity inside an item's chip.
   Component _qty(String itemName) {

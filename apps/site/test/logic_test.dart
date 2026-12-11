@@ -186,7 +186,7 @@ void main() {
     final s = DateTime(2026, 10, 20, 10), e = DateTime(2026, 10, 20, 12);
     String? check({String use = 'class', DateTime? start, DateTime? end, String until = '', Map<int, int>? picked, String other = ''}) =>
         kitProblem(name: 'Ana', email: 'ana@example.com', number: 'STAFF-7', use: use, start: start ?? s, end: end ?? e, repeatUntil: until,
-            picked: picked ?? {1: 12}, other: other);
+            picked: picked ?? {1: 12}, other: other, now: DateTime(2026, 10, 19, 15));
     expect(check(), isNull);
     expect(check(picked: {}, other: 'a soldering station'), isNull);
     expect(check(picked: {}), contains('at least one'));
@@ -195,6 +195,16 @@ void main() {
     expect(check(use: 'home', until: '2026-12-01'), contains('Weekly repeats'));
     expect(check(picked: {1: 0}), contains('1–100'));
     expect(check(picked: {for (var i = 0; i < 21; i++) i: 1}), contains('20'));
+    expect(check(start: DateTime(2026, 10, 19, 13, 30)), contains('from today')); // more than an hour ago
+    expect(check(start: DateTime(2026, 10, 19, 14, 30), end: DateTime(2026, 10, 19, 16)), isNull);
+    expect(check(start: DateTime(2027, 4, 20), end: DateTime(2027, 4, 21)), contains('6 months'));
+    // take home: picked up from 10:00, or from now once that has passed today; a class keeps its time
+    final now = DateTime(2026, 10, 19, 15, 20);
+    expect(kitStart('home', '2026-10-19', '', now: now), now);
+    expect(kitStart('home', '2026-10-20', '', now: now), DateTime(2026, 10, 20, 10));
+    expect(kitStart('home', '2026-10-19', '', now: DateTime(2026, 10, 19, 9)), DateTime(2026, 10, 19, 10));
+    expect(kitStart('class', '2026-10-19', '11:00', now: now), DateTime(2026, 10, 19, 11));
+    expect(kitStart('home', '', '', now: now), isNull);
     expect(localAt('2026-10-20', ''), isNull);
     expect(localAt('2026-10-20', '14:30'), DateTime(2026, 10, 20, 14, 30));
   });

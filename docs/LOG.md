@@ -2,6 +2,10 @@
 
 Git is the source of truth. Entries cover work committed in openlabtwin and videowall; decision links point to the records.
 
+## 2026-12-11 (Friday)
+
+- /kit/ (equipment requests): a take-home kit picked up today no longer fails with "Pick a date from today up to 6 months ahead" after 11:00 (it starts now instead of at 10:00); the form checks the date window itself before sending, date fields can't go before today, and date and time fields also read the change event, which some phone pickers send instead of input. The Dec 8 fix (date inputs read the raw value) was live already.
+
 ## 2026-11-21 (Saturday)
 
 - Recovered the idea bank. The 2026-10-21 move restored the 10-12 backup, which never had the idea, TV or wall tables, so the ideas stayed in the paused old project `huqecytswaswkswofrqd`. unidcom-iade was paused for about 15 minutes (free plan: 2 active projects), the old project restored, every table exported (node `~/openlabtwin-backups/old-project-huqecytswaswkswofrqd/`), then both swapped back. 51 ideas (old ids and status tokens) and 178 skill phrases imported into live; the audit logs show no real idea was ever deleted.
