@@ -1,4 +1,5 @@
 // Equipment requests (/kit/): the catalogue and course lists, the form's checks (mirroring request_equipment()) and what it sends.
+import 'calendar.dart' show iso;
 import 'book.dart';
 import 'schedule.dart' show Lesson;
 
@@ -15,6 +16,14 @@ List<Item> catalogue(List<Object?> rows) =>
 /// A local date ("2026-10-20") and time ("14:00") as an instant, or null when either is missing.
 DateTime? localAt(String date, String time) => date.isEmpty || time.isEmpty ? null : DateTime.tryParse('${date}T$time');
 
+/// When a request starts: a take-home loan is picked up from 10:00, or from now when that is today and 10:00 has passed
+/// (the database refuses a start more than an hour ago); a class or lab work starts at its time.
+DateTime? kitStart(String use, String day, String from, {DateTime? now}) {
+  if (use != 'home') return localAt(day, from);
+  final start = localAt(day, '10:00'), n = now ?? DateTime.now();
+  return start != null && start.isBefore(n) && iso(start) == iso(n) ? n : start;
+}
+
 /// The first problem with the form, or null. Same rules as request_equipment() in the database.
 String? kitProblem({
   required String name,
@@ -27,11 +36,16 @@ String? kitProblem({
   required Map<int, int> picked,
   String other = '',
   String course = '',
+  DateTime? now,
 }) {
   final contact = contactProblem(name: name, email: email, number: number);
   if (contact != null) return contact;
   if (!uses.containsKey(use)) return 'Say what it is for: a class, lab work or taking it home.';
   if (start == null || end == null) return 'Pick the date and times.';
+  final n = now ?? DateTime.now();
+  if (start.isBefore(n.subtract(const Duration(hours: 1))) || start.isAfter(n.add(const Duration(days: 180)))) {
+    return 'Pick a date from today up to 6 months ahead.';
+  }
   if (!end.isAfter(start)) return 'The end must be after the start.';
   if (end.difference(start).inDays > 90) return 'Ask for at most 90 days at a time.';
   if (repeatUntil.isNotEmpty && use != 'class') return 'Weekly repeats are for classes, up to 6 months.';
