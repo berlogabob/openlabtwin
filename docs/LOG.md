@@ -2,6 +2,11 @@
 
 Git is the source of truth. Entries cover work committed in openlabtwin and videowall; decision links point to the records.
 
+## 2026-12-12 (Saturday)
+
+- ESP32 boards into the inventory as unlabelled portable stock: new place `ESP32-BOX` (the plastic box, in the main storage `STORE`), item ESP32, 5 working boards received there (Andre's count; several broken boards were set aside). They are not TL-tagged units, so TyLog `/loan esp32` shows them as "not in inventory" until untagged items can be loaned (TypstSeq NC.2).
+- TyLog loans now reach OLT automatically (TypstSeq `tool/install_lab.sh`, `org.tylog.lab` on the Mac every 30 min, staff 4). Unknown students written with a student number on a loan line are added to `people` (kind student).
+
 ## 2026-12-11 (Friday)
 
 - Timetable sync stuck since Dec 9: on Dec 8 a wrong IADE index (1926 pages, other campuses) reached `lessons` (8013 rows instead of about 2600), so every later scrape of the normal index was refused as "more than 25% apart". `sync.yml` now has a **force** input for Run workflow, so the repair runs from GitHub.
