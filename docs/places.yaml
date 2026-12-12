@@ -25,6 +25,11 @@ places:
     kind: room
     tier: null
     parent: LEJ
+  - code: ESP32-BOX
+    name: ESP32 box (plastic box with the ESP32 boards)
+    kind: storage
+    tier: fast
+    parent: STORE
   - code: B2-UNMAPPED
     name: Downstairs storage (unmapped)
     kind: storage
