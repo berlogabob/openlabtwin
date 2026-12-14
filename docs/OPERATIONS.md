@@ -76,6 +76,8 @@ The reader runs on the node ([edge-node.md → Loan sheet archive](edge-node.md#
 
 **Request forms from tylog-form-ocr** ([0054](decisions/0054-request-forms-read-by-form-ocr-reviewed-in-the-office-archive.md)): the IADE Tech Lab request forms are read by tylog-form-ocr on the Studio PC, not by `archive_ocr.py`. Import a finished dataset with `uv run python scripts/import_form_ocr.py DATASET PHOTOS [--batch NAME]`, on a machine that has both the photos and the `.env`; try `--dry-run` first (no database settings needed). Each form becomes an `extracted` sheet in the Archive screen; non-forms, failed rows and duplicate photos are skipped, and a photo already imported (same SHA-256) is never imported twice. Pick-up date → `out_on` (the form date when empty), delivery date → `back_on`, project description → course, the request split at commas into lines with their leading quantity.
 
+**Reviewed scans from TyLog** ([0055](decisions/0055-archive-scans-reviewed-in-tylog-photos-stay-off-the-cloud.md)): scans live in the TyLog Archive vault on the Studio PC and are reviewed in TyLog's Digitisation extension. Send the reviewed ones with `uv run python scripts/import_scans.py VAULT` on the PC (`.env` there; try `--dry-run` first). Only text goes: each reviewed, not skipped scan of a loan-form collection becomes an approved sheet (no photo) and its lines `archive_loans`; a sheet with the same original photo (an 0054 import) is updated, not duplicated. People are matched by student number, items by `match_item` (score ≥ 0.5, else the written text only). The scan is then marked `sent` in its `scan.json`.
+
 ## Idea hub AI
 
 `scripts/ideas_ai.py` runs on the edge node every 15 minutes, as a cron line from `edge-setup.sh`.
