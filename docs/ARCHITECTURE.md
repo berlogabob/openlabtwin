@@ -108,7 +108,7 @@ This follows UNIDCOM RIMS, which learned the hard way that row-level security ha
 | 2 Public site, multi-select filters, lab TV, lab.ics | live |
 | 3 Back office: bookings, approval, equipment, clash warnings | live |
 | 4 Inventory: movements, stock, loans, kit issue/return, stationary clashes | live |
-| Paper loan archive: shared folder on the node, sheets read by a vision model on Studio, staff review in the office, usage and buy-list views, CSV export | live since 2026-09-27 (share, reader and office); the real archive is request forms read by tylog-form-ocr on the Studio PC and brought in with `scripts/import_form_ocr.py` (0054); first import pending |
+| Paper loan archive: shared folder on the node, sheets read by a vision model on Studio, staff review in the office, usage and buy-list views, CSV export | live since 2026-09-27 (share, reader and office); the real archive is request forms read by tylog-form-ocr on the Studio PC and brought in with `scripts/import_form_ocr.py` (0054); 105 forms imported 2026-12-14, waiting for review |
 | Equipment requests: public /kit/ form (class, lab work, take home), kits filled in, demand warnings, overdue kits in Needs attention | live since 2026-09-27 (112 portable items requestable) |
 | Smart storage: place codes and QR labels, tagged items, stocktake, Needs attention with merge, spreadsheet import, read-only mirror on the node (Postgres 17, nightly) | live since 2026-09-27: spreadsheet imported (140 items, 83 tagged, 28 coded places, 808 units, every place uncounted); first stocktake next ([ROADMAP](ROADMAP.md)) |
 | Book me: consultation requests for any time by QR, staff proposals answered on the private status link, consultation hours, student history | live |

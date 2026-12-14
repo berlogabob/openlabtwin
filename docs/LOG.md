@@ -5,6 +5,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 ## 2026-12-14 (Monday)
 
 - Paper archive status recovered: 113 request-form photos (22 GoPro, 91 phone) were read by tylog-form-ocr on 2026-11-05 but never checked or imported. Decided to finish with the Gemma reader and office review ([0054](decisions/0054-request-forms-read-by-form-ocr-reviewed-in-the-office-archive.md)): `scripts/import_form_ocr.py` puts form-ocr results into the Archive screen; tylog-form-ocr no longer groups two visits by the same student as duplicates.
+- Studio PC runs (Gemma page reader): batch01 re-read with auto-undistort, 22 forms at 5.3 s/photo; batch02 duplicates recomputed, 31 marked down to 5. Imported 105 forms (22 + 83; 3 non-forms and 5 duplicates skipped) as Archive sheets 7–111, status extracted, waiting for review. Qwen4-35B-A3B vs Gemma on 10 photos: 13.9 s/photo, 79/110 fields agree; Gemma kept.
 
 ## 2026-12-12 (Saturday)
 
