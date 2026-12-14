@@ -48,11 +48,12 @@ The office side is built (2026-09-26); what's left is walking the store with a p
 7. Test the scanner on the real phone and a USB scanner ([PLAN-scanner.md](PLAN-scanner.md)).
 8. After the first counts, re-tune the duplicate threshold (0.5 flags 21 pairs in the import, about 6 real; 0.6 would flag 14).
 
-## Paper loan archive: first sheets
+## Paper loan archive: request forms
 
-1. Photograph 3–5 real sheets and read them with `scripts/archive_ocr.py --file` (from the Mac with the Studio settings, or on the node). Compare field by field with the paper, tune `PROMPT_READ` / `PROMPT_FIELDS`, and note the accuracy for the thesis.
-2. On the node: `git pull`, run `edge-setup.sh` (the `archive` share and the 15-minute job), then drop the photos in.
-3. Check the first sheets in the office; match unmatched lines to items as the catalogue grows.
+The archive is IADE Tech Lab request forms, read by tylog-form-ocr on the Studio PC ([0054](decisions/0054-request-forms-read-by-form-ocr-reviewed-in-the-office-archive.md)).
+1. Re-run batch01 (22 GoPro photos) with the one-call page reader, and batch02 with `--resume` for the fixed duplicate rule.
+2. Import both with `scripts/import_form_ocr.py` (dry run first) and review them in the office Archive screen.
+3. Hand-check 10 forms against the paper for the thesis accuracy figure; fine-tune (Unsloth LoRA on the reviewed sheets) only if errors repeat.
 4. Export the statistics for the thesis: `scripts/usage_export.py`.
 
 ## TV showcase, later

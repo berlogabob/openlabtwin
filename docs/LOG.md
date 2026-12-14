@@ -2,6 +2,10 @@
 
 Git is the source of truth. Entries cover work committed in openlabtwin and videowall; decision links point to the records.
 
+## 2026-12-14 (Monday)
+
+- Paper archive status recovered: 113 request-form photos (22 GoPro, 91 phone) were read by tylog-form-ocr on 2026-11-05 but never checked or imported. Decided to finish with the Gemma reader and office review ([0054](decisions/0054-request-forms-read-by-form-ocr-reviewed-in-the-office-archive.md)): `scripts/import_form_ocr.py` puts form-ocr results into the Archive screen; tylog-form-ocr no longer groups two visits by the same student as duplicates.
+
 ## 2026-12-12 (Saturday)
 
 - ESP32 boards into the inventory as unlabelled portable stock: new place `ESP32-BOX` (the plastic box, in the main storage `STORE`), item ESP32, 5 working boards received there (Andre's count; several broken boards were set aside). They are not TL-tagged units, so TyLog `/loan esp32` shows them as "not in inventory" until untagged items can be loaned (TypstSeq NC.2).
