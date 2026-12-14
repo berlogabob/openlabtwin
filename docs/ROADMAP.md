@@ -51,10 +51,9 @@ The office side is built (2026-09-26); what's left is walking the store with a p
 ## Paper loan archive: request forms
 
 The archive is IADE Tech Lab request forms, read by tylog-form-ocr on the Studio PC ([0054](decisions/0054-request-forms-read-by-form-ocr-reviewed-in-the-office-archive.md)).
-1. Re-run batch01 (22 GoPro photos) with the one-call page reader, and batch02 with `--resume` for the fixed duplicate rule.
-2. Import both with `scripts/import_form_ocr.py` (dry run first) and review them in the office Archive screen.
-3. Hand-check 10 forms against the paper for the thesis accuracy figure; fine-tune (Unsloth LoRA on the reviewed sheets) only if errors repeat.
-4. Export the statistics for the thesis: `scripts/usage_export.py`.
+1. Review the 105 imported sheets (ids 7–111, 2026-12-14) in the office Archive screen. Check the two misread years (2003, 2024) and the 6 sheets with no request lines.
+2. Hand-check 10 forms against the paper for the thesis accuracy figure; fine-tune (Unsloth LoRA on the reviewed sheets) only if errors repeat. Qwen4-35B-A3B agreed with Gemma on 79/110 fields of 10 photos (names 3/10, request lines 2/9); Gemma stays the reader.
+3. Export the statistics for the thesis: `scripts/usage_export.py`.
 
 ## TV showcase, later
 
