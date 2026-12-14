@@ -50,9 +50,9 @@ The office side is built (2026-09-26); what's left is walking the store with a p
 
 ## Paper loan archive: request forms
 
-The archive is IADE Tech Lab request forms, read by tylog-form-ocr on the Studio PC ([0054](decisions/0054-request-forms-read-by-form-ocr-reviewed-in-the-office-archive.md)).
-1. Review the 105 imported sheets (ids 7–111, 2026-12-14) in the office Archive screen. Check the two misread years (2003, 2024) and the 6 sheets with no request lines.
-2. Hand-check 10 forms against the paper for the thesis accuracy figure; fine-tune (Unsloth LoRA on the reviewed sheets) only if errors repeat. Qwen4-35B-A3B agreed with Gemma on 79/110 fields of 10 photos (names 3/10, request lines 2/9); Gemma stays the reader.
+The archive is IADE Tech Lab request forms, read by tylog-form-ocr on the Studio PC ([0054](decisions/0054-request-forms-read-by-form-ocr-reviewed-in-the-office-archive.md)). Scanning and review move to the TyLog Digitisation extension; photos stay off the cloud ([0055](decisions/0055-archive-scans-reviewed-in-tylog-photos-stay-off-the-cloud.md), tasks DS.1–DS.15 in TypstSeq `docs/plans/2026-12-14-digitisation-extension-plan.md`).
+1. Build the scan + review flow in TyLog and import the 113 photos into its Archive vault (TypstSeq DS.1–DS.11).
+2. Send reviewed rows to `archive_sheets` / `archive_loans` from the PC, replacing sheets 7–111 (TypstSeq DS.12). Fine-tune (Unsloth LoRA on the reviewed sheets) only if errors repeat.
 3. Export the statistics for the thesis: `scripts/usage_export.py`.
 
 ## TV showcase, later

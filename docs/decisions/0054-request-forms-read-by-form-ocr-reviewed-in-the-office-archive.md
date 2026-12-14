@@ -1,7 +1,7 @@
 ---
 id: 0054
 date: 2026-12-14
-status: accepted
+status: superseded by 0055 (review and photo storage)
 repos: [openlabtwin, tylog-form-ocr]
 commits: []
 ---
