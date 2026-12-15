@@ -53,3 +53,5 @@ Dates are decision dates; records are numbered chronologically. Reversals add a 
 | [0053](0053-movements-are-the-only-loan-record-tylog-is-a-channel.md) | 2026-11-17 | Movements are the only loan record; TyLog is a channel; double-loan trigger | accepted |
 | [0054](0054-request-forms-read-by-form-ocr-reviewed-in-the-office-archive.md) | 2026-12-14 | Request forms read by tylog-form-ocr, reviewed in the office Archive | superseded by 0055 (review, photos) |
 | [0055](0055-archive-scans-reviewed-in-tylog-photos-stay-off-the-cloud.md) | 2026-12-14 | Archive scans reviewed in TyLog; photos stay off the cloud | accepted |
+| [0056](0056-share-content-as-packages-opened-in-tylog.md) | 2026-12-14 | Share content as packages opened in TyLog | accepted |
+| [0057](0057-small-tylog-core-extensions-as-packages.md) | 2026-12-15 | Small TyLog core; extensions as packages, with a marketplace | accepted |
