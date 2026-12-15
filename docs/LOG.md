@@ -4,6 +4,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 
 ## 2026-12-15 (Tuesday)
 
+- TyLog core and extensions ([0057](decisions/0057-small-tylog-core-extensions-as-packages.md)): audit of menus and features; core stays a logbook plus audio, screenshots and tables/boards; OpenLabTwin, Digitisation, News desk, Family tree, Research, AI helpers and Developer become extension packages, one Installed list, a purpose picker for new vaults and a GitHub-based marketplace. Plan: TypstSeq `docs/plans/2026-12-15-core-extensions-plan.md`, tasks CX.1–CX.9.
 - TyLog sharing built ([0056](decisions/0056-share-content-as-packages-opened-in-tylog.md)): Shares screens, `.tylogshare` files with an optional passphrase (age, TyLog's own Dart implementation, interoperable with `rage`), Open shared file, Android "Open with TyLog" (TypstSeq PR 128). Live updates over P2P: the owner's device serves the newest package to invited devices, which reach nothing else (PR 134). Open: device test, background checks on Wi-Fi and charging, desktop file association.
 
 ## 2026-12-14 (Monday)
