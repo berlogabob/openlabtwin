@@ -14,6 +14,7 @@ TyLog started as a logbook and now also carries lab loans (OpenLabTwin), archive
 
 - Core is logbook first: Today and Journal, pages and people, links, tasks, calendar, audio notes, screenshots inbox, boards and tables (databases, kanban, whiteboard), search, graph, sync, sharing.
 - Seven first-party extensions: OpenLabTwin, Digitisation, News desk, Family tree, Research, AI helpers (also transcription and screenshot OCR), Developer. Existing vaults turn on what they already use; nothing is lost.
+- The index and search are core and cover every note whatever is switched on; an extension that is off hides only its menus, tabs and commands.
 - Every extension is a `.tylogpack`. Built-in code stays in the app but is dormant until a pack that requires it is installed; Settings shows one Installed list. Outside logic comes only as workers (records plus an outbox, as the News desk bot does) or Typst WASM plugins, never as downloaded app code.
 - A new vault asks once what it is for (Journal only by default, Family, Research, Lab, Everything) and installs that preset.
 - A simple marketplace is built in this plan: a GitHub registry repo with one entry per extension, an `index.json`, and Browse and detail screens in the app.
