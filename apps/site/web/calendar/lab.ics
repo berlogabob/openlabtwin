@@ -42,6 +42,15 @@ DESCRIPTION:Ângela Isabel Maria Xavier Barros\nGroups: LEIIGS07D01\, LIGS0
  05D01\nP
 END:VEVENT
 BEGIN:VEVENT
+UID:c566aab4b192cefed4ccfc7daa6b3d463f2ed7bb@iade-lab-schedule
+DTSTAMP:20260921T000000Z
+DTSTART;TZID=Europe/Lisbon:20261215T150000
+DTEND;TZID=Europe/Lisbon:20261215T170000
+SUMMARY:Design para Jogos / Game Design
+LOCATION:Lab. e Estudo de Jogos - Tech Lab (Oriente)
+DESCRIPTION:Eulerson Rodrigues\nGroups: LTCR005D01\nP
+END:VEVENT
+BEGIN:VEVENT
 UID:3973d0e07acb521bc9a53a45bd40ceeae1e3abe3@iade-lab-schedule
 DTSTAMP:20260921T000000Z
 DTSTART;TZID=Europe/Lisbon:20261215T190000
