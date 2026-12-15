@@ -12,16 +12,15 @@ TyLog started as a logbook and now also carries lab loans (OpenLabTwin), archive
 
 ## Decision
 
-- Core is logbook first: Today and Journal, pages and people, links, tasks, calendar, audio notes, search, graph, sync, sharing.
-- Nine first-party extensions: OpenLabTwin, Digitisation, News desk, Family tree, Research, AI helpers, Screenshots inbox, Boards and tables, Developer. Existing vaults turn on what they already use; nothing is lost.
+- Core is logbook first: Today and Journal, pages and people, links, tasks, calendar, audio notes, screenshots inbox, boards and tables (databases, kanban, whiteboard), search, graph, sync, sharing.
+- Seven first-party extensions: OpenLabTwin, Digitisation, News desk, Family tree, Research, AI helpers (also transcription and screenshot OCR), Developer. Existing vaults turn on what they already use; nothing is lost.
 - Every extension is a `.tylogpack`. Built-in code stays in the app but is dormant until a pack that requires it is installed; Settings shows one Installed list. Outside logic comes only as workers (records plus an outbox, as the News desk bot does) or Typst WASM plugins, never as downloaded app code.
 - A new vault asks once what it is for (Journal only by default, Family, Research, Lab, Everything) and installs that preset.
 - A simple marketplace is built in this plan: a GitHub registry repo with one entry per extension, an `index.json`, and Browse and detail screens in the app.
 
 ## Alternatives considered
 
-- Keep Boards in core: more surface for everyone; Boards stays an extension.
-- Audio notes as an extension: the owner kept recording in core for family use; transcription stays with AI helpers.
+- Audio, Screenshots, and Boards and tables as extensions (first draft): the owner kept them in core ("all things that connect to tables"); their AI parts stay with AI helpers.
 - Core only with no first-run question, or everything on: rejected for the purpose picker.
 - Keep separate "Built in" switches next to packs: rejected for one Installed list.
 - Marketplace after the split: rejected; moving features out needs a one-tap way back.
