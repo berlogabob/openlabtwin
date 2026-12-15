@@ -2,6 +2,10 @@
 
 Git is the source of truth. Entries cover work committed in openlabtwin and videowall; decision links point to the records.
 
+## 2026-12-15 (Tuesday)
+
+- TyLog sharing built ([0056](decisions/0056-share-content-as-packages-opened-in-tylog.md)): Shares screens, `.tylogshare` files with an optional passphrase (age, TyLog's own Dart implementation, interoperable with `rage`), Open shared file, Android "Open with TyLog" (TypstSeq PR 128). Live updates over P2P: the owner's device serves the newest package to invited devices, which reach nothing else (PR 134). Open: device test, background checks on Wi-Fi and charging, desktop file association.
+
 ## 2026-12-14 (Monday)
 
 - TyLog sharing: content (the family tree, boards, class materials) is shared as `.tylogshare` packages opened in TyLog as read-only shared spaces with the recipient's own notes; file and P2P first, password a per-share checkbox ([0056](decisions/0056-share-content-as-packages-opened-in-tylog.md)). Spec: TypstSeq `docs/sharing.md`.
