@@ -4,6 +4,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 
 ## 2026-12-25 (Friday)
 
+- Edit place sets a place's type and its count plan in days (OLT.30, OLT.31); a zone or a room is structural. The two selects in the dialog are form fields with labels.
 - Twin feed (OLT.40): `scripts/twin.py` writes `twin.json` for the Godot twin when the database changed (places by code, stock, tagged units, loan totals, no people; a key allowlist), nginx serves it at `/twin/twin.json` on the lab network. It reuses `tv.py`'s change id, so it adds no requests while nothing changes. Not yet started on the node.
 - Office place page (OLT.30): **Add cells** makes the cells of a shelf, a place lists the places inside it with their item counts and sums what they hold, a structural place (a room) has no count button. No new requests: the sums come from the stock rows the page already reads.
 - The office saves a shelf count through `count_place` (OLT.31): one request instead of up to four, so a lost connection can't leave half a count; a found unit keeps its condition; the message gives the next count date. Migrations `20261225110000` and `20261225120000` applied to the live project from the Mac.
