@@ -77,6 +77,20 @@ Step 9 of `edge-setup.sh` installs nginx, Samba and ffmpeg, and cron runs `scrip
 
 [videowall](https://github.com/berlogabob/videowall) runs on this node from `~/videowall`, started by hand in tmux (no systemd yet): `set -a; . ~/openlabtwin/.env; set +a; tmux new -s wall 'uv run python -m server --cols 5 --rows 5 --media ~/tv-media --cache ~/wall-cache'`. It uses the TV's folder read-only and renders into `~/wall-cache/` (never into `~/tv-media/.tv/`, which `tv.py` cleans). The Pis reach it on port 8080, which needs, once: `sudo ufw allow from 192.168.1.0/24 to any port 8080`. Setup page: `http://192.168.1.131:8080/`.
 
+### Requests to Supabase
+
+The budget is under 2,000 REST requests a day ([decision 0051](decisions/0051-free-plan-only-with-a-request-budget.md)). What each loop costs, counted from the code on 2026-12-25:
+
+| Loop | Interval | Requests a run | A day |
+|---|---|---|---|
+| `tv.py` | 5 min | 6 (5 reads, 1 heartbeat); 2 to 3 more only when the TV folder changed | about 1,730 |
+| `publish.sh` | 30 min | not counted yet | |
+| `ideas_ai.py`, `archive_ocr.py` | hourly | not counted yet | |
+| Wall server (videowall `server/app.py`) | 10 s poll, 30 s heartbeat | 1 or more a poll | 8,640 polls and 2,880 heartbeats while it runs |
+| Office Wall screen, open and in front | 10 s | 2, plus 3 once a minute | 15 a minute; nothing in the background |
+
+The wall server and `tv.py` alone are over the budget. Open: one database function that answers "what changed since" in a single request for both.
+
 ## The TV computer (Raspberry Pi)
 
 The lab's TV Pi is a Raspberry Pi 3 Model B (1 GB), `techlab-tv` (`techlab-tv.local`; Wi-Fi `192.168.1.194`, cable `192.168.1.199`), running Raspberry Pi OS Lite 64-bit (Debian 13). Log in from the Mac with `ssh -i ~/.ssh/techlab techlab@techlab-tv.local`; SSH takes that key only, and user `techlab` (same user, password and key as the other lab Pis) has passwordless sudo. The TV page does the work it can for such a device: it plays the node's lighter video copies (480p/720p/1080p, picked by dropped frames, and stepped down when a video draws nothing (black) or errors; shown in the footer as "video 720p"), draws no blurred shadows, and shrinks a busy schedule to fit. The rest is set up on the Pi by `scripts/tv-pi-setup.sh` (safe to run again; from the Mac: `ssh -i ~/.ssh/techlab techlab@techlab-tv.local 'bash -s' < scripts/tv-pi-setup.sh`, then `sudo reboot`; for rooms, pass the TV address: `… 'bash -s -- "http://192.168.1.131/tv/?room=…"'`):

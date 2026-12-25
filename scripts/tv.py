@@ -299,12 +299,15 @@ def main():
     ready = {name: {h: f for h, f in r.items() if (REND / f).exists()} for name, r in wanted.items()}
     for m in media:
         m["playable"] = m["playable"] or bool(ready.get(m["name"]))  # an iPhone .mov plays once its copies exist
-    known = {r["name"] for r in select(db, "tv_media", {"select": "name", "order": "name"})}
-    if media:
-        request(db, "POST", "tv_media", {"on_conflict": "name"}, media,
-                {"Prefer": "resolution=merge-duplicates,return=minimal"})
-    for name in known - {m["name"] for m in media}:
-        request(db, "DELETE", "tv_media", {"name": f"eq.{name}"}, headers={"Prefer": "return=minimal"})
+    sent_file = OUT / "media-sent.json"  # what tv_media holds, as this node last wrote it (only this script writes it)
+    if not sent_file.exists() or json.loads(sent_file.read_text()) != media:  # unchanged folder: no requests (decision 0051)
+        known = {r["name"] for r in select(db, "tv_media", {"select": "name", "order": "name"})}
+        if media:
+            request(db, "POST", "tv_media", {"on_conflict": "name"}, media,
+                    {"Prefer": "resolution=merge-duplicates,return=minimal"})
+        for name in known - {m["name"] for m in media}:
+            request(db, "DELETE", "tv_media", {"name": f"eq.{name}"}, headers={"Prefer": "return=minimal"})
+        sent_file.write_text(json.dumps(media))
     slides = select(db, "tv_slides", {"select": "id,kind,title,body,media_name,url,seconds,position,starts_on,ends_on,active,"
                                       "from_time,to_time,fullscreen,takeover,every_seconds,activity_id",
                                       "order": "position,id"})

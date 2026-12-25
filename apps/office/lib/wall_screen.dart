@@ -18,7 +18,7 @@ class WallScreen extends StatefulWidget {
   State<WallScreen> createState() => _WallScreenState();
 }
 
-class _WallScreenState extends State<WallScreen> {
+class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
   List<WallSlide>? slides;
   List<Rec> media = [], events = [];
   Rec? state, status;
@@ -26,38 +26,55 @@ class _WallScreenState extends State<WallScreen> {
   String? previewUrl, previewAt, selectedFile;
   DateTime previewMade = DateTime.fromMillisecondsSinceEpoch(0);
   String mode = 'videowall', fit = 'fit';
-  int previewRequest = 0;
+  int previewRequest = 0, ticks = 0;
+  bool visible = true;
   Timer? timer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
-    timer = Timer.periodic(const Duration(seconds: 5), (_) => _load());
+    // Supabase request budget (decision 0051): every 10 s only what the wall itself changes (state and status, as often
+    // as the wall server reads them); slides, files and events once a minute and after every change made here.
+    // A tab in the background asks for nothing.
+    timer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (visible) _load(all: ++ticks % 6 == 0);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    final now = s == AppLifecycleState.resumed;
+    if (now && !visible) _load();
+    visible = now;
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     timer?.cancel();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool all = true}) async {
     try {
-      final r = await Future.wait([wallSlides(), tvMedia(), wallState(), wallStatus(), tvEvents()]);
+      final r = await Future.wait<Object?>([wallState(), wallStatus(), if (all) ...[wallSlides(), tvMedia(), tvEvents()]]);
       if (!mounted) return;
       final request = ++previewRequest;
       setState(() {
-        slides = r[0] as List<WallSlide>;
-        media = r[1] as List<Rec>;
-        if (selectedFile != null && !media.any((m) => m['name'] == selectedFile && !_announcement(m))) selectedFile = null;
-        state = r[2] as Rec?;
-        status = r[3] as Rec?;
-        events = r[4] as List<Rec>;
+        state = r[0] as Rec?;
+        status = r[1] as Rec?;
+        if (all) {
+          slides = r[2] as List<WallSlide>;
+          media = r[3] as List<Rec>;
+          if (selectedFile != null && !media.any((m) => m['name'] == selectedFile && !_announcement(m))) selectedFile = null;
+          events = r[4] as List<Rec>;
+        }
         error = null;
       });
       // a new signed URL only when the picture changed or the old one is close to its 60 s expiry (a new URL reloads the image)
-      final at = (r[3] as Rec?)?['preview_at'] as String?;
+      final at = (r[1] as Rec?)?['preview_at'] as String?;
       if (previewUrl == null || at != previewAt || DateTime.now().difference(previewMade).inSeconds > 45) {
         final url = await wallPreviewUrl();
         if (mounted && request == previewRequest) setState(() { previewUrl = url; previewAt = at; previewMade = DateTime.now(); });
