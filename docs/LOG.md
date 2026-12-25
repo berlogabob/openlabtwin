@@ -37,6 +37,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 - Second design review, look of the office: Reject and Cancel booking ask first and Mark done has Undo; a booking without a title or room says so once, at the field; dates read the same everywhere, date pickers included (British English); report filters fill a phone's width and wide tables keep their scroll bar in sight; the TV and wall help sits behind an info button; a wall file that failed says what to do; paper sheets are listed by student. One idea has a frame too (60 specs).
 - Second design round, storage: a link with an unknown place code or tag opens a "Not found" page instead of Bookings; Record movement names its kinds as the item page does (Add stock, Move, Hand out, Take back, Use up, Correct the count) in labelled fields; the list of places says "Shelf · quick reach · 1 item · never counted" and a room only "Room"; a place without a type has "Count this place"; the code warning in Edit place wraps; Storage home keeps a readable width; Dismiss and Not the same in Needs attention offer Undo.
 - Second design review, look of storage: without a camera the scan box is one line and the field; counts on an item say here or out; Tools has three groups with icons; a person's page shows who they are and what they have; the Places list has the page width of the others. Frames for Places, Needs attention, one person and an unknown code (68 specs).
+- FigCraft file rebuilt on the Mac: 68 frames, 0 failed, rebuild queue empty.
 
 ## 2026-12-15 (Tuesday)
 
