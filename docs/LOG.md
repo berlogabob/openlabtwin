@@ -5,6 +5,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 ## 2026-12-25 (Friday)
 
 - Godot twin ([0061](decisions/0061-the-godot-twin-is-its-own-repository-cells-are-child-nodes.md)): the 3D twin gets its own public repository, olt-twin (Godot 4.8, Git LFS, folders for Blender sources, exported models, scenes and data). A node is matched to a place by its name; a cell is a child named by the last part of its code (`ARM1` > `A2`). The skeleton finds an item's cell from a made-up `twin.json` and lists places with no node. Open: the node's `twin.json`, the owner's models, web export.
+- Audit of openlabtwin, videowall and iade-lab-schedule (read-only). First fix: `scripts/edge-setup.sh` installed the cron lines from before [0051](decisions/0051-free-plan-only-with-a-request-budget.md) (TV playlist every minute, publish every 10 min, idea AI and archive sheets every 15 min), so a re-run on the node would have brought the fast polling back. The script and the guides now state the 0051 intervals: publish 30 min, TV playlist 5 min, idea AI and archive sheets hourly. A node set up before this change keeps its old lines until the script runs again: check with `crontab -l`.
 
 ## 2026-12-15 (Tuesday)
 

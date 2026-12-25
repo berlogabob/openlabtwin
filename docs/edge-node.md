@@ -1,6 +1,6 @@
 # Edge node
 
-The always-on lab machine (a Raspberry Pi or any Linux or macOS box) that publishes approved bookings every 10 minutes, re-scrapes the timetable every 6 hours, and keeps a nightly backup plus a read-only copy of the database. It exists because GitHub's scheduler never fired the 10-minute cron for this repo (see [ARCHITECTURE → Decisions](ARCHITECTURE.md#decisions-and-why)). It's also the thesis's first edge node.
+The always-on lab machine (a Raspberry Pi or any Linux or macOS box) that publishes approved bookings every 30 minutes, re-scrapes the timetable every 6 hours, and keeps a nightly backup plus a read-only copy of the database. It exists because GitHub's scheduler never fired the 10-minute cron for this repo (see [ARCHITECTURE → Decisions](ARCHITECTURE.md#decisions-and-why)). It's also the thesis's first edge node.
 
 It needs HTTPS to GitHub and Supabase, which the IADE network allows. It needs no outgoing Postgres port: its own Postgres (the mirror) listens on localhost only.
 
@@ -21,7 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/berlogabob/openlabtwin/main/scripts
 5. **asks** for the Supabase service role key (hidden input) and writes `~/openlabtwin/.env` with mode 600;
 6. installs **Ollama** with `nomic-embed-text`, and `ornith-1.5:9b` only if the PC has at least 16 GB of RAM. Otherwise it tells you to set `IDEAS_MODEL` to a small model (for example `qwen2.5:3b`) or `OLLAMA_URL` to a machine that runs ornith. On sysVinit it also starts Ollama at boot;
 7. runs everything once: scrape, export, push if changed, backup, idea AI;
-8. installs the cron lines: publish every 10 minutes, scrape every 6 hours, idea AI every 15 minutes, back up at 03:30, mirror at 03:45, and append the storage thesis metric at 04:00.
+8. installs the cron lines: publish every 30 minutes, scrape every 6 hours, idea AI and archive sheets hourly, the TV playlist every 5 minutes ([decision 0051](decisions/0051-free-plan-only-with-a-request-budget.md)), back up at 03:30, mirror at 03:45, and append the storage thesis metric at 04:00.
 
 Before running it, turn off sleep and suspend in MX's power settings.
 
@@ -58,9 +58,9 @@ The node's `.env` sends chat to Studio and keeps embeddings on its own Ollama:
 
 ## TV showcase
 
-Step 9 of `edge-setup.sh` installs nginx, Samba and ffmpeg, and cron runs `scripts/tv.py` every minute.
+Step 9 of `edge-setup.sh` installs nginx, Samba and ffmpeg, and cron runs `scripts/tv.py` every 5 minutes.
 
-- **TV page:** `http://192.168.1.131/tv/?room=…&room=…` (nginx site file `scripts/tv-nginx.conf`, installed as `/etc/nginx/sites-available/tv`). It serves `apps/tv/` from the repo checkout, so a push reaches the TV within 10 minutes (the next `publish.sh` pull).
+- **TV page:** `http://192.168.1.131/tv/?room=…&room=…` (nginx site file `scripts/tv-nginx.conf`, installed as `/etc/nginx/sites-available/tv`). It serves `apps/tv/` from the repo checkout, so a push reaches the TV within 30 minutes (the next `publish.sh` pull).
 - **Shared folder:** `~/tv-media`, shared as `smb://192.168.1.131/tv` (user `TechLAB`, Samba password set by `sudo smbpasswd -a TechLAB`). Flat: subfolders and dot-files are ignored.
 - **Playlist:** `~/tv-out/tv.json` and `~/tv-out/qr/`, written atomically by `tv.py`. Only public fields go in; ideas only as the AI title and summary.
 - **Firewall:** ports 80 and 445 are open to `192.168.1.0/24` and `10.208.16.0/23`.
@@ -95,7 +95,7 @@ The Supabase free plan keeps **no** backups. Every night `scripts/backup.py` sav
 
 ## Loan sheet archive
 
-Photos of the old A4 loan sheets go into `smb://192.168.1.131/archive` (live since 2026-09-27) (`~/archive/inbox`, same Samba user as the TV folder). Every 15 minutes `scripts/archive_ocr.py` takes new photos in (turned upright, shrunk to 2000 px, a private copy in the Supabase Storage bucket `archive`, the original moved to `~/archive/originals`, the copy kept in `~/archive/copies`) and asks the vision model on Studio (`ARCHIVE_MODEL`, default `unsloth/gemma-4-26B-A4B-it-qat-GGUF`, with thinking off) to transcribe each sheet and extract its fields. Up to 5 sheets per run; a failed one is retried after 6 hours; the log is `~/archive_ocr.log`. Staff then check each sheet in the office. To try one photo from any machine without writing anything: `set -a; . ./.env; set +a; uv run python scripts/archive_ocr.py --file photo.jpg`. iPhone photos (HEIC) are read too.
+Photos of the old A4 loan sheets go into `smb://192.168.1.131/archive` (live since 2026-09-27) (`~/archive/inbox`, same Samba user as the TV folder). Every hour `scripts/archive_ocr.py` takes new photos in (turned upright, shrunk to 2000 px, a private copy in the Supabase Storage bucket `archive`, the original moved to `~/archive/originals`, the copy kept in `~/archive/copies`) and asks the vision model on Studio (`ARCHIVE_MODEL`, default `unsloth/gemma-4-26B-A4B-it-qat-GGUF`, with thinking off) to transcribe each sheet and extract its fields. Up to 5 sheets per run; a failed one is retried after 6 hours; the log is `~/archive_ocr.log`. Staff then check each sheet in the office. To try one photo from any machine without writing anything: `set -a; . ./.env; set +a; uv run python scripts/archive_ocr.py --file photo.jpg`. iPhone photos (HEIC) are read too.
 
 ## Mirror
 
@@ -111,12 +111,12 @@ Query it on the node with `psql openlabtwin`, for example `select * from stock` 
 
 ## Checks
 
-- `tail ~/publish.log`: one block every 10 minutes, ending in `no changes` or `pushed`.
+- `tail ~/publish.log`: one block every 30 minutes, ending in `no changes` or `pushed`.
 - `ls ~/openlabtwin-backups`: a new dated folder every morning.
 - `tail ~/mirror.log`: `mirrored YYYY-MM-DD: places …, items …` every morning.
 - `tail -1 ~/storage_metrics.jsonl`: the latest counts-only thesis storage snapshot.
-- `tail ~/ideas_ai.log`: `normalised N, approved M, matches K` every 15 minutes.
+- `tail ~/ideas_ai.log`: `normalised N, approved M, matches K` every hour.
 - Hardware check before choosing the model: `free -h` (RAM), `nproc` (cores), `lspci | grep -i nvidia` (GPU). Ornith needs about 8 GB free; on a CPU it takes 1–3 minutes per idea.
 - **Idea AI server:** `set -a; . ./.env; set +a; uv run python scripts/ideas_ai.py --check` runs one chat and one embedding against the configured servers (Studio for chat, the node's Ollama for embeddings) and writes nothing.
-- Approve a test booking in the office: within about 15 minutes it's on the schedule. Then cancel it.
+- Approve a test booking in the office: within about 35 minutes it's on the schedule. Then cancel it.
 - If the node dies, publish by hand (Actions → Sync and deploy → Run workflow) until it's back.
