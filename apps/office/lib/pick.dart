@@ -34,6 +34,8 @@ class _PickState<T> extends State<Pick<T>> {
   @override
   Widget build(BuildContext context) => DropdownMenu<T?>(
         controller: controller,
+        // without it the menu shows its first entry (the "none" one) though a value is set
+        initialSelection: widget.value,
         label: Text(widget.label),
         enableFilter: true,
         enableSearch: true,

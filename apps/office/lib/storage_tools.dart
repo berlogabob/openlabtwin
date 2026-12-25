@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import 'data.dart';
 import 'inventory.dart';
@@ -218,7 +219,21 @@ class _LateLoansPageState extends State<LateLoansPage> {
       future: data,
       builder: (context, snap) {
         if (snap.hasError) {
-          return Center(child: Text('Could not load: ${snap.error}'));
+          final e = snap.error;
+          // the list's view is not in the database yet (PostgREST: no such table)
+          final waiting =
+              e is PostgrestException &&
+              (e.code == 'PGRST205' || e.code == '42P01');
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(kSpace16),
+              child: Text(
+                waiting
+                    ? 'Late returns are not switched on yet: the database is waiting for an update.'
+                    : 'Could not load: $e',
+              ),
+            ),
+          );
         }
         final rows = snap.data;
         if (rows == null) {
