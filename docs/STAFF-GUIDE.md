@@ -128,7 +128,7 @@ From the Mac, in the repo: `uv run python scripts/labels.py --root R15` (one roo
 
 ## Scan a label
 
-Use **Scan** in bookings or inventory to use the camera, USB scanner or typed code. Place labels open their place; tagged items show their current place or holder and recent movements. Unknown codes offer a search and instructions for tagging an item at its place. An asset label link also returns to its item after email sign-in.
+Use **Scan** in bookings or inventory to use the camera, USB scanner or typed code. Without a camera only the field shows; **Try again** asks for the camera once more. Place labels open their place; tagged items show their current place or holder and recent movements. Unknown codes offer a search and instructions for tagging an item at its place. An asset label link also returns to its item after email sign-in.
 
 ## Find an item, hand it out, take it back (one page for teachers)
 

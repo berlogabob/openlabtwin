@@ -1,0 +1,36 @@
+{
+ "name": "Places · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/places.dart PlacesPage",
+ "slot": 61,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Places",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "R15 · Tech Lab",
+   "sub": "Room",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ],
+ "overlay": [
+  {
+   "x": 208,
+   "y": 728,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "Add place"
+   }
+  }
+ ]
+}

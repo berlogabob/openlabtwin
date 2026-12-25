@@ -24,32 +24,20 @@
      "style": "titleLarge"
     },
     {
-     "t": "col",
-     "name": "Camera",
+     "t": "row",
      "w": "fill",
-     "h": 260,
-     "radius": "medium",
-     "main": "center",
      "cross": "center",
-     "pad": "s16",
      "c": [
       {
        "t": "text",
-       "v": "No camera available: type the code below.",
+       "v": "No camera available.",
        "style": "bodyMedium",
-       "w": "hug"
-      }
-     ]
-    },
-    {
-     "t": "row",
-     "main": "center",
-     "w": "fill",
-     "c": [
+       "w": "fill"
+      },
       {
        "t": "button",
        "kind": "text",
-       "v": "Camera off"
+       "v": "Try again"
       }
      ]
     },

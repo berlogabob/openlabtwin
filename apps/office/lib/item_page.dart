@@ -345,11 +345,11 @@ class _ItemPageState extends State<ItemPage> {
                 final rows = photoSnap.data!;
                 final reference = rows.where((p) => p['state'] == 'reference').firstOrNull;
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (reference == null) const Text('No reference photo') else PhotoView(photo: reference, large: true),
+                  if (reference != null) PhotoView(photo: reference, large: true),
                   SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
                     for (final photo in rows) PhotoView(photo: photo),
                   ])),
-                  TextButton(onPressed: () async {
+                  OutlinedButton.icon(icon: const Icon(Icons.add_a_photo_outlined), onPressed: () async {
                     try {
                       final picked = await (widget.pickPhoto ?? pickPhoto)();
                       if (picked != null) {
@@ -359,7 +359,8 @@ class _ItemPageState extends State<ItemPage> {
                     } catch (e) {
                       if (context.mounted) say(context, 'Could not add photo: $e');
                     }
-                  }, child: const Text('Add photo')),
+                  }, label: const Text('Add photo')),
+                  const SizedBox(height: kSpace16),
                 ]);
               },
             ),
@@ -426,13 +427,13 @@ class _ItemPageState extends State<ItemPage> {
             for (final s in shelves)
               ListTile(
                 title: Text(refs.placeName(s['place_id'] as int?)),
-                trailing: Text('${s['qty']}'),
+                trailing: Text('${s['qty']} here'),
               ),
             const SectionTitle('Out with', indent: 0),
             for (final l in held)
               ListTile(
                 title: Text(person(l['person_id'])),
-                trailing: Text('${l['qty']}'),
+                trailing: Text('${l['qty']} out'),
               ),
             for (final a in units)
               if (locations.any(
@@ -504,7 +505,7 @@ class PhotoView extends StatelessWidget {
         onTap: () => showDialog<void>(context: context, builder: (c) => Dialog(child: InteractiveViewer(child: Image.network(url)))),
         child: Image.network((photo['thumb'] as String?) ?? url, width: large ? 240 : 80, height: large ? 180 : 80, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.broken_image)),
       ),
-      if (!large) Text('${photo['state']} · ${'${photo['taken_at'] ?? ''}'.split('T').first}'),
+      if (!large) Text([capital('${photo['state']}'), if (photo['taken_at'] != null) dayLabel(DateTime.parse('${photo['taken_at']}').toLocal())].join(' · ')),
     ]);
   }
 }

@@ -1,0 +1,64 @@
+{
+ "name": "Unknown code · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/places.dart UnknownCodePage",
+ "slot": 57,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Not found",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s8",
+   "w": "fill",
+   "c": [
+    {
+     "t": "row",
+     "name": "StatusLine",
+     "gap": "s16",
+     "pad": [
+      "s8",
+      "s16"
+     ],
+     "cross": "center",
+     "c": [
+      {
+       "t": "icon",
+       "v": "warning_amber",
+       "color": "warning"
+      },
+      {
+       "t": "text",
+       "v": "No place has the code R99.",
+       "style": "bodyMedium",
+       "w": "fill",
+       "color": "warning"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "The label may be old, or the link was typed by hand. Nothing was changed.",
+     "style": "bodyMedium",
+     "w": "fill"
+    },
+    {
+     "t": "row",
+     "c": [
+      {
+       "t": "button",
+       "kind": "filled",
+       "v": "Open the office"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

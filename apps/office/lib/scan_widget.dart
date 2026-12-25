@@ -14,6 +14,7 @@ class CodeCapture extends StatefulWidget {
 
 class _CodeCaptureState extends State<CodeCapture> {
   late bool camera = widget.camera;
+  bool missing = false; // no camera, or not allowed: only the field is left
   final text = TextEditingController();
   final focus = FocusNode();
   final seen = <String, DateTime>{};
@@ -63,7 +64,7 @@ class _CodeCaptureState extends State<CodeCapture> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      if (camera)
+      if (camera && !missing)
         ClipRRect(
           borderRadius: BorderRadius.circular(kRadiusMedium),
           child: SizedBox(
@@ -71,14 +72,25 @@ class _CodeCaptureState extends State<CodeCapture> {
             child: MobileScanner(
               controller: scanner,
               onDetect: _detect,
-              errorBuilder: (_, _) => const Center(child: Text('No camera available: type the code below.')),
+              errorBuilder: (_, _) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted && !missing) setState(() => missing = true);
+                });
+                return const SizedBox.shrink();
+              },
             ),
           ),
         ),
-      TextButton(
-        onPressed: () => setState(() => camera = !camera),
-        child: Text(camera ? 'Camera off' : 'Camera on'),
-      ),
+      if (missing)
+        Row(children: [
+          const Expanded(child: Text('No camera available.')),
+          TextButton(onPressed: () => setState(() => missing = false), child: const Text('Try again')),
+        ])
+      else
+        TextButton(
+          onPressed: () => setState(() => camera = !camera),
+          child: Text(camera ? 'Camera off' : 'Camera on'),
+        ),
       TextField(
         controller: text,
         focusNode: focus,

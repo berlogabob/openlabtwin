@@ -6,7 +6,9 @@ import 'package:office/hours.dart';
 import 'package:office/ideas_screen.dart';
 import 'package:office/main.dart';
 import 'package:office/pairing_screen.dart';
+import 'package:office/places.dart';
 import 'package:office/scan_screen.dart';
+import 'package:office/storage_home.dart';
 import 'package:office/storage_tools.dart';
 import 'package:office/ui.dart';
 import 'package:office/usage_screen.dart';
@@ -66,6 +68,13 @@ final screens = <String, (Widget Function(), List<String>)>{
   'collection': (fakeCollection, const []),
   'sheets': (fakeSheetsToCheck, const []),
   'late': (fakeLatePage, const []),
+  'needs_attention': (() => NeedsAttentionPage(refs: fakeRefs()), const []),
+  'places': (() => PlacesPage(refs: fakeRefs()), const []),
+  'person': (() => const PersonPage(
+        person: {'name': 'Ana Prova', 'kind': 'student', 'email': 'ana@example.org', 'student_number': 'S100'},
+        loans: [ListTile(title: Text('Camera · TL-0004'))],
+      ), const []),
+  'not_found': (() => const UnknownCodePage(what: 'place', code: 'R99'), const []),
   'more': (() => OfficeHome(refs: fakeRefs()), ['More']),
   'hours': (() => HoursPage(refs: fakeRefs()), const []),
   'scan': (() => ScanPage(refs: fakeRefs()), ['> TL-0099']),
