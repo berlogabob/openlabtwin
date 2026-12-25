@@ -636,6 +636,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                 ? Align(alignment: Alignment.topCenter, child: StatusLine('Could not load: $error', tone: Tone.bad, trailing: reload))
                 : const Center(child: CircularProgressIndicator())
           : PageBody(child: ListView(
+              padding: const EdgeInsets.only(bottom: 88), // the last row clears the Add button
               children: [
                 if (error != null) StatusLine('Could not refresh: $error', tone: Tone.bad),
                 Builder(
@@ -782,7 +783,6 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                       ReorderableListView(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          padding: const EdgeInsets.only(bottom: 88),
                           onReorderItem: _reorder,
                           children: [
                             for (final s in list)
