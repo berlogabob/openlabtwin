@@ -10,21 +10,55 @@ The tokens, the office theme and the shared parts are in ([0062](decisions/0062-
 2. FigCraft frames of the booking form, the TV and Video wall screens (after they become Screens) and the storage screens (after their rebuild). Sign in, Bookings, Ideas, More, Consultation hours and the shared parts are framed in `design/figcraft/specs/`.
 3. Build `openlabtwin-screens.figcraft` on the Mac.
 
-## Next: storage rebuild (Wave 36)
+## Direction: storage first, twin as a view
 
-Tracker: TyLog `docs/plans/activity-plan.md` § Wave 36 (branch `storage`): a storage office organised around jobs, a DB double-loan rule, real stocktakes, the TyLog loan bridge, and thesis metrics. PLAN-loans A0, A3 and A4 moved there.
+This replaces "storage rebuild (Wave 36)": its open parts are OLT.30 to OLT.34 below.
+
+Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a-view.md)): one record feeds five faces (storage, people and time, screens, twin, archive). Tasks in order; a wave's tasks can run side by side.
+
+**Wave 0, safety**
+
+| Id | Task | State |
+|---|---|---|
+| OLT.20 | Request budget ([0051](decisions/0051-free-plan-only-with-a-request-budget.md)): cron intervals in `edge-setup.sh`; `tv.py` writes on change; the office Wall screen asks less. Left: one database function so the wall server and `tv.py` ask "what changed" in one request ([counts](edge-node.md#requests-to-supabase)); count `publish.sh`, `ideas_ai.py`, `archive_ocr.py`; correct 0051's numbers. | partly done |
+| OLT.21 | Public forms: a form never changes an existing person; global daily caps; a real bot check on ideas. | open |
+| OLT.22 | Database tests off the live project: a second free project or a local Postgres in CI; bring `seed.sql` and `config.toml` (sign-ups off) in line. | open |
+| OLT.23 | The nightly backup leaves the node, encrypted; a restore test. | open |
+| OLT.24 | Timetable scrape: an alert on refusal, no lock-in after one bad scrape, node and GitHub at different minutes. | open |
+| OLT.25 | Clean-up: `SP4/` and `graphify-out/` out of the repo (owner decides), `semana8.py`, the `archive_ocr` cron line (replaced by [0055](decisions/0055-archive-scans-reviewed-in-tylog-photos-stay-off-the-cloud.md)), `isGone`, `free_slots`; retire iade-lab-schedule ([OPERATIONS → The old site](OPERATIONS.md#the-old-site)). | open |
+
+**Wave 1, storage core**
+
+| Id | Task |
+|---|---|
+| OLT.30 | Places: types (room, rack, shelf, cell, box), a structural flag (rooms and racks hold no stock), cells as a last code segment (`R15-L-S3-A2`), `places.yaml` and `seed_places.py` down to cells. First of the wave. |
+| OLT.31 | Stocktake as one database function: found, missing, unexpected; the staff member set by the database; a next count date. A unit seen in a count keeps its condition. |
+| OLT.32 | Loans: reserve, approve, hand over, take back; a hand-over record; return date, reminder, late borrowers paused. |
+| OLT.33 | Move a box, and everything in it, with one scan. |
+| OLT.34 | Office: typed Place, Item, Unit and StockLine; stock logic out of the widgets; tests for bookings, the place page and the Wall screen. |
+
+**Wave 2, faces**
+
+| Id | Task |
+|---|---|
+| OLT.40 | `twin.json` written by the node on change, lab network only: places (code, parent, kind, name), stock, units (tag, item, name, place, condition), loans; no people. A check of place codes against the twin's `data/scene_codes.txt`. |
+| OLT.41 | The Godot twin (repository olt-twin, [0061](decisions/0061-the-godot-twin-is-its-own-repository-cells-are-child-nodes.md)): scene nodes named by place code, colour states, find an item. |
+| OLT.42 | Material Design 3 ([0062](decisions/0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md)): see "Next: Material Design 3" above. |
+| OLT.43 | Design review by screen and flow, fed into OLT.42 and the wave 1 screens. |
+| OLT.44 | Screens: one set of schedule rules for the TV and the wall, each screen a device in a room, health alerts, hourly proof of play, draft and publish. The wall's own open items stay in videowall `docs/ROADMAP.md`. |
+| OLT.45 | The wall shows twin data, for example where a booked kit is stored. |
+| OLT.46 | Archive: the digitised collections in the office (list, sheets as reviewed text, search by item, course and year). |
+| OLT.47 | Loan history on the item page, the place page and, as counts, in the twin. |
+| OLT.48 | The page picture of a scan by a lab-network link from the machine that holds the vault; no picture in Supabase or GitHub. |
+| OLT.49 | Public totals from the archive (a page or a TV slide), behind a switch, off by default. |
 
 ## Next: lab loans in natural language
 
-Tracker: [PLAN-loans.md](PLAN-loans.md) (branch `loans`): addressed storage cells, PS4 pairing key and import, staff guide, and the catalogue export that feeds TyLog.
+Tracker: [PLAN-loans.md](PLAN-loans.md): addressed storage cells (now OLT.30), PS4 pairing key and import, staff guide, and the catalogue export that feeds TyLog.
 
 ## Next: the video wall link
 
-Built on branch `wall` (2026-10-01): migrations `20261001100000_wall.sql` (`wall_slides`, `wall_state`, `wall_status`), `20261002100003_timeline.sql` (office Today timeline), and `20261002100004_commands.sql` (one-shot screen restart/reboot commands); pgTAP wall coverage; office Wall screen, preview URL and per-screen / staggered reboot controls. Left:
-
-1. Apply and test the migration: `uv run python scripts/sqltest.py`.
-2. Merge `wall` into `main` (deploys the office).
-3. Start the wall server with the `.env` on the node ([edge-node.md → Video wall server](edge-node.md#video-wall-server)) and check its status line in the office.
+Built and in `main` (2026-10-01 to 2026-10-10): the wall tables, the office Wall screen, preview, timeline, restart and reboot commands, bezel gaps. Left: its merge with the TV into Screens (OLT.44).
 
 ## Next: all screens
 
@@ -52,7 +86,7 @@ The office side is built (2026-09-26); what's left is walking the store with a p
 3. -2 floor: add the racks and shelves from the office (`B2-R1`, `B2-R1-S1`, …), print their labels, count them.
 4. Classroom cupboards `CUP1`–`CUP8`: set each one's room (Edit → Inside) and name.
 5. PlayStation loans: the import (applied 2026-09-27) listed 12 student loan records and one console outside IADE. Record the ones still out as issue movements (tagged console to the student).
-6. Godot twin ([olt-twin](https://github.com/berlogabob/olt-twin), decision 0061): the project skeleton finds an item's cell from a sample file. Next: the node writes `twin.json` (places, `stock`, tagged units and loans by place code, no people) from the mirror on change, like `tv.json`; compare the twin's `data/scene_codes.txt` with the places; add the cells (`ARM1-A2`…) as places in the office once the shelves are in; model the furniture, the lab, then the campus first floor; web export for an office link to a place and for the video wall.
+6. Godot twin ([olt-twin](https://github.com/berlogabob/olt-twin), decision 0061): the project skeleton finds an item's cell from a sample file. Next: the node writes `twin.json` (places, `stock`, tagged units and loans by place code, no people) from the mirror on change, like `tv.json`; compare the twin's `data/scene_codes.txt` with the places; add the cells (`ARM1-A2`…) as places in the office once the shelves are in; model the furniture, the lab, then the campus first floor; web export for an office link to a place and for the video wall. Tracked as OLT.40 and OLT.41 above.
 7. Test the scanner on the real phone and a USB scanner ([PLAN-scanner.md](PLAN-scanner.md)).
 8. After the first counts, re-tune the duplicate threshold (0.5 flags 21 pairs in the import, about 6 real; 0.6 would flag 14).
 
