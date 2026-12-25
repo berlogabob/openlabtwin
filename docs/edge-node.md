@@ -73,6 +73,16 @@ Step 9 of `edge-setup.sh` installs nginx, Samba and ffmpeg, and cron runs `scrip
 - **Checks:** `cat ~/tv.log` is empty when all is well; `head -c 300 ~/tv-out/tv.json`; `curl -sI localhost/tv/` returns 200.
 - **The TV itself:** Chromium full screen (kiosk) on the address above; videos autoplay because they're muted.
 
+## Twin feed
+
+`scripts/twin.py` runs a minute after `tv.py` (cron `1-59/5`) and writes `~/twin-out/twin.json`; nginx serves it on the lab network as `http://192.168.1.131/twin/twin.json`. The Godot twin ([olt-twin](https://github.com/berlogabob/olt-twin)) reads it.
+
+- **Content:** `generated_at`, `stamp`, `places` (code, name, parent code, kind, type, counted_at; only places with a code), `stock` (place code, item id, item name, qty), `units` (tag, item, name, place code, condition, on_loan), `loans` (item, name, qty out). No people: a unit on loan has `place` null and `on_loan` true, loans are totals per item. `assert_shape` refuses any other key.
+- **A place without a code** (a box with no label) is not in the file; what it holds counts for the nearest place above that has a code.
+- **Only on change:** the file carries the newest `audit_log` id; while it is the same, nothing is read and the file stays. The id comes from `tv.py`'s cache (`~/tv-out/db-rows.json`, used while under 10 minutes old), so a run with no change costs no request; a change costs 6 reads.
+- **Checks:** `cat ~/twin.log` is empty when all is well; `head -c 300 ~/twin-out/twin.json`; `curl -s localhost/twin/twin.json | head -c 200`.
+- **On a node set up before 2026-12-25:** run `scripts/edge-setup.sh` again (it adds the folder, the cron line and the nginx location), or do the three by hand.
+
 ## Video wall server
 
 [videowall](https://github.com/berlogabob/videowall) runs on this node from `~/videowall`, started by hand in tmux (no systemd yet): `set -a; . ~/openlabtwin/.env; set +a; tmux new -s wall 'uv run python -m server --cols 5 --rows 5 --media ~/tv-media --cache ~/wall-cache'`. It uses the TV's folder read-only and renders into `~/wall-cache/` (never into `~/tv-media/.tv/`, which `tv.py` cleans). The Pis reach it on port 8080, which needs, once: `sudo ufw allow from 192.168.1.0/24 to any port 8080`. Setup page: `http://192.168.1.131:8080/`.
@@ -84,6 +94,7 @@ The budget is under 2,000 REST requests a day ([decision 0051](decisions/0051-fr
 | Loop | Interval | Requests a run | A day |
 |---|---|---|---|
 | `tv.py` | 5 min | 2 small ones (the newest `audit_log` id, 1 heartbeat); the 5 reads only when that id changed, and once an hour; 2 to 3 more when the TV folder changed | about 700 |
+| `twin.py` | 5 min | 0 (it uses `tv.py`'s change id); 6 reads when the database changed | 6 a change |
 | `publish.sh` | 30 min | not counted yet | |
 | `ideas_ai.py`, `archive_ocr.py` | hourly | not counted yet | |
 | Wall server (videowall `server/app.py`) | 10 s poll, 30 s heartbeat | 1 or more a poll | 8,640 polls and 2,880 heartbeats while it runs |

@@ -6,6 +6,7 @@ The IADE game lab's system of record: rooms, storage, equipment, people, booking
 |---|---|
 | Schedule (public) | https://berlogabob.github.io/openlabtwin/ |
 | Lab TV (showcase: videos, bios, event takeovers; lab network or Tailscale) | http://192.168.1.131/tv/?room=Lab.+e+Estudo+de+Jogos+-+Tech+Lab+(Oriente) |
+| Twin feed for the Godot twin (lab network or Tailscale; no people in it) | http://192.168.1.131/twin/twin.json |
 | Lab TV (a copy of the showcase TV; anywhere) | https://berlogabob.github.io/openlabtwin/tv/ |
 | Calendar feed | https://berlogabob.github.io/openlabtwin/calendar/lab.ics |
 | Book a consultation (QR) | https://berlogabob.github.io/openlabtwin/book/ |
@@ -29,7 +30,7 @@ The IADE game lab's system of record: rooms, storage, equipment, people, booking
 ```
 supabase/migrations/   schema, row-level security, grants, audit      supabase/tests/database/  pgTAP tests
 scripts/               timetable.py (scrape), export.py (public JSON + lab.ics), db.py (PostgREST over urllib),
-                       sqltest.py (migrations + DB tests over HTTPS), publish.sh + edge-setup.sh (edge node), backup.py, ideas_ai.py, tv.py,
+                       sqltest.py (migrations + DB tests over HTTPS), publish.sh + edge-setup.sh (edge node), backup.py, ideas_ai.py, tv.py, twin.py,
                        ics.py, timetable_parse.py, import_inventory.py (one-off spreadsheet import), labels.py (QR labels),
                        mirror.py (read-only Postgres copy on the node)
 tests/                 Python tests (plain asserts: uv run python tests/test_x.py)
