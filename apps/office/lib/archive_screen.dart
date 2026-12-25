@@ -30,8 +30,8 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
             final extracted = rows.where((r) => r['status'] == 'extracted').toList().reversed.toList();
             final waiting = rows.where((r) => r['status'] == 'new').length;
             final errors = rows.where((r) => r['error'] != null).length;
-            return ListView(
-              children: [
+            return PageBody(
+              child: ListView(children: [
                 ListTile(title: Text('$waiting waiting for the reader · $errors with errors')),
                 if (extracted.isEmpty) const ListTile(title: Text('Nothing to check.')),
                 for (final sheet in extracted)
@@ -45,7 +45,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                       }
                     },
                   ),
-              ],
+              ]),
             );
           },
         ),
@@ -137,9 +137,9 @@ class _SheetPageState extends State<SheetPage> {
           const SizedBox(height: kSpace12),
           TextField(controller: course, decoration: const InputDecoration(labelText: 'Course')),
           const SizedBox(height: kSpace12),
-          TextField(controller: outOn, decoration: const InputDecoration(labelText: 'Out on (YYYY-MM-DD)')),
+          _date('Out on', outOn),
           const SizedBox(height: kSpace12),
-          TextField(controller: backOn, decoration: const InputDecoration(labelText: 'Back on (YYYY-MM-DD)')),
+          _date('Back on', backOn),
           const SizedBox(height: kSpace12),
           for (var i = 0; i < lines.length; i++) _line(i),
           OutlinedButton.icon(onPressed: () => setState(() => lines.add({'item_text': '', 'qty': 1})), icon: const Icon(Icons.add), label: const Text('Add line')),
@@ -152,6 +152,21 @@ class _SheetPageState extends State<SheetPage> {
           ]),
         ],
       );
+
+  /// The date as the reader wrote it; one it could not read stays as it is until a day is picked.
+  Widget _date(String label, TextEditingController c) {
+    final day = DateTime.tryParse(c.text.trim());
+    return PickField(
+      label: label,
+      value: day == null ? c.text : dayLabel(day),
+      icon: Icons.event,
+      onClear: () => setState(c.clear),
+      onTap: () async {
+        final d = await showDatePicker(context: context, initialDate: day ?? DateTime.now(), firstDate: DateTime(2015), lastDate: DateTime(2035));
+        if (d != null) setState(() => c.text = isoDate(d));
+      },
+    );
+  }
 
   Widget _line(int index) {
     final line = lines[index];
@@ -177,7 +192,7 @@ class _SheetPageState extends State<SheetPage> {
                 label: 'Item',
                 value: values.contains(line['item_id']) ? line['item_id'] as int : null,
                 nullText: 'No item (keep the text)',
-                options: [for (final m in matches) (m['id'] as int, '${m['name']} (${m['score']})')],
+                options: [for (final m in matches) (m['id'] as int, m['name'] as String)],
                 onChanged: (v) => setState(() {
                   line['item_chosen'] = true;
                   line['item_id'] = v;
@@ -196,6 +211,7 @@ class _SheetPageState extends State<SheetPage> {
         body: LayoutBuilder(builder: (context, box) {
           final form = _form(context);
           final picture = FutureBuilder<String?>(future: image, builder: (context, snap) => snap.data == null ? const Center(child: Text('No image')) : InteractiveViewer(child: Image.network(snap.data!, fit: BoxFit.contain)));
+          if (widget.sheet['image_path'] == null) return PageBody(child: form);
           return box.maxWidth >= 700 ? Row(children: [Expanded(child: picture), Expanded(child: form)]) : Column(children: [Expanded(child: picture), Expanded(child: form)]);
         }),
       );

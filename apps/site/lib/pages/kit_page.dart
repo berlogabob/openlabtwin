@@ -103,6 +103,14 @@ class KitPageState extends State<KitPage> {
     );
   }
 
+  /// The browser's own time field shows AM and PM on an English phone; everything here is on a 24-hour clock.
+  Component _timeField(String caption, String value, void Function(String) set) => label([
+        .text(caption),
+        select(value: value, onChange: (v) => setState(() => set(v.first)), [
+          for (final h in hours) for (final m in minutesOfHour) option(value: '$h:$m', selected: '$h:$m' == value, [.text('$h:$m')]),
+        ]),
+      ]);
+
   @override
   Component build(BuildContext context) {
     final link = token == null ? '' : Uri.base.resolve('status/?t=$token').toString();
@@ -132,8 +140,8 @@ class KitPageState extends State<KitPage> {
               _field('Bring back on', backDay, (v) => backDay = v, type: InputType.date),
             ] else ...[
               _field('Day', day, (v) => day = v, type: InputType.date),
-              _field('From', from, (v) => from = v, type: InputType.time),
-              _field('To', to, (v) => to = v, type: InputType.time),
+              _timeField('From', from, (v) => from = v),
+              _timeField('To', to, (v) => to = v),
               if (use == 'class') _field('Every week until (optional)', until, (v) => until = v, type: InputType.date),
             ],
             ChipPicker(
@@ -174,9 +182,9 @@ class KitPageState extends State<KitPage> {
             ]),
           div(classes: 'form', [
             label([.text('Something else, or details (optional)'), textarea(rows: 3, onInput: (v) => other = v, [.text(other)])]),
-            _field('Name', name, (v) => name = v),
-            _field('Email', email, (v) => email = v, type: InputType.email),
-            _field(numberLabel, number, (v) => number = v),
+            _field('Name (required)', name, (v) => name = v),
+            _field('Email (required)', email, (v) => email = v, type: InputType.email),
+            _field('$numberLabel (required)', number, (v) => number = v),
             // honeypot: hidden from people, bots fill it in
             label(classes: 'hp', attributes: {'aria-hidden': 'true'}, [
               .text('Website'),

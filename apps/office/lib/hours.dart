@@ -39,20 +39,18 @@ class _HoursPageState extends State<HoursPage> {
               items: [for (var i = 1; i <= 7; i++) DropdownMenuItem(value: i, child: Text(weekdays[i - 1]))],
               onChanged: (v) => set(() => weekday = v!),
             ),
-            Wrap(spacing: kSpace8, children: [
-              OutlinedButton(
-                onPressed: () async {
+            Row(spacing: kSpace12, children: [
+              Expanded(
+                child: PickField(label: 'From', value: _t(from), icon: Icons.schedule, onTap: () async {
                   final t = await showTimePicker(context: context, initialTime: from);
                   if (t != null) set(() => from = t);
-                },
-                child: Text('from ${_t(from)}'),
+                }),
               ),
-              OutlinedButton(
-                onPressed: () async {
+              Expanded(
+                child: PickField(label: 'To', value: _t(to), icon: Icons.schedule, onTap: () async {
                   final t = await showTimePicker(context: context, initialTime: to);
                   if (t != null) set(() => to = t);
-                },
-                child: Text('to ${_t(to)}'),
+                }),
               ),
             ]),
             DropdownButtonFormField<int>(
@@ -96,7 +94,7 @@ class _HoursPageState extends State<HoursPage> {
             if (snap.hasError) return Center(child: Text('Could not load: ${snap.error}'));
             final list = snap.data;
             if (list == null) return const Center(child: CircularProgressIndicator());
-            return ListView(children: [
+            return PageBody(child: ListView(padding: const EdgeInsets.only(bottom: 88), children: [
               const ListTile(
                 title: Text('Students book these slots with the "Book me" QR code; lessons and bookings in the room are left out.'),
               ),
@@ -109,12 +107,13 @@ class _HoursPageState extends State<HoursPage> {
                     tooltip: 'Remove',
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () async {
+                      if (!await confirm(context, 'Remove these hours?', action: 'Remove', detail: 'Students no longer see these times.')) return;
                       await removeConsultationHours(h['id'] as int);
                       setState(() { rows = consultationHours(); });
                     },
                   ),
                 ),
-            ]);
+            ]));
           },
         ),
       );

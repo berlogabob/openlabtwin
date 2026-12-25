@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:office/data.dart';
+import 'package:office/logic.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 String at(int hour, [int days = 0]) => DateTime(2030, 1, 8 + days, hour).toUtc().toIso8601String();
@@ -56,6 +57,8 @@ Map<String, List<Rec>> fakeTables() => {
   'storage_issues': [{'code': 'never_counted', 'a_id': 1, 'detail': 'R15 · Shelf was never counted', 'key': 'k1'}],
   'archive_sheets': [], 'usage_by_item': [], 'usage_by_course': [], 'peak_on_loan': [],
 };
+
+Activity fakeBooking() => Activity(start: DateTime(2030, 1, 8, 10), end: DateTime(2030, 1, 8, 12), title: 'VR class', kind: 'class', status: 'requested', placeIds: [1]);
 
 Refs fakeRefs() => Refs(
   [{'id': 1, 'name': 'Tech Lab', 'code': 'R15', 'kind': 'room'}],

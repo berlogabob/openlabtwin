@@ -83,10 +83,14 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final email = TextEditingController();
-  String? message;
+  String? message, problem;
 
   Future<void> _send() async {
-    setState(() => message = 'Sending…');
+    if (!email.text.contains('@')) return setState(() => problem = 'Type your staff email.');
+    setState(() {
+      message = 'Sending…';
+      problem = null;
+    });
     try {
       await db.auth.signInWithOtp(
         email: email.text.trim().toLowerCase(),
@@ -109,12 +113,12 @@ class _LoginPageState extends State<LoginPage> {
             'Check your inbox: the link signs you in on this browser.',
       );
     } on AuthException catch (e) {
-      setState(
-        () =>
-            message = e.message.contains('not allowed') || e.statusCode == '422'
+      setState(() {
+        message = null;
+        problem = e.message.contains('not allowed') || e.statusCode == '422'
             ? 'This email is not a lab staff account.'
-            : e.message,
-      );
+            : e.message;
+      });
     }
   }
 
@@ -134,7 +138,13 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(height: kSpace16),
             TextField(
               controller: email,
-              decoration: const InputDecoration(labelText: 'Staff email'),
+              decoration: InputDecoration(
+                labelText: 'Staff email',
+                helperText: 'We email you a link that signs you in. No password.',
+                helperMaxLines: 2,
+                errorText: problem,
+                errorMaxLines: 3,
+              ),
               keyboardType: TextInputType.emailAddress,
               onSubmitted: (_) => _send(),
             ),
@@ -178,8 +188,8 @@ class _OfficeHomeState extends State<OfficeHome> {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
       final r = snap.data!;
-      return Scaffold(
-        body: IndexedStack(
+      final wide = MediaQuery.sizeOf(context).width >= 600;
+      final pages = IndexedStack(
           index: selected,
           children: [
             BookingsPage(refs: r),
@@ -188,31 +198,36 @@ class _OfficeHomeState extends State<OfficeHome> {
             selected == 3 ? const TvScreen() : const SizedBox.shrink(),
             MorePage(refs: r),
           ],
-        ),
-        bottomNavigationBar: NavigationBar(
+      );
+      return Scaffold(
+        body: !wide
+            ? pages
+            : Row(children: [
+                NavigationRail(
+                  selectedIndex: selected,
+                  onDestinationSelected: (v) => setState(() => selected = v),
+                  labelType: NavigationRailLabelType.all,
+                  destinations: [for (final (icon, label) in _tabs) NavigationRailDestination(icon: Icon(icon), label: Text(label))],
+                ),
+                Expanded(child: pages),
+              ]),
+        bottomNavigationBar: wide ? null : NavigationBar(
           selectedIndex: selected,
           onDestinationSelected: (v) => setState(() => selected = v),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.calendar_today),
-              label: 'Bookings',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.inventory_2_outlined),
-              label: 'Storage',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.lightbulb_outline),
-              label: 'Ideas',
-            ),
-            NavigationDestination(icon: Icon(Icons.tv), label: 'TV'),
-            NavigationDestination(icon: Icon(Icons.more_horiz), label: 'More'),
-          ],
+          destinations: [for (final (icon, label) in _tabs) NavigationDestination(icon: Icon(icon), label: label)],
         ),
       );
     },
   );
 }
+
+const _tabs = [
+  (Icons.calendar_today, 'Bookings'),
+  (Icons.inventory_2_outlined, 'Storage'),
+  (Icons.lightbulb_outline, 'Ideas'),
+  (Icons.tv, 'TV'),
+  (Icons.more_horiz, 'More'),
+];
 
 class MorePage extends StatelessWidget {
   const MorePage({super.key, required this.refs});
@@ -223,14 +238,14 @@ class MorePage extends StatelessWidget {
     void open(Widget page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
     return Scaffold(
       appBar: AppBar(title: const Text('More')),
-      body: ListView(
+      body: PageBody(child: ListView(
         children: [
           ListTile(leading: const Icon(Icons.grid_view), title: const Text('Video wall'), onTap: () => open(const WallScreen())),
           ListTile(leading: const Icon(Icons.schedule), title: const Text('Consultation hours'), onTap: () => open(HoursPage(refs: refs))),
           const Divider(),
           ListTile(leading: const Icon(Icons.logout), title: const Text('Sign out'), onTap: () => db.auth.signOut()),
         ],
-      ),
+      )),
     );
   }
 }

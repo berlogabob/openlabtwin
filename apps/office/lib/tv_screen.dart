@@ -94,7 +94,7 @@ class _TvScreenState extends State<TvScreen> {
 
   String _eventLabel(int? id) {
     final e = events.where((e) => e['id'] == id).firstOrNull;
-    if (e == null) return 'event #$id (not upcoming)';
+    if (e == null) return 'an event that is over';
     final start = DateTime.parse(e['starts_at'] as String).toLocal(),
         end = DateTime.parse(e['ends_at'] as String).toLocal();
     String hm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
@@ -132,7 +132,7 @@ class _TvScreenState extends State<TvScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, set) => AlertDialog(
-          title: Text(s.id == null ? 'Add slide' : 'Edit slide'),
+          title: Text(s.id == null ? 'Add page' : 'Edit page'),
           content: SingleChildScrollView(
             child: Column(
               spacing: kSpace12,
@@ -320,7 +320,10 @@ class _TvScreenState extends State<TvScreen> {
         ),
       ),
     );
-    if (action == 'delete') return _run(() => deleteTvSlide(s.id!));
+    if (action == 'delete') {
+      if (!mounted || !await confirm(context, 'Delete this page?', action: 'Delete', detail: 'The switch in the list hides it instead.')) return;
+      return _run(() => deleteTvSlide(s.id!));
+    }
     if (action != 'save') return;
     final slide = TvSlide(
       id: s.id,
@@ -395,6 +398,7 @@ class _TvScreenState extends State<TvScreen> {
                             for (final s in list)
                               ListTile(
                                 key: ValueKey(s.id),
+                                contentPadding: const EdgeInsets.only(left: kSpace16, right: 56), // the drag handle
                                 leading: Switch(
                                   value: s.active,
                                   onChanged: (v) => _run(() => saveTvSlide(s..active = v)),

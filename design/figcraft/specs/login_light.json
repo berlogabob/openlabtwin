@@ -24,6 +24,12 @@
      "radius": "extraSmall"
     },
     {
+     "t": "text",
+     "v": "We email you a link that signs you in. No password.",
+     "style": "bodySmall",
+     "color": "onSurfaceVariant"
+    },
+    {
      "t": "button",
      "kind": "filled",
      "v": "Send sign-in link",

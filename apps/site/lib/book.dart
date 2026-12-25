@@ -45,6 +45,8 @@ String? formProblem(
   return null;
 }
 
+const notFound = 'No request found for this link.';
+
 const statusLabels = {
   'requested': 'Requested: waiting for an answer',
   'proposed': 'A new time is proposed',

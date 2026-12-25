@@ -16,7 +16,7 @@ Type your staff email and press **Send sign-in link**. Open the link from the em
 6. **Date, from, to.** For a club that meets every week, switch on **Repeats weekly**, pick the end date, and list any dates to skip (holidays).
 7. **Requested by:** pick the person, or add them with the person button. Their email stays private. **Shown on the site as** fills itself (for example "Prof. Cláudia"); change it if needed.
 8. Optional: club or course, number of people, **Purpose and notes** (private), **Public note** (shown on the site).
-9. **Save** keeps it as *requested*; nothing is public yet. **Approve** publishes it: it's on the schedule, the TV and `lab.ics` within about 15 minutes, listed under the requester and the staff member in charge (you, for bookings you create), so the **Professor / staff** filter finds it.
+9. The buttons stay at the bottom of the form. **Save** keeps it as *requested*; nothing is public yet. **Approve** publishes it: it's on the schedule, the TV and `lab.ics` within about 15 minutes, listed under the requester and the staff member in charge (you, for bookings you create), so the **Professor / staff** filter finds it.
 
 After every save the form lists **clashes**:
 - lessons in the same rooms;
@@ -144,7 +144,7 @@ The old A4 sheets of what students took home become data for statistics, in thre
 2. **Wait** up to 15 minutes: the lab computer reads each sheet with the AI on the big PC (about 1–2 minutes a sheet) and fills in its fields.
 3. **Check**: Storage → **Tools** → **Archive** lists the sheets to check. Open one: the photo on one side (pinch or scroll to zoom), the fields on the other. Fix what the AI got wrong:
    - **Student:** picked by student number or name when they're already known; otherwise **New student**.
-   - **Course**, **Out on**, **Back on** (dates as 2019-03-12).
+   - **Course**, **Out on**, **Back on** (tap to pick the day).
    - **Lines:** the item as written, the quantity, and the lab item it is (suggested when the name is close). Leave "No item (keep the text)" when it matches nothing: the text is kept, and you can match it later.
    - **Approve** saves the loans; **Reject** keeps the sheet out of the statistics.
 
@@ -168,11 +168,10 @@ Students drop project ideas at https://berlogabob.github.io/openlabtwin/ideas/. 
 
 - **People on file.** A public form (Book me, ideas, equipment) never changes a person the lab already has: it only fills in a missing name or student number. Correct a name or number in the office. The idea box takes 60 ideas a day in all.
 - **The AI.** Every hour the lab PC reads new ideas with the local model (ornith). It writes an English title, a summary and keywords, and turns "I can bring" and "I'm looking for" into skill names. The student sees this on their link straight away. Nothing leaves the lab.
-- **The office.** The **Ideas** tab (bulb icon) at the bottom opens the idea bank (New / Approved / Archived, with a keyword filter; the filter buttons show how many ideas each list has). The bottom bar is Bookings, Storage, Ideas, TV, More (Video wall and Consultation hours are under More). An idea shows what the student wrote, the AI version (edit it and press **Save AI text**), their other ideas, and its matches.
+- **The office.** The **Ideas** tab (bulb icon) opens the idea bank (New / Approved / Archived, with a keyword filter; the filter buttons show how many ideas each list has). The bar at the bottom (at the side on a computer) has Bookings, Storage, Ideas, TV, More (Video wall and Consultation hours are under More). An idea shows what the student wrote, the AI version (edit it and press **Save**), their other ideas, and its matches.
   - **Approve** makes an idea matchable. Matches appear only between approved ideas, on the next AI run.
-  - **Archive** retires an idea.
-  - **Workshop bank** marks it for workshops (the list shows a cap icon).
-  - **Reprocess** has the AI read it again.
+  - **Add to workshops** puts it in the workshop bank (the list shows a cap icon).
+  - Under **⋮**: **Archive** retires an idea, **Let the AI read it again** does that on the next run.
 - **Matches.** *Similar* means a close topic. *Complementary* means one student is looking for what the other can bring. A student sees each match as the other idea's AI title and the other student's first name. When **both** tap "I'd like to connect", each sees the other's email and link. The lab never gives out contacts otherwise.
 - **A consultation about an idea.** The student's link has **Book a consultation about this idea**. It opens the booking form with the idea's title filled in as what they need.
 

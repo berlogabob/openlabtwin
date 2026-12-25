@@ -27,10 +27,10 @@ const double kMinTapTarget = 48;
 
 const lightScheme = ColorScheme(
   brightness: Brightness.light,
-  primary: Color(0xFFB4271F),
+  primary: Color(0xFF26261F),
   onPrimary: Color(0xFFFFFFFF),
-  primaryContainer: Color(0xFFFFDAD5),
-  onPrimaryContainer: Color(0xFF910809),
+  primaryContainer: Color(0xFFE0DDD2),
+  onPrimaryContainer: Color(0xFF1C1C15),
   secondary: Color(0xFF5F5F4E),
   onSecondary: Color(0xFFFFFFFF),
   secondaryContainer: Color(0xFFE5E4CD),
@@ -55,17 +55,17 @@ const lightScheme = ColorScheme(
   outlineVariant: Color(0xFFC9C7BC),
   inverseSurface: Color(0xFF31302E),
   onInverseSurface: Color(0xFFF4F0ED),
-  inversePrimary: Color(0xFFFFB4AA),
+  inversePrimary: Color(0xFFD7D4CA),
   scrim: Color(0xFF000000),
   shadow: Color(0xFF000000),
 );
 
 const darkScheme = ColorScheme(
   brightness: Brightness.dark,
-  primary: Color(0xFFFFB4AA),
-  onPrimary: Color(0xFF690003),
-  primaryContainer: Color(0xFF910809),
-  onPrimaryContainer: Color(0xFFFFDAD5),
+  primary: Color(0xFFEBE8DD),
+  onPrimary: Color(0xFF1C1C15),
+  primaryContainer: Color(0xFF48473F),
+  onPrimaryContainer: Color(0xFFEBE8DD),
   secondary: Color(0xFFC9C8B2),
   onSecondary: Color(0xFF313122),
   secondaryContainer: Color(0xFF474838),
@@ -90,15 +90,19 @@ const darkScheme = ColorScheme(
   outlineVariant: Color(0xFF48473F),
   inverseSurface: Color(0xFFE5E2DE),
   onInverseSurface: Color(0xFF31302E),
-  inversePrimary: Color(0xFFB4271F),
+  inversePrimary: Color(0xFF48473F),
   scrim: Color(0xFF000000),
   shadow: Color(0xFF000000),
 );
 
-/// Colours with a meaning of their own, beside Material's roles: what a card is (lesson, booking, event) and how
+/// Colours with a meaning of their own, beside Material's roles: our red (brand), what a card is (lesson, booking, event) and how
 /// something is doing (success, warning; an error is `ColorScheme.error`).
 class LabColors {
   const LabColors._({
+    required this.brand,
+    required this.onBrand,
+    required this.brandContainer,
+    required this.onBrandContainer,
     required this.lesson,
     required this.onLesson,
     required this.lessonContainer,
@@ -121,9 +125,13 @@ class LabColors {
     required this.onWarningContainer,
   });
 
-  final Color lesson, onLesson, lessonContainer, onLessonContainer, booking, onBooking, bookingContainer, onBookingContainer, event, onEvent, eventContainer, onEventContainer, success, onSuccess, successContainer, onSuccessContainer, warning, onWarning, warningContainer, onWarningContainer;
+  final Color brand, onBrand, brandContainer, onBrandContainer, lesson, onLesson, lessonContainer, onLessonContainer, booking, onBooking, bookingContainer, onBookingContainer, event, onEvent, eventContainer, onEventContainer, success, onSuccess, successContainer, onSuccessContainer, warning, onWarning, warningContainer, onWarningContainer;
 
   static const light = LabColors._(
+    brand: Color(0xFFB4271F),
+    onBrand: Color(0xFFFFFFFF),
+    brandContainer: Color(0xFFFFDAD5),
+    onBrandContainer: Color(0xFF6F362F),
     lesson: Color(0xFFB4271F),
     onLesson: Color(0xFFFFFFFF),
     lessonContainer: Color(0xFFFFDAD5),
@@ -147,6 +155,10 @@ class LabColors {
   );
 
   static const dark = LabColors._(
+    brand: Color(0xFFFFB4AA),
+    onBrand: Color(0xFF690003),
+    brandContainer: Color(0xFF6F362F),
+    onBrandContainer: Color(0xFFFFDAD5),
     lesson: Color(0xFFFFB4AA),
     onLesson: Color(0xFF690003),
     lessonContainer: Color(0xFF6F362F),

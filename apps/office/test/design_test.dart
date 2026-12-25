@@ -59,6 +59,8 @@ void main() {
   final screens = <String, Widget Function()>{
     'login': LoginPage.new,
     'bookings': () => BookingsPage(refs: fakeRefs()),
+    'booking': () => BookingForm(refs: fakeRefs(), activity: fakeBooking()),
+    'home': () => OfficeHome(refs: fakeRefs()),
     'storage': () => StorageHome(refs: fakeRefs()),
     'ideas': IdeasScreen.new,
     'hours': () => HoursPage(refs: fakeRefs()),
@@ -66,9 +68,13 @@ void main() {
     'wall': WallScreen.new,
   };
   for (final MapEntry(key: name, value: screen) in screens.entries) {
-    for (final mode in Brightness.values) {
-      testWidgets('$name fits a phone, ${mode.name}', (tester) async {
-        tester.view.physicalSize = const Size(720, 1600);
+    for (final (device, size, mode) in [
+      ('phone', const Size(720, 1600), Brightness.light),
+      ('phone', const Size(720, 1600), Brightness.dark),
+      ('desktop', const Size(2560, 1600), Brightness.light),
+    ]) {
+      testWidgets('$name fits a $device, ${mode.name}', (tester) async {
+        tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         final key = GlobalKey();
@@ -91,7 +97,7 @@ void main() {
           await tester.runAsync(() async {
             final image = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 2);
             final png = await image.toByteData(format: ui.ImageByteFormat.png);
-            File('$shots/${name}_${mode.name}.png')..createSync(recursive: true)..writeAsBytesSync(png!.buffer.asUint8List());
+            File('$shots/${name}_${device == 'phone' ? mode.name : device}.png')..createSync(recursive: true)..writeAsBytesSync(png!.buffer.asUint8List());
           });
         }
         await tester.pumpWidget(const SizedBox());

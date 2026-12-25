@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:office/bookings.dart';
 import 'package:office/hours.dart';
 import 'package:office/main.dart';
 import 'package:office/ui.dart';
@@ -52,6 +53,7 @@ void main() {
     'components': (_SharedParts.new, null),
     'login': (LoginPage.new, null),
     'bookings': (() => OfficeHome(refs: fakeRefs()), 'Bookings'),
+    'booking': (() => BookingForm(refs: fakeRefs(), activity: fakeBooking()), null),
     'ideas': (() => OfficeHome(refs: fakeRefs()), 'Ideas'),
     'more': (() => OfficeHome(refs: fakeRefs()), 'More'),
     'hours': (() => HoursPage(refs: fakeRefs()), null),
@@ -68,7 +70,7 @@ void main() {
   for (final MapEntry(key: frame, value: (screen, tab)) in frames.entries) {
     for (final mode in Brightness.values) {
       testWidgets('$frame matches its frame, ${mode.name}', (tester) async {
-        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.physicalSize = const Size(1190, 2400);
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         Future<void> settle() async {
