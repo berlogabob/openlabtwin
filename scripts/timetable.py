@@ -32,12 +32,22 @@ def plan_sync(existing_hashes, rows):
     return rows, sorted(set(existing_hashes) - {r["hash"] for r in rows})
 
 
-def check_scrape(n_existing, rows):
-    """Refuse a scrape that looks like a different source (12:15 on 2026-10-12: no programme tree, +45% rows)."""
+REPAIR = ("If the source is right and the stored lessons are wrong (or a new term began): "
+          "Actions > Sync and deploy > Run workflow with force ticked, or `timetable.py --force`.")
+
+
+def check_scrape(n_existing, rows, known=None):
+    """Refuse a scrape that looks like a different source (12:15 on 2026-10-12: no programme tree, +45% rows;
+    2026-12-08: an index of other campuses, three times the rows). `known` is the set of programmes already stored."""
     if not any(r["programmes"] for r in rows):
         sys.exit("No programmes found in the index. Source format may have changed.")
+    if known:
+        strange = sum(1 for r in rows if r["programmes"] and not set(r["programmes"]) & known)
+        if strange > len(rows) // 4:
+            sys.exit(f"{strange} of {len(rows)} lessons belong to programmes that are not stored yet "
+                     f"(more than 25%): this looks like another index. Nothing was written. {REPAIR}")
     if n_existing and abs(len(rows) - n_existing) > n_existing // 4:
-        sys.exit(f"{len(rows)} lessons scraped vs {n_existing} stored (more than 25% apart). Check the source, then rerun.")
+        sys.exit(f"{len(rows)} lessons scraped vs {n_existing} stored (more than 25% apart). Nothing was written. {REPAIR}")
 
 
 def main():
@@ -66,9 +76,10 @@ def main():
 
     rows = to_rows(lessons, group_programmes(index_html))
     db = connect()
-    existing = [r["hash"] for r in select(db, "lessons", {"select": "hash", "date": f"gte.{monday}", "order": "id"})]
+    stored = select(db, "lessons", {"select": "hash,programmes", "date": f"gte.{monday}", "order": "id"})
+    existing = [r["hash"] for r in stored]
     if "--force" not in sys.argv:  # after a term change, or to repair a bad scrape
-        check_scrape(len(existing), rows)
+        check_scrape(len(existing), rows, {p for r in stored for p in r["programmes"] or []})
     upserts, deletes = plan_sync(existing, rows)
     for c in chunks(upserts):
         request(db, "POST", "lessons", {"on_conflict": "hash"}, c,

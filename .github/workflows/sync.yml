@@ -43,6 +43,7 @@ jobs:
             echo "No changes"
           else
             git commit -m "Sync schedule"
+            git pull -q --rebase # the edge node may have pushed meanwhile
             git push
           fi
 
