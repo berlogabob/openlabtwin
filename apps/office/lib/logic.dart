@@ -440,6 +440,22 @@ Set<Object?> placesUnder(List<Map<String, dynamic>> places, Object? id) {
   return out;
 }
 
+/// A place code out of what a scan gives: the code itself, or a label's link (…?place=CODE). In capitals; null when empty.
+String? scannedPlaceCode(String raw) {
+  final text = raw.trim();
+  final link = RegExp(r'[?&]place=([^&#\s]+)').firstMatch(text);
+  final code = (link == null ? text : Uri.decodeComponent(link.group(1)!)).toUpperCase();
+  return code.isEmpty ? null : code;
+}
+
+/// Why a place can't go inside another; null when it can. Not inside itself, and not inside a place that is inside it.
+String? moveProblem(List<Map<String, dynamic>> places, Object? id, Map<String, dynamic>? target) {
+  if (target == null) return 'No place has that code.';
+  if (target['id'] == id) return 'That is this place.';
+  if (placesUnder(places, id).contains(target['id'])) return 'That place is inside this one.';
+  return null;
+}
+
 /// What the places under a place hold, per item (stock rows: item_id, place_id, qty). Items that sum to 0 are left out.
 Map<int, num> stockInside(List<Map<String, dynamic>> places, List<Map<String, dynamic>> stockRows, Object? id) {
   final under = placesUnder(places, id);
