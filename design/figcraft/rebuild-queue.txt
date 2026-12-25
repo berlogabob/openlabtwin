@@ -1,12 +1,2 @@
 # Frames the saved FigCraft file lacks or has from an older spec. Written by
 # `build.py audit --queue`; emptied by `build.py all --save` on the Mac.
-archive_dark.json	missing
-archive_light.json	missing
-collection_dark.json	missing
-collection_light.json	missing
-sheets_dark.json	missing
-sheets_light.json	missing
-tv_dark.json	missing
-tv_light.json	missing
-wall_dark.json	missing
-wall_light.json	missing
