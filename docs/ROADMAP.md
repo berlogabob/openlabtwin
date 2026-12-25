@@ -44,7 +44,7 @@ The office side is built (2026-09-26); what's left is walking the store with a p
 3. -2 floor: add the racks and shelves from the office (`B2-R1`, `B2-R1-S1`, …), print their labels, count them.
 4. Classroom cupboards `CUP1`–`CUP8`: set each one's room (Edit → Inside) and name.
 5. PlayStation loans: the import (applied 2026-09-27) listed 12 student loan records and one console outside IADE. Record the ones still out as issue movements (tagged console to the student).
-6. Godot twin ([olt-twin](https://github.com/berlogabob/olt-twin), decision 0061): the project skeleton finds an item's cell from a sample file. Next: `scripts/twin.py` on the node writes `twin.json` (places, `stock`, `asset_place` by place code, no people) from the mirror, like `tv.json`; add the cells (`ARM1-A2`…) as places in the office once the shelves are in; model the furniture, the lab, then the campus first floor; web export for an office link to a place and for the video wall.
+6. Godot twin ([olt-twin](https://github.com/berlogabob/olt-twin), decision 0061): the project skeleton finds an item's cell from a sample file. Next: the node writes `twin.json` (places, `stock`, tagged units and loans by place code, no people) from the mirror on change, like `tv.json`; compare the twin's `data/scene_codes.txt` with the places; add the cells (`ARM1-A2`…) as places in the office once the shelves are in; model the furniture, the lab, then the campus first floor; web export for an office link to a place and for the video wall.
 7. Test the scanner on the real phone and a USB scanner ([PLAN-scanner.md](PLAN-scanner.md)).
 8. After the first counts, re-tune the duplicate threshold (0.5 flags 21 pairs in the import, about 6 real; 0.6 would flag 14).
 

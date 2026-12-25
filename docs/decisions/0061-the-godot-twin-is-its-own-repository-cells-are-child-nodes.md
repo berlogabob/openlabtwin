@@ -16,7 +16,8 @@ The Godot twin is its own public repository, `berlogabob/olt-twin` (Godot 4.8, l
 
 - A node is a place when its name is a place code, or when the code of the nearest place above it, a dash and its name make a place code. A cabinet type is modelled once with cells `A1`, `A2`, `B1`… and placed as `ARM1`, `ARM2`; the cells are `ARM1-A2`, `ARM2-A2`. Existing codes work the same way (`ARM1` > `L` > `S2` is `ARM1-L-S2`).
 - A cell code is a column letter from the left and a row number from the top, `A1` top left, as on the video wall. A cell is a place row like any other; items reach it through movements. Nothing about the 3D layout is stored in the database.
-- The twin reads one JSON file, `twin.json`: `places` (code, name, parent, kind), `stock` (place, item, qty) and `assets` (place, item, tag), with no people in it. The edge node will write it from its mirror, like `tv.json`, so the twin costs no Supabase requests. A place with no node lights its nearest modelled parent.
+- Capitals, digits and dashes in a node name are for place codes only, so a check can run both ways: places with no node, and nodes whose code is no place. The twin commits `data/scene_codes.txt`, the list of its code nodes as chains (`LEJ/STORE/ARM1/A2`).
+- The twin reads one JSON file, `twin.json`: `generated_at`, `places` (code, name, parent, kind), `stock` (place, item, name, qty), `units` (tag, item, name, place, condition) and `loans`, with no people in it. The edge node writes it from its mirror only on change and serves it on the lab network only, like `tv.json`, so the twin costs no Supabase requests. A place with no node lights its nearest modelled parent.
 
 ## Alternatives considered
 
@@ -27,4 +28,4 @@ The Godot twin is its own public repository, `berlogabob/olt-twin` (Godot 4.8, l
 
 ## Consequences
 
-Place codes stay fixed once labelled (unchanged). A node name must not end in one of Godot's import suffixes (`-col`, `-noimp` and the like; listed in the twin's README). The twin's `tests/check.gd` lists places that have no node. Open: `scripts/twin.py` on the node, and a web export so the office can link to a place and the video wall can show it.
+Place codes stay fixed once labelled (unchanged). A node name must not end in one of Godot's import suffixes (`-col`, `-noimp` and the like; listed in the twin's README). The twin's `tests/check.gd` lists places that have no node. Open: the writer of `twin.json` on the node, and a web export so the office can link to a place and the video wall can show it.
