@@ -104,6 +104,8 @@ On a place's screen:
 - **Move** on an item row starts from this place;
 - **More options** → **Edit place** changes the name, code, tier or where it sits. Don't change a code once its label is printed: the label and the Godot twin both use it;
 - **More options** → **Add a place inside**, for example the racks and shelves on the -2 floor: `B2-R1`, then `B2-R1-S1`;
+- **More options** → **Add cells** on a shelf or cabinet that has a code: type the columns and rows, and the cells are added as places (`B2-R1-S1-A1`, `B2-R1-S1-B1`: letter = column from the left, number = row from the top). Asking again adds only the missing ones. Print their labels as for any place;
+- a place with places inside lists them under **Inside**, each with the number of items it holds, and **In the places inside** sums what they hold, so a rack shows what is on its shelves. A room has no **Count** button: count its shelves;
 - **More options** → **Tag an item**: give one of the items here a tag. Leave the tag empty for the next `TL-` number, or type its old tag (`GS-031`). Then print its label.
 
 ### Needs attention

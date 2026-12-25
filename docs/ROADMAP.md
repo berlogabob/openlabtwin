@@ -31,7 +31,7 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 
 | Id | Task |
 |---|---|
-| OLT.30 | Places down to cells. In the database (migration `20261225110000`, not yet applied to the live project): place types, a structural flag, a sort order, `add_cells`, and `stock_under` (a rack shows what its cells hold). Left: the office (type and cells on the place page, the rolled-up stock), `places.yaml` and `seed_places.py` down to cells, the rule that structural places take no stock (stock from the first import still sits on rooms). |
+| OLT.30 | Places down to cells: done in the database (types, structural flag, sort order, `add_cells`, `stock_under`) and on the office place page (Add cells, the places inside, what they hold). Left: choosing a type in the place dialog, `places.yaml` and `seed_places.py` down to cells, the rule that structural places take no stock. |
 | OLT.31 | Stocktake as one database step: done in the database and the office (`count_place`, `by_staff` set by the database, `places.count_every`). Left: a field for the count plan on the place page, a list of places due for a count, and unexpected units moved by the same step instead of by "Found here". |
 | OLT.32 | Loans: reserve, approve, hand over, take back; a hand-over record; return date, reminder, late borrowers paused. |
 | OLT.33 | Move a box, and everything in it, with one scan. |

@@ -410,6 +410,48 @@ List<(Map<String, dynamic>, int)> placeTree(List<Map<String, dynamic>> places) {
   return out;
 }
 
+/// The places directly inside a place: by their sort order (cells in reading order), then by code and name.
+List<Map<String, dynamic>> placesInside(List<Map<String, dynamic>> places, Object? id) {
+  String key(Map<String, dynamic> p) => '${p['code'] ?? '~'} ${p['name']}';
+  int order(Map<String, dynamic> p) => (p['sort'] as int?) ?? 1 << 30;
+  return [
+    for (final p in places)
+      if (p['parent_id'] == id) p
+  ]..sort((a, b) => order(a) != order(b) ? order(a).compareTo(order(b)) : key(a).compareTo(key(b)));
+}
+
+/// Ids of every place under a place, not the place itself. A parent loop ends where it started.
+Set<Object?> placesUnder(List<Map<String, dynamic>> places, Object? id) {
+  final out = <Object?>{};
+  var edge = <Object?>[id];
+  while (edge.isNotEmpty) {
+    edge = [
+      for (final p in places)
+        if (edge.contains(p['parent_id']) && p['id'] != id && out.add(p['id'])) p['id']
+    ];
+  }
+  return out;
+}
+
+/// What the places under a place hold, per item (stock rows: item_id, place_id, qty). Items that sum to 0 are left out.
+Map<int, num> stockInside(List<Map<String, dynamic>> places, List<Map<String, dynamic>> stockRows, Object? id) {
+  final under = placesUnder(places, id);
+  final out = <int, num>{};
+  for (final s in stockRows) {
+    if (under.contains(s['place_id'])) out[s['item_id'] as int] = (out[s['item_id'] as int] ?? 0) + (s['qty'] as num);
+  }
+  return out..removeWhere((_, qty) => qty == 0);
+}
+
+/// How many different items a place holds, with everything inside it.
+int itemsAt(List<Map<String, dynamic>> places, List<Map<String, dynamic>> stockRows, Object? id) {
+  final here = {...placesUnder(places, id), id};
+  return {
+    for (final s in stockRows)
+      if (here.contains(s['place_id']) && s['qty'] != 0) s['item_id']
+  }.length;
+}
+
 /// Tagging one unit here: the tag's receive, plus an untagged −1 only when an untagged one was recorded here.
 /// Otherwise the unit was never recorded, and the receive alone adds it.
 List<Map<String, dynamic>> tagRows(int itemId, int assetId, int placeId, num untaggedHere, {int? byStaff}) => [

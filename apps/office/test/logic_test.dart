@@ -287,6 +287,28 @@ void main() {
     expect([for (final r in back) '${r['kind']}:${r['qty']}:${r['asset_id']}:${r['to_place']}'], ['return:1:2:9', 'return:1:null:9']);
   });
 
+  test('a rack shows its cells in reading order and what they hold', () {
+    final places = <Map<String, dynamic>>[
+      {'id': 1, 'name': 'Rack', 'code': 'R1'},
+      {'id': 3, 'name': 'Rack, cell A2', 'code': 'R1-A2', 'parent_id': 1, 'sort': 3},
+      {'id': 2, 'name': 'Rack, cell B1', 'code': 'R1-B1', 'parent_id': 1, 'sort': 2},
+      {'id': 4, 'name': 'Box', 'code': 'R1-A2-BOX', 'parent_id': 3},
+      {'id': 5, 'name': 'Other', 'code': 'R2'},
+    ];
+    final stock = <Map<String, dynamic>>[
+      {'item_id': 7, 'place_id': 2, 'qty': 2},
+      {'item_id': 7, 'place_id': 4, 'qty': 3},
+      {'item_id': 8, 'place_id': 3, 'qty': 0},
+      {'item_id': 9, 'place_id': 1, 'qty': 1},
+      {'item_id': 7, 'place_id': 5, 'qty': 50},
+    ];
+    expect([for (final p in placesInside(places, 1)) p['id']], [2, 3]);
+    expect(placesUnder(places, 1), {2, 3, 4});
+    expect(stockInside(places, stock, 1), {7: 5});
+    expect(itemsAt(places, stock, 1), 2);
+    expect(itemsAt(places, stock, 3), 1);
+  });
+
   test('found here: moved from its shelf, returned from a person, received from nowhere, nothing when already here', () {
     final a = {'id': 40, 'item_id': 7};
     String kind(Map<String, dynamic>? w) => foundRows(a, w, 9).map((r) => '${r['kind']}:${r['from_place']}:${r['person_id']}').join();

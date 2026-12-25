@@ -78,7 +78,7 @@ Future<(List<Rec>, List<Rec>)> movementsIn(String from, String to) async {
   return (moves, activities);
 }
 
-const placeCols = 'id,name,iade_name,kind,tier,parent_id,code,counted_at,count_every';
+const placeCols = 'id,name,iade_name,kind,tier,parent_id,code,counted_at,count_every,type,structural,sort';
 
 /// Upcoming activities, plus repeating ones that started earlier.
 Future<List<Activity>> upcoming() async {
@@ -231,6 +231,13 @@ Future<List<Rec>> storageIssues() => db.from('storage_issues').select('code,a_id
 Future<Rec> savePlace(Rec row, int? id) => id == null
     ? db.from('places').insert(row).select(placeCols).single()
     : db.from('places').update(row).eq('id', id).select(placeCols).single();
+
+Future<List<Rec>> loadPlaces() => db.from('places').select(placeCols).order('name');
+
+/// Adds the cells of a shelf or cabinet as places (add_cells): letter = column from the left, number = row from the top.
+/// Cells that exist stay as they are. Answers how many were added.
+Future<int> addCells(String code, int cols, int rows) async =>
+    await db.rpc('add_cells', params: {'p_parent': code, 'p_cols': cols, 'p_rows': rows}) as int;
 
 /// A whole count in one database step (count_place): adjust rows for untagged differences, tagged units found or missing,
 /// the count date. counted: item id -> untagged quantity; seen: ids of the tagged units ticked.
