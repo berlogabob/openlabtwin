@@ -55,6 +55,7 @@ void main() {
     'bookings': (() => OfficeHome(refs: fakeRefs()), 'Bookings'),
     'booking': (() => BookingForm(refs: fakeRefs(), activity: fakeBooking()), null),
     'ideas': (() => OfficeHome(refs: fakeRefs()), 'Ideas'),
+    'place': (fakePlacePage, null),
     'more': (() => OfficeHome(refs: fakeRefs()), 'More'),
     'hours': (() => HoursPage(refs: fakeRefs()), null),
   };

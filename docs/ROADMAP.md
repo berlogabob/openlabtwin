@@ -7,7 +7,7 @@ What's next, in rough order. Done work moves to the status table in [ARCHITECTUR
 The tokens, the office theme and the shared parts are in ([0062](decisions/0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md)). Left:
 
 1. The designer's findings on the TV and Video wall screens (long forms in a dialog, small buttons) go into Screens (OLT.44).
-2. FigCraft frames of the TV and Video wall screens (after they become Screens) and the storage screens (after their rebuild). Sign in, Bookings, the booking form, Ideas, More, Consultation hours and the shared parts are framed in `design/figcraft/specs/`.
+2. FigCraft frames of the TV and Video wall screens (after they become Screens) and the storage screens (after their rebuild). Sign in, Bookings, the booking form, Ideas, More, Consultation hours, the place page and the shared parts are framed in `design/figcraft/specs/`.
 3. With the next frames, build `openlabtwin-screens.figcraft` again on the Mac (`rebuild-queue.txt` lists what is behind).
 
 ## Direction: storage first, twin as a view

@@ -1,0 +1,175 @@
+{
+ "name": "Place · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/places.dart PlacePage",
+ "slot": 13,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "R15-L · Rack 1",
+   "leading": "arrow_back",
+   "actions": [
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "c": [
+    {
+     "t": "button",
+     "kind": "filled",
+     "v": "Count this rack",
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "in R15 · Tech Lab · rack · counted Tue 8 Jan 2030",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Inside",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "R15-L-S1 · Shelf 1",
+   "sub": "1 item",
+   "trail": [
+    "chevron_right"
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "R15-L-S2 · Shelf 2",
+   "sub": "empty",
+   "trail": [
+    "chevron_right"
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "In the places inside",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "HDMI cable",
+   "trail": [
+    {
+     "t": "text",
+     "v": "6",
+     "style": "titleMedium"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Directly here",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Camera",
+   "sub": "1 untagged",
+   "trail": [
+    {
+     "t": "text",
+     "v": "2",
+     "style": "titleMedium"
+    },
+    {
+     "t": "button",
+     "kind": "text",
+     "v": "Move"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Tagged",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "TL-0004 · Camera",
+   "sub": "SER4 · Ok",
+   "trail": [
+    {
+     "t": "button",
+     "kind": "text",
+     "v": "Condition"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ]
+}

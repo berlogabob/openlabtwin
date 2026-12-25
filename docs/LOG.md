@@ -4,6 +4,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 
 ## 2026-12-25 (Friday)
 
+- Place page: a FigCraft frame compared with the screen, a readable width on a computer, dates as "Tue 8 Jan".
 - Office place page (OLT.30): **Add cells** makes the cells of a shelf, a place lists the places inside it with their item counts and sums what they hold, a structural place (a room) has no count button. No new requests: the sums come from the stock rows the page already reads.
 - The office saves a shelf count through `count_place` (OLT.31): one request instead of up to four, so a lost connection can't leave half a count; a found unit keeps its condition; the message gives the next count date. Migrations `20261225110000` and `20261225120000` applied to the live project from the Mac.
 - Stocktake as one database step (OLT.31, database part): `count_place` writes the adjust rows, the found and missing units and the count date together, and reports units that belong elsewhere; a found unit keeps its condition; the database sets `by_staff` on every movement; `places.count_every` plans the next count. pgTAP test 19; all 19 files pass on the local Postgres. The form fix (`20261225100000`) was applied to the live project from the Mac, 17 files pass there.

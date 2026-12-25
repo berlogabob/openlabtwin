@@ -19,7 +19,7 @@ import 'ui.dart';
 
 String _day(Object? at) => at == null
     ? 'never counted'
-    : 'counted ${isoDate(DateTime.parse(at as String).toLocal())}';
+    : 'counted ${dayLabel(DateTime.parse(at as String).toLocal())}';
 
 /// Add a place (parent given) or edit one. Returns the saved row.
 Future<Rec?> editPlace(
@@ -590,7 +590,7 @@ class _PlacePageState extends State<PlacePage> {
           _untagged = untagged;
           final inside = placesInside(refs.places, id);
           final insideStock = stockInside(refs.places, loaded.$1, id);
-          return ListView(
+          return PageBody(child: ListView(
             padding: const EdgeInsets.only(bottom: 80),
             children: [
               // a room or a zone only organises the tree: nothing lies on it to count
@@ -678,7 +678,6 @@ class _PlacePageState extends State<PlacePage> {
                 if (insideStock.isNotEmpty) const SectionTitle('In the places inside'),
                 for (final e in insideStock.entries)
                   ListTile(
-                    dense: true,
                     title: Text(refs.itemNames[e.key] ?? 'item ${e.key}'),
                     trailing: Text(
                       '${e.value}',
@@ -739,7 +738,7 @@ class _PlacePageState extends State<PlacePage> {
                         ),
                 ),
               if (tagged.isNotEmpty)
-                const ListTile(dense: true, title: Text('Tagged')),
+                const SectionTitle('Tagged'),
               for (final a in tagged)
                 counting
                     ? CheckboxListTile(
@@ -763,7 +762,7 @@ class _PlacePageState extends State<PlacePage> {
                         subtitle: Text(
                           [
                             if (a['serial'] != null) a['serial'],
-                            a['condition'],
+                            capital(a['condition'] as String),
                           ].join(' · '),
                         ),
                         trailing: TextButton(
@@ -781,7 +780,7 @@ class _PlacePageState extends State<PlacePage> {
                         },
                       ),
             ],
-          );
+          ));
         },
       ),
     );
