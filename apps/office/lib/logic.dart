@@ -494,6 +494,50 @@ List<String> handoverLines(
   ];
 }
 
+/// A collection of the paper archive in words: "38 sheets, 30 checked · 112 lines · 2019 to 2023".
+String collectionLine(Map<String, dynamic> c) {
+  String? year(Object? d) => d == null ? null : '$d'.substring(0, 4);
+  final from = year(c['first_on']), to = year(c['last_on']);
+  return [
+    '${c['sheets']} sheets, ${c['reviewed']} checked',
+    '${c['lines']} lines',
+    if (from != null) from == to ? from : '$from to $to',
+  ].join(' · ');
+}
+
+/// One checked line of the archive in words: "2 × Tripod" and "1 Mar 2019 · Project Factory · Ana Prova".
+({String title, String detail}) archiveLineWords(Map<String, dynamic> l, Map<int, String> items, Map<int, String> people) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final out = l['out_on'] == null ? null : DateTime.tryParse(l['out_on'] as String);
+  final qty = l['qty'] as num? ?? 1;
+  return (
+    title: '${qty == qty.roundToDouble() ? qty.round() : qty} × ${items[l['item_id']] ?? l['item_text']}',
+    detail: [
+      out == null ? 'no date' : '${out.day} ${months[out.month - 1]} ${out.year}',
+      if (l['course'] != null) '${l['course']}',
+      if (people[l['person_id']] != null) people[l['person_id']]!,
+    ].join(' · '),
+  );
+}
+
+/// The archive lines that hold every word of the search, in the item (as written or as matched), the course, the
+/// year or the person; all of them when the search is empty.
+List<Map<String, dynamic>> searchArchive(List<Map<String, dynamic>> lines, String query, Map<int, String> items, Map<int, String> people) {
+  final words = query.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return lines;
+  return [
+    for (final l in lines)
+      if (() {
+        final text = [l['item_text'], items[l['item_id']], l['course'], people[l['person_id']], '${l['out_on'] ?? ''}'.split('-').first]
+            .whereType<String>()
+            .join(' ')
+            .toLowerCase();
+        return words.every(text.contains);
+      }())
+        l,
+  ];
+}
+
 /// One late kit in words: "Take-home kit: 2 not returned, due Tue 8 Jan".
 String lateLine(Map<String, dynamic> r, {DateTime? now}) =>
     '${r['title']}: ${r['n_out']} not returned, due ${dayLabel(DateTime.parse(r['due'] as String).toLocal(), now: now)}';
