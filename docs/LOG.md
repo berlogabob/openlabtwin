@@ -4,6 +4,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 
 ## 2026-12-25 (Friday)
 
+- Tests (OLT.34): the booking form (hand-over record, late warning) and the Wall screen (Blackout and Stop stay when a refresh fails; a wall that never loaded says so) are now tested on made-up rows; the fake database can add tables and break the connection. Item page, from the design review: one main button (Hand out or Use) with Take back and Move outlined, history dates as "Tue 8 Jan 10:05" in local time, the kind with a capital, section titles, a readable width on a computer.
 - The Supabase budget is counted in data sent, under 30 MB a day, not in requests ([0065](decisions/0065-the-supabase-budget-is-data-sent-not-a-request-count.md), replaces the count of 0051): the free plan limits egress, and since today a poll asks only for the newest change id. The wall keeps its 10 s poll and 30 s heartbeat (about 12 MB a day). The table in `docs/edge-node.md` now has megabytes.
 - Hand-over record (OLT.32): a booking with a kit shows each hand-over and return (when, to whom, by whom, what, with tags), read from the movements Issue kit and Return kit already write. No database change. The Tools and Late returns lists keep a readable width on a computer.
 - Move a box with everything in it (OLT.33): place page, More options, Move to another place; one scan of the new place's label (or its code). Only the parent changes. Seen in a browser on made-up data.

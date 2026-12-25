@@ -328,21 +328,13 @@ class _ItemPageState extends State<ItemPage> {
         }
         final (stocks, loans, locations, history) = snap.data!;
         final item = widget.item, refs = widget.refs;
-        final shelves = stocks
-            .where((s) => s['item_id'] == item['id'] && s['qty'] != 0)
-            .toList();
-        final held = loans
-            .where((l) => l['item_id'] == item['id'] && (l['qty'] as num) > 0)
-            .toList();
+        final (:shelves, :held, :total) = itemStock(stocks, loans, item['id']);
         final units = refs.assets
             .where((a) => a['item_id'] == item['id'])
             .toList();
-        final total =
-            shelves.fold<num>(0, (n, s) => n + (s['qty'] as num)) +
-            held.fold<num>(0, (n, s) => n + (s['qty'] as num));
         String person(Object? id) =>
             '${refs.people.where((p) => p['id'] == id).firstOrNull?['name'] ?? '?'}';
-        return ListView(
+        return PageBody(child: ListView(
           padding: const EdgeInsets.all(kSpace16),
           children: [
             FutureBuilder<List<Rec>>(
@@ -371,7 +363,7 @@ class _ItemPageState extends State<ItemPage> {
                 ]);
               },
             ),
-            Text('${item['kind'] ?? ''} · Total $total'),
+            Text('${capital('${item['kind'] ?? ''}')} · Total $total'),
             SwitchListTile(
               title: const Text('Consumable'),
               value: item['kind'] == 'consumable',
@@ -417,32 +409,26 @@ class _ItemPageState extends State<ItemPage> {
                       )))
                     'Take back',
                   'Move',
-                ])
-                  FilledButton(
-                    onPressed: () async {
-                      if (await everydayMovement(
-                        context,
-                        refs,
-                        item,
-                        action,
-                        stockRows: stocks,
-                        loans: loans,
-                        save: widget.save,
-                      )) {
-                        reload();
-                      }
-                    },
-                    child: Text(action),
-                  ),
+                ].indexed)
+                  () {
+                    Future<void> go() async {
+                      if (await everydayMovement(context, refs, item, action.$2, stockRows: stocks, loans: loans, save: widget.save)) reload();
+                    }
+
+                    // one main action (Hand out or Use); the others are quieter
+                    return action.$1 == 0
+                        ? FilledButton(onPressed: go, child: Text(action.$2))
+                        : OutlinedButton(onPressed: go, child: Text(action.$2));
+                  }(),
               ],
             ),
-            const ListTile(title: Text('Where')),
+            const SectionTitle('Where', indent: 0),
             for (final s in shelves)
               ListTile(
                 title: Text(refs.placeName(s['place_id'] as int?)),
                 trailing: Text('${s['qty']}'),
               ),
-            const ListTile(title: Text('Out with')),
+            const SectionTitle('Out with', indent: 0),
             for (final l in held)
               ListTile(
                 title: Text(person(l['person_id'])),
@@ -457,7 +443,7 @@ class _ItemPageState extends State<ItemPage> {
                     '${a['tag']} · ${person(locations.firstWhere((l) => l['asset_id'] == a['id'])['person_id'])}',
                   ),
                 ),
-            const ListTile(title: Text('Units')),
+            const SectionTitle('Units', indent: 0),
             for (final a in units)
               ListTile(
                 title: Text('${a['tag']}'),
@@ -477,13 +463,13 @@ class _ItemPageState extends State<ItemPage> {
                   if (mounted) reload();
                 },
               ),
-            const ListTile(title: Text('History')),
+            const SectionTitle('History', indent: 0),
             if (history.isEmpty)
               const ListTile(title: Text('No movements recorded.')),
             for (final h in history)
               ListTile(
                 title: Text(movementWords(h, refs)),
-                subtitle: Text('${h['at'] ?? ''}'),
+                subtitle: Text(whenWords(h['at'] as String?)),
               ),
             if (item['note'] != null) ListTile(title: Text('${item['note']}')),
             SwitchListTile(
@@ -499,7 +485,7 @@ class _ItemPageState extends State<ItemPage> {
               },
             ),
           ],
-        );
+        ));
       },
     ),
   );
