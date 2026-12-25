@@ -77,8 +77,12 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
       // a new signed URL only when the picture changed or the old one is close to its 60 s expiry (a new URL reloads the image)
       final at = (r[1] as Rec?)?['preview_at'] as String?;
       if (previewUrl == null || at != previewAt || DateTime.now().difference(previewMade).inSeconds > 45) {
-        final url = await wallPreviewUrl();
-        if (mounted && request == previewRequest) setState(() { previewUrl = url; previewAt = at; previewMade = DateTime.now(); });
+        try {
+          final url = await wallPreviewUrl();
+          if (mounted && request == previewRequest) setState(() { previewUrl = url; previewAt = at; previewMade = DateTime.now(); });
+        } catch (_) {
+          // no preview picture yet (the wall is off, or new): the controls must stay
+        }
       }
     } catch (e) {
       if (mounted) setState(() => error = '$e');
@@ -629,12 +633,12 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
         icon: const Icon(Icons.add),
         label: const Text('Add entry'),
       ),
-      body: error != null
-          ? Center(child: Text(error!))
-          : list == null
-          ? const Center(child: CircularProgressIndicator())
+      // a failed refresh must never take Blackout and Stop away: the error is a line above what was loaded last
+      body: list == null
+          ? Center(child: error != null ? Text('Could not load: $error') : const CircularProgressIndicator())
           : ListView(
               children: [
+                if (error != null) StatusLine('Could not refresh: $error', tone: Tone.bad),
                 Builder(
                   builder: (context) {
                     final now = DateTime.now();
