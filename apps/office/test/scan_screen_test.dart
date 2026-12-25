@@ -72,4 +72,47 @@ void main() {
       expect(find.text(name), findsOneWidget);
     }
   });
+
+  testWidgets('a rack lists its cells and what they hold; a room has no count', (tester) async {
+    final rack = Refs(
+      [
+        {'id': 1, 'name': 'Rack', 'code': 'R1', 'type': 'rack'},
+        {'id': 2, 'name': 'Rack, cell A1', 'code': 'R1-A1', 'parent_id': 1, 'type': 'cell', 'sort': 1},
+        {'id': 9, 'name': 'Room', 'code': 'RM', 'type': 'room', 'structural': true},
+      ],
+      [],
+      [],
+      [
+        {'id': 3, 'name': 'Camera'},
+      ],
+      [],
+      null,
+    );
+    Future<(List<Rec>, List<Rec>)> loader() async => (
+      <Rec>[
+        {'item_id': 3, 'place_id': 2, 'qty': 4},
+      ],
+      <Rec>[],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PlacePage(refs: rack, place: rack.places.first, loader: loader),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Count this rack'), findsOneWidget);
+    expect(find.text('R1-A1 · Rack, cell A1'), findsOneWidget);
+    expect(find.text('1 item'), findsOneWidget);
+    expect(find.text('Camera'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('Nothing recorded here.'), findsNothing);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PlacePage(key: const ValueKey('room'), refs: rack, place: rack.places.last, loader: loader),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Count this'), findsNothing);
+  });
 }

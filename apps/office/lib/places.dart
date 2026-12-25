@@ -439,6 +439,73 @@ class _PlacePageState extends State<PlacePage> {
     }
   }
 
+  static String _items(int n) => switch (n) {
+    0 => 'empty',
+    1 => '1 item',
+    _ => '$n items',
+  };
+
+  /// Cells of this shelf or cabinet: columns are letters from the left, rows are numbers from the top.
+  Future<void> _addCells() async {
+    final cols = TextEditingController();
+    final rows = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add cells'),
+        content: Column(
+          spacing: kSpace12,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Cells get the codes ${place['code']}-A1, ${place['code']}-B1 and so on: '
+              'letter = column from the left, number = row from the top. Cells that exist stay.',
+            ),
+            TextField(
+              controller: cols,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Columns (1 to 26)'),
+            ),
+            TextField(
+              controller: rows,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Rows (1 to 99)'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Add cells'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final c = int.tryParse(cols.text.trim());
+    final r = int.tryParse(rows.text.trim());
+    if (c == null || r == null || c < 1 || c > 26 || r < 1 || r > 99) {
+      return say(context, 'Type 1 to 26 columns and 1 to 99 rows.');
+    }
+    try {
+      final added = await addCells(place['code'] as String, c, r);
+      final fresh = await loadPlaces();
+      refs.places
+        ..clear()
+        ..addAll(fresh);
+      if (mounted) {
+        say(context, added == 0 ? 'These cells exist already.' : 'Added $added cells.');
+        setState(() {});
+      }
+    } catch (e) {
+      if (mounted) say(context, 'Could not add cells: $e');
+    }
+  }
+
   void _scanFound(List<Rec> where) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -489,6 +556,9 @@ class _PlacePageState extends State<PlacePage> {
                 if (saved != null) setState(() => place = saved);
               } else if (value == 'add') {
                 await editPlace(context, refs, parentId: id);
+                if (mounted) setState(() {});
+              } else if (value == 'cells') {
+                await _addCells();
               } else {
                 await _tag();
               }
@@ -499,6 +569,8 @@ class _PlacePageState extends State<PlacePage> {
                 value: 'add',
                 child: Text('Add a place inside'),
               ),
+              if (place['code'] != null)
+                const PopupMenuItem(value: 'cells', child: Text('Add cells')),
               const PopupMenuItem(value: 'tag', child: Text('Tag an item')),
             ],
           ),
@@ -516,22 +588,25 @@ class _PlacePageState extends State<PlacePage> {
           }
           final (total, untagged, tagged) = _here(loaded.$1, loaded.$2);
           _untagged = untagged;
+          final inside = placesInside(refs.places, id);
+          final insideStock = stockInside(refs.places, loaded.$1, id);
           return ListView(
             padding: const EdgeInsets.only(bottom: 80),
             children: [
-              if (!counting)
+              // a room or a zone only organises the tree: nothing lies on it to count
+              if (!counting && place['structural'] != true)
                 Padding(
                   padding: const EdgeInsets.all(kSpace16),
                   child: FilledButton(
                     onPressed: () => _startCount(untagged),
-                    child: const Text('Count this shelf'),
+                    child: Text('Count this ${place['type'] ?? 'shelf'}'),
                   ),
                 ),
               ListTile(
                 title: Text(
                   [
                     if (parent != null) 'in $parent',
-                    place['tier'] ?? place['kind'],
+                    place['type'] ?? place['tier'] ?? place['kind'],
                     _day(place['counted_at']),
                   ].join(' · '),
                 ),
@@ -582,8 +657,36 @@ class _PlacePageState extends State<PlacePage> {
                     ],
                   ),
                 ),
-              if (total.isEmpty && !counting)
+              if (total.isEmpty && insideStock.isEmpty && !counting)
                 const ListTile(title: Text('Nothing recorded here.')),
+              if (inside.isNotEmpty && !counting) ...[
+                const SectionTitle('Inside'),
+                for (final child in inside)
+                  ListTile(
+                    title: Text(refs.placeName(child['id'] as int)),
+                    subtitle: Text(_items(itemsAt(refs.places, loaded.$1, child['id']))),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => PlacePage(refs: refs, place: child),
+                        ),
+                      );
+                      _reload();
+                    },
+                  ),
+                if (insideStock.isNotEmpty) const SectionTitle('In the places inside'),
+                for (final e in insideStock.entries)
+                  ListTile(
+                    dense: true,
+                    title: Text(refs.itemNames[e.key] ?? 'item ${e.key}'),
+                    trailing: Text(
+                      '${e.value}',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                if (total.isNotEmpty) const SectionTitle('Directly here'),
+              ],
               for (final e in (counting ? untagged : total).entries)
                 ListTile(
                   title: Text(refs.itemNames[e.key] ?? 'item ${e.key}'),
