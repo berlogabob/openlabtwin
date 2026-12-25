@@ -272,7 +272,7 @@ class _PlacePageState extends State<PlacePage> {
       });
   });
 
-  Future<void> _saveCount(Map<int, num> untagged, List<Rec> tagged) async {
+  Future<void> _saveCount(List<Rec> tagged) async {
     final counted = <int, num>{};
     for (final e in counts.entries) {
       final n = num.tryParse(e.value.text.trim());
@@ -285,36 +285,29 @@ class _PlacePageState extends State<PlacePage> {
       counted[e.key] = n;
     }
     try {
-      await addMovements(
-        countAdjustments(untagged, counted, id, byStaff: refs.me),
-      );
-      final now = DateTime.now().toUtc().toIso8601String();
-      final found = [
-        for (final a in tagged)
-          if (seen.contains(a['id'])) a['id'] as int,
-      ];
-      final missing = [
-        for (final a in tagged)
-          if (!seen.contains(a['id'])) a['id'] as int,
-      ];
-      if (found.isNotEmpty) {
-        await updateAssets(found, {'seen_at': now, 'condition': 'ok'});
-      }
-      if (missing.isNotEmpty) {
-        await updateAssets(missing, {'condition': 'missing'});
-      }
+      final result = await countPlace(id, counted, seen);
+      final missing = {...(result['missing'] as List? ?? const [])};
       for (final a in tagged) {
-        a['condition'] = seen.contains(a['id']) ? 'ok' : 'missing';
+        if (missing.contains(a['id'])) {
+          a['condition'] = 'missing';
+        } else if (a['condition'] == 'missing') {
+          a['condition'] = 'ok';
+        }
       }
-      await markCounted(id);
-      place = {...place, 'counted_at': now};
+      place = {...place, 'counted_at': result['counted_at']};
       refs.places
         ..removeWhere((p) => p['id'] == id)
         ..add(place);
       if (mounted) {
         say(
           context,
-          'Counted. ${missing.isEmpty ? '' : '${missing.length} tagged not found, marked missing.'}',
+          [
+            'Counted.',
+            if (missing.isNotEmpty)
+              '${missing.length} tagged not found, marked missing.',
+            if (result['next_count'] != null)
+              'Next count: ${result['next_count']}.',
+          ].join(' '),
         );
       }
       _reload();
@@ -551,7 +544,7 @@ class _PlacePageState extends State<PlacePage> {
                             child: const Text('Cancel'),
                           ),
                           FilledButton(
-                            onPressed: () => _saveCount(untagged, tagged),
+                            onPressed: () => _saveCount(tagged),
                             child: const Text('Save count'),
                           ),
                         ],

@@ -78,7 +78,7 @@ Future<(List<Rec>, List<Rec>)> movementsIn(String from, String to) async {
   return (moves, activities);
 }
 
-const placeCols = 'id,name,iade_name,kind,tier,parent_id,code,counted_at';
+const placeCols = 'id,name,iade_name,kind,tier,parent_id,code,counted_at,count_every';
 
 /// Upcoming activities, plus repeating ones that started earlier.
 Future<List<Activity>> upcoming() async {
@@ -232,8 +232,15 @@ Future<Rec> savePlace(Rec row, int? id) => id == null
     ? db.from('places').insert(row).select(placeCols).single()
     : db.from('places').update(row).eq('id', id).select(placeCols).single();
 
-Future<void> markCounted(int placeId) =>
-    db.from('places').update({'counted_at': DateTime.now().toUtc().toIso8601String()}).eq('id', placeId);
+/// A whole count in one database step (count_place): adjust rows for untagged differences, tagged units found or missing,
+/// the count date. counted: item id -> untagged quantity; seen: ids of the tagged units ticked.
+/// Answers counted_at, adjusted, found, missing, unexpected (ids) and next_count (a date, or null).
+Future<Rec> countPlace(int placeId, Map<int, num> counted, Iterable<int> seen) async => Map<String, dynamic>.from(
+    await db.rpc('count_place', params: {
+      'p_place': placeId,
+      'p_counts': {for (final e in counted.entries) '${e.key}': e.value},
+      'p_seen': seen.toList(),
+    }) as Map);
 
 Future<Rec> addAsset(int itemId, String tag, String serial) => db
     .from('assets')

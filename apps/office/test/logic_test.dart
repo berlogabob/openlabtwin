@@ -256,15 +256,6 @@ void main() {
     expect([for (final (p, d) in placeTree(places)) '${p['id']}:$d'], ['4:0', '1:0', '2:1', '3:2', '5:0', '6:0', '7:0']);
   });
 
-  test('stocktake: adjust rows for the differences only, marked as stocktake', () {
-    final rows = countAdjustments({1: 10, 2: 4}, {1: 8, 2: 4, 3: 1}, 9, byStaff: 5);
-    expect([for (final r in rows) '${r['item_id']}:${r['qty']}'], ['1:-2', '3:1']);
-    expect(rows.first['kind'], 'adjust');
-    expect(rows.first['to_place'], 9);
-    expect(rows.first['note'], 'stocktake');
-    expect(rows.first['by_staff'], 5);
-  });
-
   test('tagging: an untagged unit here becomes the tag; nothing untagged here means a new unit', () {
     expect([for (final r in tagRows(1, 40, 9, 3)) '${r['kind']}:${r['qty']}:${r['asset_id']}'], ['receive:1:40', 'adjust:-1:null']);
     expect([for (final r in tagRows(1, 40, 9, 0)) r['kind']], ['receive']);

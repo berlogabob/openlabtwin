@@ -64,7 +64,7 @@ Things are in the **Storage** tab. Everyday work is on an item's, unit's or plac
 1. Open a place from search or scan its label, then tap **Count this shelf**. Type the actual quantity for each untagged item.
 2. Tick each tagged item you can see. Unticked ones are marked **missing**.
 3. For a tagged unit here but not listed, enter its tag or serial in **Found a tagged item that is not listed? Its tag or serial** and tap **Found here**. Or use the scan button beside it to scan several items in a row. The unit is moved here and ticked.
-4. Tap **Save count**. Differences are recorded as adjust movements marked “stocktake”, and the place shows today's date. A tagged item you did not find stays in stock, marked missing, until a later count finds it.
+4. Tap **Save count**. Differences are recorded as adjust movements marked “stocktake”, and the place shows today's date. A tagged item you did not find stays in stock, marked missing, until a later count finds it. The whole count is saved in one step: either all of it is recorded or none. A tagged item you found keeps its condition (a broken one stays broken; one that was missing is ok again). When the place has a count plan, the message gives the date of the next count.
 
 If an untagged item is here but not on the list, cancel the count. Open **Tools** → **Record movement**, receive it into the place, then count again.
 
