@@ -5,6 +5,13 @@ const kinds = ['class', 'consultation', 'club', 'workshop', 'equipment', 'mainte
 
 String isoDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+/// "Tue 8 Jan", with the year when it is not this one.
+String dayLabel(DateTime d, {DateTime? now}) {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return '${days[d.weekday - 1]} ${d.day} ${months[d.month - 1]}${d.year == (now ?? DateTime.now()).year ? '' : ' ${d.year}'}';
+}
+
 String hhmm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 String? _blank(String s) => s.trim().isEmpty ? null : s.trim();
@@ -110,8 +117,8 @@ class Activity {
         ];
 
   String when() {
-    final repeat = repeatUntil == null ? '' : ' · weekly until ${isoDate(repeatUntil!)}';
-    return '${isoDate(start)} ${hhmm(start)}–${hhmm(end)}$repeat';
+    final repeat = repeatUntil == null ? '' : ' · weekly until ${dayLabel(repeatUntil!)}';
+    return '${dayLabel(start)}, ${hhmm(start)}–${hhmm(end)}$repeat';
   }
 }
 

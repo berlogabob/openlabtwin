@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
+import 'logic.dart';
 import 'ui.dart';
 
 class IdeasScreen extends StatefulWidget {
@@ -45,7 +46,7 @@ class _IdeasScreenState extends State<IdeasScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Ideas'), actions: [IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _reload)]),
-        body: Column(children: [
+        body: PageBody(child: Column(children: [
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: kSpace16, vertical: kSpace12),
@@ -80,9 +81,12 @@ class _IdeasScreenState extends State<IdeasScreen> {
                   for (final i in list)
                     ListTile(
                       leading: Icon(i['workshop'] == true ? Icons.school : Icons.lightbulb_outline),
-                      title: Text((i['ai_title'] as String?) ?? '(the AI has not read it yet)'),
-                      subtitle: Text('${(i['people'] as Rec)['name']} · ${(i['created_at'] as String).substring(0, 10)} · '
-                          '${((i['ai_keywords'] as List?) ?? const []).join(', ')}'),
+                      title: Text((i['ai_title'] as String?) ?? _firstWords(i['body'] as String)),
+                      subtitle: Text([
+                        (i['people'] as Rec)['name'],
+                        dayLabel(DateTime.parse(i['created_at'] as String).toLocal()),
+                        ...[((i['ai_keywords'] as List?) ?? const []).join(', ')].where((s) => s.isNotEmpty),
+                      ].join(' · ')),
                       onTap: () async {
                         await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => IdeaPage(id: i['id'] as int)));
                         _reload();
@@ -92,9 +96,12 @@ class _IdeasScreenState extends State<IdeasScreen> {
               },
             ),
           ),
-        ]),
+        ])),
       );
 }
+
+/// An idea the AI has not read yet has no title: its own first words stand in.
+String _firstWords(String body) => body.length <= 60 ? body : '${body.substring(0, 60).trimRight()}…';
 
 class IdeaPage extends StatefulWidget {
   const IdeaPage({super.key, required this.id});
@@ -145,8 +152,17 @@ class _IdeaPageState extends State<IdeaPage> {
     if (i == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     final person = i['people'] as Rec;
     return Scaffold(
-      appBar: AppBar(title: Text((i['ai_title'] as String?) ?? 'Idea')),
-      body: ListView(padding: const EdgeInsets.all(kSpace16), children: [
+      appBar: AppBar(title: Text((i['ai_title'] as String?) ?? 'Idea'), actions: [
+        PopupMenuButton<VoidCallback>(
+          tooltip: 'More',
+          onSelected: (run) => run(),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: () => _set({'ai_done_at': null}, 'The AI reads it again on its next run.'), child: const Text('Let the AI read it again')),
+            if (i['status'] != 'archived') PopupMenuItem(value: () => _set({'status': 'archived'}, 'Archived.'), child: const Text('Archive')),
+          ],
+        ),
+      ]),
+      body: PageBody(child: ListView(padding: const EdgeInsets.all(kSpace16), children: [
         Text('${person['name']} · ${person['email'] ?? ''}${person['student_number'] == null ? '' : ' · ${person['student_number']}'}'),
         Text('Status: ${i['status']}${i['workshop'] == true ? ' · workshop bank' : ''}'),
         const SizedBox(height: kSpace12),
@@ -172,16 +188,14 @@ class _IdeaPageState extends State<IdeaPage> {
               'ai_summary': summary.text.trim(),
               'ai_keywords': [for (final k in keywords.text.split(',')) if (k.trim().isNotEmpty) k.trim().toLowerCase()],
             }, 'Saved.'),
-            child: const Text('Save AI text'),
+            child: const Text('Save'),
           ),
           if (i['status'] != 'approved')
             FilledButton.tonal(onPressed: () => _set({'status': 'approved'}, 'Approved: it is matched on the next AI run.'), child: const Text('Approve')),
-          if (i['status'] != 'archived') OutlinedButton(onPressed: () => _set({'status': 'archived'}, 'Archived.'), child: const Text('Archive')),
-          OutlinedButton(
+          TextButton(
             onPressed: () => _set({'workshop': !(i['workshop'] as bool)}, i['workshop'] == true ? 'Removed from the workshop bank.' : 'Added to the workshop bank.'),
-            child: Text(i['workshop'] == true ? 'Remove from workshops' : 'Workshop bank'),
+            child: Text(i['workshop'] == true ? 'Remove from workshops' : 'Add to workshops'),
           ),
-          OutlinedButton(onPressed: () => _set({'ai_done_at': null}, 'The AI reads it again on its next run.'), child: const Text('Reprocess')),
         ]),
         const Divider(height: 32),
         SectionTitle('Matches (${matches.length})', indent: 0),
@@ -201,7 +215,7 @@ class _IdeaPageState extends State<IdeaPage> {
           SectionTitle('Their other ideas (${past.length})', indent: 0),
           for (final x in past) Text('${(x['created_at'] as String).substring(0, 10)} · ${x['status']} · ${x['ai_title'] ?? x['body']}'),
         ],
-      ]),
+      ])),
     );
   }
 }

@@ -161,8 +161,9 @@ To test Jaspr pages, use Playwright on system Chrome, not headless `--dump-dom` 
 
 Edit `design/tokens/tokens.json`, then `python3 scripts/design_tokens.py` writes every copy (`--check` only looks). After changing a seed, first compute the palette: `cd apps/office && dart run tool/palette.dart`. The videowall's page: `python3 scripts/design_tokens.py ../videowall/server/page.html`.
 
-- Office screens take colours from the theme and `lib/ui.dart` (`StatusChip`, `StatusLine`, `SectionTitle`, `toneColor`), spacing and radii from the `kSpace…` and `kRadius…` constants. `test/design_test.dart` fails on a colour, text size or radius written by hand.
-- Pages use `var(--md-sys-color-…)`; lesson, booking, event, success and warning are `var(--md-extended-color-…)`.
+- Office screens take colours from the theme and `lib/ui.dart` (`StatusChip`, `StatusLine`, `SectionTitle`, `PickField` for a date or time, `PageBody` for the width on a computer, `confirm` before a removal, `toneColor`), spacing and radii from the `kSpace…` and `kRadius…` constants. `test/design_test.dart` fails on a colour, text size or radius written by hand.
+- `primary` is ink, for buttons; the lab's red is `brand` ([0064](decisions/0064-buttons-are-ink-red-is-for-the-brand-and-errors.md)).
+- Pages use `var(--md-sys-color-…)`; brand, lesson, booking, event, success and warning are `var(--md-extended-color-…)`.
 - Pictures of the office screens on made-up rows, light and dark: `cd apps/office && SHOTS=/tmp/shots flutter test test/design_test.dart`.
 
 ### FigCraft frames

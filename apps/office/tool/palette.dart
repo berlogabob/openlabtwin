@@ -9,8 +9,8 @@ String _hex(int argb) => '#${(argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0')
 int _argb(String hex) => 0xFF000000 | int.parse(hex.substring(1), radix: 16);
 
 /// The Material 3 roles, then four roles for every other seed: the colour, the text on it, its quiet container and the
-/// text on that. Material's own scheme for a red seed turns every surface pink and the red brown, so the brand keeps its
-/// strength here; the secondary role and the surfaces take the hue of the `paper` seed with little or no colour.
+/// text on that. The brand red is one of those: Material's primary, which fills the buttons, is ink instead, because a red
+/// Save button reads as an error. The surfaces take the hue of the `paper` seed with little or no colour.
 Map<String, Map<String, String>> palette(Map<String, String> seeds) {
   final brand = Hct.fromInt(_argb(seeds['brand']!)), paper = Hct.fromInt(_argb(seeds['paper']!));
   DynamicScheme scheme(bool isDark) => DynamicScheme(
@@ -61,8 +61,15 @@ Map<String, Map<String, String>> palette(Map<String, String> seeds) {
   final out = {
     for (final MapEntry(:key, :value) in roles.entries) key: {'light': _hex(value.getArgb(light)), 'dark': _hex(value.getArgb(dark))},
   };
+  final ink = TonalPalette.of(paper.hue, 5);
+  const inkTones = {
+    'primary': (15, 92), 'onPrimary': (100, 10), 'primaryContainer': (88, 30), 'onPrimaryContainer': (10, 92), 'inversePrimary': (85, 30),
+  };
+  for (final MapEntry(:key, :value) in inkTones.entries) {
+    out[key] = {'light': _hex(ink.get(value.$1)), 'dark': _hex(ink.get(value.$2))};
+  }
   for (final MapEntry(:key, :value) in seeds.entries) {
-    if (key == 'brand' || key == 'paper') continue;
+    if (key == 'paper') continue;
     final c = Hct.fromInt(_argb(value));
     // 48 is the chroma Material gives an accent; a seed that is stronger keeps its own.
     final tones = TonalPalette.of(c.hue, c.chroma < 48 ? 48 : c.chroma);

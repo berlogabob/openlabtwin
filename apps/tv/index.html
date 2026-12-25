@@ -17,14 +17,15 @@
   --md-sys-typescale-headline-medium-size: 1.75rem; --md-sys-typescale-headline-small-size: 1.5rem; --md-sys-typescale-title-large-size: 1.375rem; --md-sys-typescale-title-medium-size: 1rem;
   --md-sys-typescale-title-small-size: 0.875rem; --md-sys-typescale-body-large-size: 1rem; --md-sys-typescale-body-medium-size: 0.875rem; --md-sys-typescale-body-small-size: 0.75rem;
   --md-sys-typescale-label-large-size: 0.875rem; --md-sys-typescale-label-medium-size: 0.75rem; --md-sys-typescale-label-small-size: 0.6875rem;
-  --md-sys-color-primary: #b4271f; --md-sys-color-on-primary: #ffffff; --md-sys-color-primary-container: #ffdad5; --md-sys-color-on-primary-container: #910809;
+  --md-sys-color-primary: #26261f; --md-sys-color-on-primary: #ffffff; --md-sys-color-primary-container: #e0ddd2; --md-sys-color-on-primary-container: #1c1c15;
   --md-sys-color-secondary: #5f5f4e; --md-sys-color-on-secondary: #ffffff; --md-sys-color-secondary-container: #e5e4cd; --md-sys-color-on-secondary-container: #474838;
   --md-sys-color-tertiary: #705c2e; --md-sys-color-on-tertiary: #ffffff; --md-sys-color-tertiary-container: #fcdfa6; --md-sys-color-on-tertiary-container: #574419;
   --md-sys-color-error: #ba1a1a; --md-sys-color-on-error: #ffffff; --md-sys-color-error-container: #ffdad6; --md-sys-color-on-error-container: #93000a;
   --md-sys-color-surface: #fdf9f5; --md-sys-color-on-surface: #1c1c1a; --md-sys-color-on-surface-variant: #48473f; --md-sys-color-surface-container-lowest: #ffffff;
   --md-sys-color-surface-container-low: #f7f3ef; --md-sys-color-surface-container: #f1edea; --md-sys-color-surface-container-high: #ebe7e4; --md-sys-color-surface-container-highest: #e5e2de;
   --md-sys-color-outline: #78776e; --md-sys-color-outline-variant: #c9c7bc; --md-sys-color-inverse-surface: #31302e; --md-sys-color-on-inverse-surface: #f4f0ed;
-  --md-sys-color-inverse-primary: #ffb4aa; --md-sys-color-scrim: #000000; --md-sys-color-shadow: #000000; --md-extended-color-lesson: #b4271f;
+  --md-sys-color-inverse-primary: #d7d4ca; --md-sys-color-scrim: #000000; --md-sys-color-shadow: #000000; --md-extended-color-brand: #b4271f;
+  --md-extended-color-on-brand: #ffffff; --md-extended-color-brand-container: #ffdad5; --md-extended-color-on-brand-container: #6f362f; --md-extended-color-lesson: #b4271f;
   --md-extended-color-on-lesson: #ffffff; --md-extended-color-lesson-container: #ffdad5; --md-extended-color-on-lesson-container: #6f362f; --md-extended-color-booking: #1e5cb3;
   --md-extended-color-on-booking: #ffffff; --md-extended-color-booking-container: #d7e2ff; --md-extended-color-on-booking-container: #2f4671; --md-extended-color-event: #006e2c;
   --md-extended-color-on-event: #ffffff; --md-extended-color-event-container: #beefbe; --md-extended-color-on-event-container: #25502c; --md-extended-color-success: #1b6d24;
@@ -62,7 +63,8 @@ article.week { border-left-width: 8px; }
 #frame .chip { align-self: flex-start; margin: 0; background: var(--cat); color: #fff; font-weight: 700; font-size: 1.2em; padding: .15em .8em; border-radius: 1em; }
 #frame .mark { margin: auto 0 0; font-weight: 800; font-size: 1.6em; letter-spacing: .04em; }
 #frame .mark b:nth-child(1) { color: #5a5ab0; } #frame .mark b:nth-child(2) { color: #f15a22; } #frame .mark b:nth-child(3) { color: #f2b32c; }
-article.past { opacity: .4; }
+article.past { --c: var(--md-sys-color-outline-variant); }
+article.past, article.past * { color: var(--md-sys-color-on-surface-variant); }
 article.now { outline: 2px solid var(--c); outline-offset: -1px; }
 .empty { color: var(--md-sys-color-on-surface-variant); }
 .now-line { display: flex; align-items: center; gap: .4em; margin: .1em 0 .45em; color: var(--md-extended-color-lesson); font-size: .8em; font-weight: 600; font-variant-numeric: tabular-nums; }

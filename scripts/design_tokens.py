@@ -28,8 +28,8 @@ def kebab(s):
 
 
 def extra(t):
-    """The palette roles that are ours (lesson, booking, ...), not Material's."""
-    names = [s for s in t["seeds"] if s not in ("brand", "paper")]
+    """The palette roles that are ours (brand, lesson, booking, ...), not Material's."""
+    names = [s for s in t["seeds"] if s != "paper"]
     return [r for n in names for r in (n, f"on{cap(n)}", f"{n}Container", f"on{cap(n)}Container")]
 
 
@@ -77,7 +77,7 @@ def dart(t):
         out += ["", f"const {mode}Scheme = ColorScheme(", f"  brightness: Brightness.{mode},"]
         out += [f"  {k}: {col(k, mode)}," for k in t["palette"] if k not in own]
         out.append(");")
-    out += ["", "/// Colours with a meaning of their own, beside Material's roles: what a card is (lesson, booking, event) and how",
+    out += ["", "/// Colours with a meaning of their own, beside Material's roles: our red (brand), what a card is (lesson, booking, event) and how",
             "/// something is doing (success, warning; an error is `ColorScheme.error`).", "class LabColors {", "  const LabColors._({"]
     out += [f"    required this.{k}," for k in own] + ["  });", "", f"  final Color {', '.join(own)};", ""]
     for mode in ("light", "dark"):

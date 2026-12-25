@@ -9,6 +9,10 @@ void main() {
     expect(countByStatus([]), {'new': 0, 'approved': 0, 'archived': 0});
   });
 
+  test('dayLabel names the weekday, and the year only when it is another one', () {
+    expect(dayLabel(DateTime(2027, 1, 8), now: DateTime(2027, 3)), 'Fri 8 Jan');
+    expect(dayLabel(DateTime(2030, 1, 8), now: DateTime(2027, 3)), 'Tue 8 Jan 2030');
+  });
   test('gone items have no stock and no loan', () {
     final stock = [{'item_id': 1, 'qty': 0}, {'item_id': 2, 'qty': 1}];
     final loans = [{'item_id': 1, 'qty': 1}];

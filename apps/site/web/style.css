@@ -8,14 +8,15 @@
   --md-sys-typescale-headline-medium-size: 1.75rem; --md-sys-typescale-headline-small-size: 1.5rem; --md-sys-typescale-title-large-size: 1.375rem; --md-sys-typescale-title-medium-size: 1rem;
   --md-sys-typescale-title-small-size: 0.875rem; --md-sys-typescale-body-large-size: 1rem; --md-sys-typescale-body-medium-size: 0.875rem; --md-sys-typescale-body-small-size: 0.75rem;
   --md-sys-typescale-label-large-size: 0.875rem; --md-sys-typescale-label-medium-size: 0.75rem; --md-sys-typescale-label-small-size: 0.6875rem;
-  --md-sys-color-primary: #b4271f; --md-sys-color-on-primary: #ffffff; --md-sys-color-primary-container: #ffdad5; --md-sys-color-on-primary-container: #910809;
+  --md-sys-color-primary: #26261f; --md-sys-color-on-primary: #ffffff; --md-sys-color-primary-container: #e0ddd2; --md-sys-color-on-primary-container: #1c1c15;
   --md-sys-color-secondary: #5f5f4e; --md-sys-color-on-secondary: #ffffff; --md-sys-color-secondary-container: #e5e4cd; --md-sys-color-on-secondary-container: #474838;
   --md-sys-color-tertiary: #705c2e; --md-sys-color-on-tertiary: #ffffff; --md-sys-color-tertiary-container: #fcdfa6; --md-sys-color-on-tertiary-container: #574419;
   --md-sys-color-error: #ba1a1a; --md-sys-color-on-error: #ffffff; --md-sys-color-error-container: #ffdad6; --md-sys-color-on-error-container: #93000a;
   --md-sys-color-surface: #fdf9f5; --md-sys-color-on-surface: #1c1c1a; --md-sys-color-on-surface-variant: #48473f; --md-sys-color-surface-container-lowest: #ffffff;
   --md-sys-color-surface-container-low: #f7f3ef; --md-sys-color-surface-container: #f1edea; --md-sys-color-surface-container-high: #ebe7e4; --md-sys-color-surface-container-highest: #e5e2de;
   --md-sys-color-outline: #78776e; --md-sys-color-outline-variant: #c9c7bc; --md-sys-color-inverse-surface: #31302e; --md-sys-color-on-inverse-surface: #f4f0ed;
-  --md-sys-color-inverse-primary: #ffb4aa; --md-sys-color-scrim: #000000; --md-sys-color-shadow: #000000; --md-extended-color-lesson: #b4271f;
+  --md-sys-color-inverse-primary: #d7d4ca; --md-sys-color-scrim: #000000; --md-sys-color-shadow: #000000; --md-extended-color-brand: #b4271f;
+  --md-extended-color-on-brand: #ffffff; --md-extended-color-brand-container: #ffdad5; --md-extended-color-on-brand-container: #6f362f; --md-extended-color-lesson: #b4271f;
   --md-extended-color-on-lesson: #ffffff; --md-extended-color-lesson-container: #ffdad5; --md-extended-color-on-lesson-container: #6f362f; --md-extended-color-booking: #1e5cb3;
   --md-extended-color-on-booking: #ffffff; --md-extended-color-booking-container: #d7e2ff; --md-extended-color-on-booking-container: #2f4671; --md-extended-color-event: #006e2c;
   --md-extended-color-on-event: #ffffff; --md-extended-color-event-container: #beefbe; --md-extended-color-on-event-container: #25502c; --md-extended-color-success: #1b6d24;
@@ -23,14 +24,15 @@
   --md-extended-color-on-warning: #ffffff; --md-extended-color-warning-container: #ffdcbd; --md-extended-color-on-warning-container: #663d0b;
 }
 @media (prefers-color-scheme: dark) { :root {
-  --md-sys-color-primary: #ffb4aa; --md-sys-color-on-primary: #690003; --md-sys-color-primary-container: #910809; --md-sys-color-on-primary-container: #ffdad5;
+  --md-sys-color-primary: #ebe8dd; --md-sys-color-on-primary: #1c1c15; --md-sys-color-primary-container: #48473f; --md-sys-color-on-primary-container: #ebe8dd;
   --md-sys-color-secondary: #c9c8b2; --md-sys-color-on-secondary: #313122; --md-sys-color-secondary-container: #474838; --md-sys-color-on-secondary-container: #e5e4cd;
   --md-sys-color-tertiary: #dfc38c; --md-sys-color-on-tertiary: #3e2e04; --md-sys-color-tertiary-container: #574419; --md-sys-color-on-tertiary-container: #fcdfa6;
   --md-sys-color-error: #ffb4ab; --md-sys-color-on-error: #690005; --md-sys-color-error-container: #93000a; --md-sys-color-on-error-container: #ffdad6;
   --md-sys-color-surface: #141312; --md-sys-color-on-surface: #e5e2de; --md-sys-color-on-surface-variant: #c9c7bc; --md-sys-color-surface-container-lowest: #0e0e0d;
   --md-sys-color-surface-container-low: #1c1c1a; --md-sys-color-surface-container: #20201e; --md-sys-color-surface-container-high: #2b2a28; --md-sys-color-surface-container-highest: #353533;
   --md-sys-color-outline: #929188; --md-sys-color-outline-variant: #48473f; --md-sys-color-inverse-surface: #e5e2de; --md-sys-color-on-inverse-surface: #31302e;
-  --md-sys-color-inverse-primary: #b4271f; --md-sys-color-scrim: #000000; --md-sys-color-shadow: #000000; --md-extended-color-lesson: #ffb4aa;
+  --md-sys-color-inverse-primary: #48473f; --md-sys-color-scrim: #000000; --md-sys-color-shadow: #000000; --md-extended-color-brand: #ffb4aa;
+  --md-extended-color-on-brand: #690003; --md-extended-color-brand-container: #6f362f; --md-extended-color-on-brand-container: #ffdad5; --md-extended-color-lesson: #ffb4aa;
   --md-extended-color-on-lesson: #690003; --md-extended-color-lesson-container: #6f362f; --md-extended-color-on-lesson-container: #ffdad5; --md-extended-color-booking: #acc7ff;
   --md-extended-color-on-booking: #002f67; --md-extended-color-booking-container: #2f4671; --md-extended-color-on-booking-container: #d7e2ff; --md-extended-color-event: #58e076;
   --md-extended-color-on-event: #003913; --md-extended-color-event-container: #25502c; --md-extended-color-on-event-container: #beefbe; --md-extended-color-success: #88d982;
@@ -49,14 +51,15 @@ h1 a { color: inherit; text-decoration: none; }
 .rooms, footer, article p { color: var(--md-sys-color-on-surface-variant); }
 .rooms { margin: 0; }
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-left: auto; }
-a { color: var(--md-sys-color-primary); }
+a { color: var(--md-extended-color-brand); }
 main { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 1rem; }
 h2 { margin: 1rem 0 .5rem; font-size: var(--md-sys-typescale-body-medium-size); letter-spacing: .06em; text-transform: uppercase; }
 /* cards: one colour each (--c) for the left stripe and, for the slot running now, an inset outline (takes no space) */
 article { --c: var(--md-extended-color-lesson); margin: 0 0 .6rem; padding: .6rem .8rem; background: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); border-left: 4px solid var(--c); border-radius: var(--md-sys-shape-corner-medium); }
 article.booking { --c: var(--md-extended-color-booking); }
 article.event { --c: var(--md-extended-color-event); }
-article.past { opacity: .45; }
+article.past { --c: var(--md-sys-color-outline-variant); background: transparent; }
+article.past .time, article.past .course { color: var(--md-sys-color-on-surface-variant); }
 article.now { outline: 2px solid var(--c); outline-offset: -1px; }
 article p { margin: .1rem 0; font-size: var(--md-sys-typescale-body-medium-size); overflow-wrap: anywhere; }
 article .time { margin-right: .35rem; color: var(--md-sys-color-on-surface); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -106,12 +109,12 @@ article p:not(.time, .course, .room) + p:not(.room)::before { content: " · "; }
 @media (max-width: 700px) { .cal { overflow-x: auto; } .cal-head, .cal-body { min-width: calc(3.2rem + var(--days) * 7rem); } }
 .cal-head, .cal-body { display: grid; grid-template-columns: 3.2rem repeat(var(--days), minmax(0, 1fr)); gap: 0 .25rem; }
 .cal-day { padding: .3rem .4rem; font-size: var(--md-sys-typescale-body-small-size); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
-.cal-day.on { color: var(--md-sys-color-primary); }
+.cal-day.on { color: var(--md-extended-color-brand); }
 .cal-body { height: clamp(18rem, calc(100vh - 13rem), calc(var(--rows) * var(--hour, 3rem))); }
 .cal-gutter { display: grid; grid-auto-rows: 1fr; }
 .cal-hour { font-size: var(--md-sys-typescale-label-small-size); color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; transform: translateY(-.35em); }
 .cal-col { position: relative; border-left: 1px solid var(--md-sys-color-outline-variant); background: repeating-linear-gradient(var(--md-sys-color-outline-variant) 0 1px, transparent 1px calc(var(--hour, 3rem))); }
-.cal-col.on { background-color: color-mix(in srgb, var(--md-sys-color-primary) 5%, transparent); }
+.cal-col.on { background-color: color-mix(in srgb, var(--md-extended-color-brand) 5%, transparent); }
 /* "now": a red line at the current time, in lists and in the day/week grid */
 .now-line { grid-column: 1 / -1; display: flex; align-items: center; gap: .4rem; margin: .1rem 0 .5rem; color: var(--md-extended-color-lesson); font-size: var(--md-sys-typescale-body-small-size); font-weight: 600; font-variant-numeric: tabular-nums; }
 .now-line::after { content: ""; flex: 1; border-top: 2px solid var(--md-extended-color-lesson); }
@@ -129,7 +132,7 @@ article p:not(.time, .course, .room) + p:not(.room)::before { content: " · "; }
 .month-cell { min-height: 7rem; padding: .3rem; background: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-small); cursor: pointer; overflow: hidden; }
 .month-cell:hover { border-color: var(--md-sys-color-primary); }
 .month-cell.other { opacity: .45; }
-.month-cell.on { border-color: var(--md-sys-color-primary); }
+.month-cell.on { border-color: var(--md-extended-color-brand); }
 .month-num { font-size: var(--md-sys-typescale-body-small-size); font-weight: 600; font-variant-numeric: tabular-nums; }
 .month-ev { display: flex; gap: .3rem; font-size: var(--md-sys-typescale-label-small-size); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .month-ev .ev-course { text-overflow: ellipsis; }
@@ -175,11 +178,14 @@ main > .cal, main > .month { grid-column: 1 / -1; }
 .book main { display: block; max-width: 44rem; }
 .slots { display: flex; flex-wrap: wrap; gap: .4rem; }
 .slot { font: inherit; min-height: 40px; padding: .4rem 1rem; color: var(--md-sys-color-on-surface); background: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-small); cursor: pointer; font-variant-numeric: tabular-nums; }
-.slot.on { color: var(--md-extended-color-on-booking); background: var(--md-extended-color-booking); border-color: var(--md-extended-color-booking); }
+.slot.on { color: var(--md-sys-color-on-secondary-container); background: var(--md-sys-color-secondary-container); border-color: transparent; }
+.slot.on::before { content: "\2713\a0"; }
 .book .form { display: flex; flex-direction: column; gap: .7rem; margin-top: 1.5rem; }
 .book .form label { display: flex; flex-direction: column; gap: .2rem; font-size: var(--md-sys-typescale-body-medium-size); color: var(--md-sys-color-on-surface-variant); }
 .book .form input, .book .form select, .book .form textarea { font: inherit; color: var(--md-sys-color-on-surface); background: transparent; border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-corner-extra-small); min-height: 48px; padding: .5rem .9rem; }
-.book .form > button { align-self: flex-start; font: inherit; font-weight: 500; min-height: 40px; padding: .5rem 1.5rem; color: var(--md-sys-color-on-primary); background: var(--md-sys-color-primary); border: 0; border-radius: var(--md-sys-shape-corner-full); cursor: pointer; }
+.book .form > button, .book .actions button { align-self: flex-start; font: inherit; font-weight: 500; min-height: 40px; padding: .5rem 1.5rem; color: var(--md-sys-color-on-primary); background: var(--md-sys-color-primary); border: 0; border-radius: var(--md-sys-shape-corner-full); cursor: pointer; }
+.book .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.book .actions button.quiet { color: var(--md-sys-color-on-surface); background: none; border: 1px solid var(--md-sys-color-outline); }
 .book .error { color: var(--md-sys-color-error); }
 .book .picked { font-weight: 600; margin: 1.5rem 0 0; }
 .book .note { font-size: var(--md-sys-typescale-body-small-size); color: var(--md-sys-color-on-surface-variant); }
@@ -188,7 +194,7 @@ main > .cal, main > .month { grid-column: 1 / -1; }
 /* idea hub: keyword chips and match cards reuse the booking / event colours */
 .book p.chips { display: flex; flex-wrap: wrap; gap: .3rem; }
 .book .form input:focus, .book .form select:focus, .book .form textarea:focus { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
-.book article button { font: inherit; font-weight: 500; min-height: 40px; margin-top: .4rem; padding: .35rem 1.5rem; color: var(--md-extended-color-on-booking); background: var(--md-extended-color-booking); border: 0; border-radius: var(--md-sys-shape-corner-full); cursor: pointer; }
+.book article button { font: inherit; font-weight: 500; min-height: 40px; margin-top: .4rem; padding: .35rem 1.5rem; color: var(--md-sys-color-on-primary); background: var(--md-sys-color-primary); border: 0; border-radius: var(--md-sys-shape-corner-full); cursor: pointer; }
 .book details { margin: .6rem 0; color: var(--md-sys-color-on-surface-variant); }
 .book .idea-title { margin: 1rem 0 .3rem; font-size: var(--md-sys-typescale-title-large-size); font-weight: 600; }
 

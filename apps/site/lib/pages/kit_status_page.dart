@@ -30,7 +30,7 @@ class KitStatusPageState extends State<KitStatusPage> {
     final t = Uri.parse(web.window.location.href).queryParameters['t'] ?? '';
     try {
       final rows = t.isEmpty ? const [] : await rpc('equipment_status', {'p_token': t}) as List;
-      if (rows.isEmpty) return setState(() => message = 'No request found for this link.');
+      if (rows.isEmpty) return setState(() => message = notFound);
       final r = rows.first as Map<String, dynamic>;
       final start = DateTime.parse(r['starts_at'] as String).toLocal(), end = DateTime.parse(r['ends_at'] as String).toLocal();
       final when = iso(start) == iso(end)
@@ -50,6 +50,7 @@ class KitStatusPageState extends State<KitStatusPage> {
         header([h1([a(href: 'kit/', [.text('Your equipment request')])])]),
         main_([
           p(classes: 'status', [.text(message ?? 'Loading…')]),
+          if (message == notFound) p([.text('Check that the link is complete, or '), a(href: 'kit/', [.text('send a new request')]), .text('.')]),
           if (lines.isNotEmpty) ul([for (final l in lines) li([.text(l)])]),
         ]),
       ]);
