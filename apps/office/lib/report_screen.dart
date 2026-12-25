@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
 import 'download.dart';
+import 'logic.dart' show dayLabel;
 import 'report_logic.dart';
 import 'ui.dart';
 
@@ -43,9 +44,9 @@ class _ReportScreenState extends State<ReportScreen> {
                 child: PeriodFields(from: from, to: to, onChanged: (a, b) => setState(() { from = a; to = b; data = _load(); })),
               ))),
               Padding(padding: const EdgeInsets.symmetric(horizontal: kSpace16), child: Align(alignment: Alignment.centerLeft, child: Text('${rows.length == 1 ? '1 request' : '${rows.length} requests'}, $outstanding outstanding'))),
-              Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: SingleChildScrollView(child: DataTable(
+              Expanded(child: WideTable(child: SingleChildScrollView(child: DataTable(
                 columns: [for (final c in columns) DataColumn(label: Text(columnName(c)))],
-                rows: [for (final row in rows) DataRow(cells: [for (final c in columns) DataCell(Text('${row[c] ?? ''}'))])],
+                rows: [for (final row in rows) DataRow(cells: [for (final c in columns) DataCell(Text(switch (c) { 'date' => dayLabel(DateTime.parse(row[c] as String)), 'status' || 'state' => capital(row[c] as String), _ => '${row[c] ?? ''}' }))])],
               )))),
               ActionBar(children: [FilledButton.icon(
                 onPressed: () => downloadText('equipment-requests-${_date(from)}-${_date(to)}.csv', reportCsv(rows), 'text/csv'),

@@ -1,0 +1,131 @@
+{
+ "name": "One idea · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/ideas_screen.dart IdeaPage",
+ "slot": 53,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Micro robot arm",
+   "leading": "arrow_back",
+   "actions": [
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s12",
+   "w": "fill",
+   "c": [
+    {
+     "t": "col",
+     "w": "fill",
+     "c": [
+      {
+       "t": "text",
+       "v": "From: Ana Prova",
+       "style": "bodyMedium"
+      },
+      {
+       "t": "text",
+       "v": "Email: ana@example.org",
+       "style": "bodyMedium"
+      },
+      {
+       "t": "text",
+       "v": "Student number: S100",
+       "style": "bodyMedium"
+      },
+      {
+       "t": "text",
+       "v": "Status: new",
+       "style": "bodyMedium"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "What they wrote",
+     "style": "titleSmall",
+     "color": "primary"
+    },
+    {
+     "t": "text",
+     "v": "A small idea",
+     "style": "bodyMedium",
+     "w": "fill"
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "text",
+     "v": "AI version (gemma), editable",
+     "style": "titleSmall"
+    },
+    {
+     "t": "input",
+     "label": "Title",
+     "v": "Micro robot arm",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Summary",
+     "v": "A small arm that sorts screws",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Keywords, comma-separated",
+     "v": "making, sensors",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "button",
+       "kind": "filled",
+       "v": "Save"
+      },
+      {
+       "t": "button",
+       "kind": "tonal",
+       "v": "Approve"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "c": [
+      {
+       "t": "button",
+       "kind": "text",
+       "v": "Add to workshops"
+      }
+     ]
+    },
+    {
+     "t": "divider"
+    },
+    {
+     "t": "text",
+     "v": "Matches (1)",
+     "style": "titleSmall",
+     "color": "primary"
+    },
+    {
+     "t": "tile",
+     "title": "Sound map of the campus · Rui Exemplo",
+     "sub": "similar topic: sensors · 71 % match"
+    }
+   ]
+  }
+ ]
+}

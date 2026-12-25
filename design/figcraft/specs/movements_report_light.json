@@ -58,36 +58,31 @@
      "label": "Item",
      "v": "All",
      "trail": "arrow_drop_down",
-     "radius": "extraSmall",
-     "w": 200
+     "radius": "extraSmall"
     },
     {
      "t": "input",
      "hint": "Person",
-     "radius": "extraSmall",
-     "w": 200
+     "radius": "extraSmall"
     },
     {
      "t": "input",
      "label": "Place",
      "v": "All",
      "trail": "arrow_drop_down",
-     "radius": "extraSmall",
-     "w": 200
+     "radius": "extraSmall"
     },
     {
      "t": "input",
      "label": "Kind",
      "v": "All",
      "trail": "arrow_drop_down",
-     "radius": "extraSmall",
-     "w": 200
+     "radius": "extraSmall"
     },
     {
      "t": "input",
      "hint": "Course",
-     "radius": "extraSmall",
-     "w": 200
+     "radius": "extraSmall"
     },
     {
      "t": "row",
@@ -178,7 +173,7 @@
      "c": [
       {
        "t": "text",
-       "v": "2030-01-08",
+       "v": "Tue 8 Jan",
        "style": "bodyMedium",
        "maxLines": 1,
        "live": true

@@ -162,7 +162,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
       event: s.activityId == null ? null : _eventLabel(s.activityId), takeover: s.takeover, every: s.every,
     ),
     if (s.showTitle || s.credits.isNotEmpty || s.logo || s.matte > 0) 'composed',
-    if (_render(s).isNotEmpty) _render(s),
+    if (_render(s).isNotEmpty) renderWords(_render(s)),
   ].join(' · ');
 
   Future<WallSlide?> _form(WallSlide s) async {
@@ -592,7 +592,15 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                     return StatusLine(
                       stale ?? st.text,
                       tone: stale != null ? Tone.neutral : (st.ok ? Tone.good : Tone.bad),
-                      trailing: reload,
+                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const HelpButton(title: 'How the video wall works', paragraphs: [
+                          'The wall plays the playlist in order, then starts again. Dates, times, takeover and announcements work as on the TV.',
+                          'Drag an entry to reorder, tap it to edit, use the switch to hide it.',
+                          'Tap a screen square for Identify or Test pattern on that screen.',
+                          'Files: $tvFolder (the TV\'s folder, lab network only). You can also upload one on the wall server page.',
+                        ]),
+                        reload,
+                      ]),
                     );
                   },
                 ),
@@ -711,17 +719,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                     const Text('Frame width between two pictures in mm ÷ 0.264 (720N pixel pitch). Adjust until the pattern runs straight across frames.'),
                   ],
                 ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(kSpace16, kSpace8, kSpace16, kSpace4),
-                  child: SelectionArea(
-                    child: Text(
-                      'The wall plays these entries in this order, then starts again, with the TV\'s rules for dates, '
-                      'times, takeover and announcements. Drag to reorder, tap to edit, the switch hides an entry. '
-                      'Tap a screen square for Identify or Test pattern on that screen.\n'
-                      'Files: $tvFolder (the TV\'s folder). To add one on the lab network, open the wall server page and use Upload.',
-                    ),
-                  ),
-                ),
+                const SectionTitle('Playlist'),
                 if (list.isEmpty)
                   const ListTile(title: Text('No entries yet: the wall shows its test images.'))
                 else

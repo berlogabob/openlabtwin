@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:office/data.dart';
+import 'package:office/logic.dart' show dayLabel;
 import 'package:office/movements_report_screen.dart';
 
 void main() {
@@ -24,16 +25,16 @@ void main() {
       <Rec>[],
     );
     final now = DateTime.now();
-    final day = '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-01';
+    final day = dayLabel(DateTime(now.year, now.month));
     String? name, content;
     await tester.pumpWidget(MaterialApp(home: MovementsReportScreen(refs: refs, loader: loader, download: (f, c, m) { name = f; content = c; })));
     await tester.pumpAndSettle();
-    expect(find.text(day), findsNWidgets(3));
+    expect(find.descendant(of: find.byType(DataTable), matching: find.text(day)), findsNWidgets(3));
     expect(find.text('3 movements'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextField, 'Course'), 'film');
     await tester.pumpAndSettle();
-    expect(find.text(day), findsNWidgets(1));
+    expect(find.descendant(of: find.byType(DataTable), matching: find.text(day)), findsNWidgets(1));
     await tester.enterText(find.widgetWithText(TextField, 'Course'), '');
     await tester.pumpAndSettle();
 
@@ -41,7 +42,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Taken back').last);
     await tester.pumpAndSettle();
-    expect(find.text(day), findsNWidgets(1));
+    expect(find.descendant(of: find.byType(DataTable), matching: find.text(day)), findsNWidgets(1));
 
     await tester.tap(find.text('Download CSV'));
     expect(name, matches(r'^movements_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.csv$'));

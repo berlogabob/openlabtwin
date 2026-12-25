@@ -43,4 +43,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Late:'), findsNothing);
   });
+
+  testWidgets('an empty title is said once, at the field', (tester) async {
+    await tester.pumpWidget(MaterialApp(home: BookingForm(key: const ValueKey('empty'), refs: fakeRefs(), activity: booking()..title = '')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Give the booking a title.'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('Reject asks first', (tester) async {
+    final a = booking();
+    await tester.pumpWidget(MaterialApp(home: BookingForm(key: const ValueKey('reject'), refs: fakeRefs(), activity: a)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reject this booking?'), findsOneWidget);
+    await tester.tap(find.text('Keep it'));
+    await tester.pumpAndSettle();
+    expect(a.status, 'requested');
+  });
 }

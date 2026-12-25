@@ -163,8 +163,12 @@ class _IdeaPageState extends State<IdeaPage> {
         ),
       ]),
       body: PageBody(child: ListView(padding: const EdgeInsets.all(kSpace16), children: [
-        Text('${person['name']} · ${person['email'] ?? ''}${person['student_number'] == null ? '' : ' · ${person['student_number']}'}'),
-        Text('Status: ${i['status']}${i['workshop'] == true ? ' · workshop bank' : ''}'),
+        SelectionArea(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('From: ${person['name']}'),
+          if (person['email'] != null) Text('Email: ${person['email']}'),
+          if (person['student_number'] != null) Text('Student number: ${person['student_number']}'),
+        ])),
+        Text('Status: ${i['status']}${i['workshop'] == true ? ', in the workshop bank' : ''}'),
         const SizedBox(height: kSpace12),
         const SectionTitle('What they wrote', indent: 0),
         SelectionArea(child: Text(i['body'] as String)),
@@ -206,14 +210,14 @@ class _IdeaPageState extends State<IdeaPage> {
             return ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('${other['ai_title'] ?? 'An idea'} · ${(other['people'] as Rec)['name']}'),
-              subtitle: Text('${m['kind']} ${(m['score'] as num).toStringAsFixed(2)} · ${m['reason']}'
+              subtitle: Text('${matchWords(m)}'
                   '${m['a_connect'] == true && m['b_connect'] == true ? ' · connected' : ''}'),
             );
           }),
         if (past.isNotEmpty) ...[
           const Divider(height: 32),
           SectionTitle('Their other ideas (${past.length})', indent: 0),
-          for (final x in past) Text('${(x['created_at'] as String).substring(0, 10)} · ${x['status']} · ${x['ai_title'] ?? x['body']}'),
+          for (final x in past) Text('${dayLabel(DateTime.parse(x['created_at'] as String).toLocal())} · ${capital(x['status'] as String)} · ${x['ai_title'] ?? x['body']}'),
         ],
       ])),
     );

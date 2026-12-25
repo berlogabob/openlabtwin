@@ -160,8 +160,8 @@ class _ArchiveReviewPageState extends State<ArchiveReviewPage> {
                 for (final sheet in extracted)
                   ListTile(
                     leading: const Icon(Icons.description_outlined),
-                    title: Text(sheet['file_name'] as String),
-                    subtitle: Text('${_photoDate(sheet['photo_at'])} · ${_extractedName(sheet)} · ${_lines(sheet).length} lines'),
+                    title: Text(_extractedName(sheet)),
+                    subtitle: Text('${_photoDate(sheet['photo_at'])} · ${_lines(sheet).length == 1 ? '1 line' : '${_lines(sheet).length} lines'} · ${sheet['file_name']}'),
                     onTap: () async {
                       if (await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => SheetPage(refs: widget.refs, sheet: sheet))) == true) {
                         setState(() { data = widget.loader(); });
@@ -175,9 +175,9 @@ class _ArchiveReviewPageState extends State<ArchiveReviewPage> {
       );
 }
 
-String _photoDate(Object? value) => value == null ? 'no photo date' : isoDate(DateTime.parse(value as String).toLocal());
+String _photoDate(Object? value) => value == null ? 'No photo date' : 'Photo of ${dayLabel(DateTime.parse(value as String).toLocal())}';
 Map _extracted(Rec sheet) => (sheet['extracted'] as Map?) ?? {};
-String _extractedName(Rec sheet) => _extracted(sheet)['name']?.toString() ?? 'unknown student';
+String _extractedName(Rec sheet) => _extracted(sheet)['name']?.toString() ?? 'Unknown student';
 List<Rec> _lines(Rec sheet) => [for (final l in (_extracted(sheet)['lines'] as List?) ?? []) {'item_text': l is Map ? l['text'] : l, 'qty': l is Map ? l['qty'] : 1}];
 
 class SheetPage extends StatefulWidget {
@@ -222,6 +222,10 @@ class _SheetPageState extends State<SheetPage> {
     } catch (e) {
       if (mounted) say(context, 'Could not add student: $e');
     }
+  }
+
+  Future<void> _reject() async {
+    if (await confirm(context, 'Reject this sheet?', action: 'Reject', cancel: 'Keep it', detail: 'None of its lines go into the archive.')) await _save(false);
   }
 
   Future<void> _save(bool approve) async {
@@ -324,9 +328,9 @@ class _SheetPageState extends State<SheetPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.sheet['file_name'] as String)),
+        appBar: AppBar(title: Text(_extractedName(widget.sheet))),
         bottomNavigationBar: ActionBar(children: [
-          OutlinedButton(onPressed: saving ? null : () => _save(false), child: const Text('Reject')),
+          OutlinedButton(onPressed: saving ? null : _reject, child: const Text('Reject')),
           FilledButton(onPressed: saving ? null : () => _save(true), child: const Text('Approve')),
         ]),
         body: LayoutBuilder(builder: (context, box) {
