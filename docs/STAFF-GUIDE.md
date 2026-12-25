@@ -59,6 +59,11 @@ Things are in the **Storage** tab. Everyday work is on an item's, unit's or plac
 1. Open an item from search, or scan a tagged unit that is on a shelf. Tap **Move**.
 2. Choose **From** and **To**; set **Quantity** for untagged stock. Tap **Confirm**. A tagged unit moves as one.
 
+### Late returns
+
+- **Storage** → **Tools** → **Late returns** lists who still holds a kit a day after its booking ended: the person, the kit, how many are out and the date it was due. Ask them; when the kit is back, record the return on the booking as usual and the line goes away.
+- When that person asks for equipment again, the booking form shows **Late: …** under their name. It is a warning for you: the public form does not refuse them and does not show it.
+
 ### Count a shelf
 
 1. Open a place from search or scan its label, then tap **Count this shelf**. Type the actual quantity for each untagged item.

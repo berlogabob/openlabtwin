@@ -410,6 +410,10 @@ List<(Map<String, dynamic>, int)> placeTree(List<Map<String, dynamic>> places) {
   return out;
 }
 
+/// One late kit in words: "Take-home kit: 2 not returned, due Tue 8 Jan".
+String lateLine(Map<String, dynamic> r, {DateTime? now}) =>
+    '${r['title']}: ${r['n_out']} not returned, due ${dayLabel(DateTime.parse(r['due'] as String).toLocal(), now: now)}';
+
 /// What a place can be (places.type), from the biggest to the smallest.
 const placeTypes = ['zone', 'room', 'cabinet', 'door', 'rack', 'shelf', 'cell', 'box'];
 

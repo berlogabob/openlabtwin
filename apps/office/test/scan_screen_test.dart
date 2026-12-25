@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:office/data.dart';
 import 'package:office/scan_screen.dart';
 import 'package:office/places.dart';
+import 'package:office/storage_tools.dart';
 
 void main() {
   final refs = Refs(
@@ -114,5 +115,29 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Count this'), findsNothing);
+  });
+
+  testWidgets('late returns name the person and the kit', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LateLoansPage(
+          refs: refs,
+          loader: () async => [
+            {'activity_id': 5, 'person_id': 2, 'title': 'Class kit', 'n_out': 3, 'due': '2026-01-08T12:00:00'},
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Alex'), findsOneWidget);
+    expect(find.textContaining('Class kit: 3 not returned, due Thu 8 Jan'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LateLoansPage(key: const ValueKey('none'), refs: refs, loader: () async => []),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing is late.'), findsOneWidget);
   });
 }
