@@ -58,7 +58,7 @@ Map<String, List<Rec>> fakeTables() => {
   'archive_sheets': [], 'usage_by_item': [], 'usage_by_course': [], 'peak_on_loan': [],
 };
 
-Activity fakeBooking() => Activity(start: DateTime(2030, 1, 8, 10), end: DateTime(2030, 1, 8, 12), title: 'VR class', kind: 'class', status: 'requested', placeIds: [1]);
+Activity fakeBooking() => Activity(id: 2, start: DateTime(2030, 1, 8, 10), end: DateTime(2030, 1, 8, 12), title: 'VR class', kind: 'class', status: 'requested', placeIds: [1]);
 
 Refs fakeRefs() => Refs(
   [{'id': 1, 'name': 'Tech Lab', 'code': 'R15', 'kind': 'room'}],
