@@ -349,6 +349,15 @@ void main() {
     expect(searchArchive(lines, 'tripod 2020', items, people), isEmpty);
   });
 
+  test('a place in the list of places', () {
+    final now = DateTime(2030, 3, 1);
+    expect(placeListLine({'kind': 'room', 'structural': true}, 0, now: now), 'Room');
+    expect(placeListLine({'kind': 'storage', 'type': 'shelf', 'tier': 'fast'}, 1, now: now), 'Shelf · quick reach · 1 item · never counted');
+    expect(placeListLine({'kind': 'storage', 'tier': 'deep', 'counted_at': '2030-01-08T10:00:00'}, 0, now: now), 'deep storage · empty · counted Tue 8 Jan');
+    expect(placeListLine({'kind': 'storage', 'type': 'box'}, 4, now: now), 'Box · 4 items · never counted');
+    expect(movementKindWords.keys, movementKinds);
+  });
+
   test('a stored moment in words', () {
     expect(whenWords('2026-01-08T10:05:10', now: DateTime(2026, 3, 1)), 'Thu 8 Jan 10:05');
     expect(whenWords(null), '');

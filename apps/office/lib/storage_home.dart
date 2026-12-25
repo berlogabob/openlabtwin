@@ -172,7 +172,7 @@ class _StorageHomeState extends State<StorageHome> {
               '${person(r.$1)} · ${refs.itemNames[r.$2] ?? '?'}${r.$3 == null ? ' · ${r.$4}' : ' · ${r.$3}'}',
             ),
           );
-          return ListView(
+          return PageBody(child: ListView(
             padding: const EdgeInsets.all(kSpace16),
             children: [
               TextField(
@@ -259,7 +259,7 @@ class _StorageHomeState extends State<StorageHome> {
                   ),
               ],
             ],
-          );
+          ));
         },
       ),
     );

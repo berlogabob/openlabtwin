@@ -313,6 +313,9 @@ Future<void> updateAssets(List<int> ids, Rec change) => db.from('assets').update
 
 Future<void> waiveIssue(String key, int? staffId) => db.from('issue_waivers').insert({'key': key, 'by_staff': staffId});
 
+/// Undo of a dismissal: the issue is back in Needs attention.
+Future<void> unwaiveIssue(String key) => db.from('issue_waivers').delete().eq('key', key);
+
 /// Soft merge (merge_items): the losers' stock, tagged items and kit lines move to the survivor; the losers stay, hidden.
 Future<void> mergeItems(int survivor, List<int> losers) => db.rpc('merge_items', params: {'p_survivor': survivor, 'p_losers': losers});
 

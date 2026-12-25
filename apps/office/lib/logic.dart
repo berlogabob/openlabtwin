@@ -174,6 +174,32 @@ List<String> clashes(Activity a, Set<String> roomNames, List<Map<String, dynamic
 
 const movementKinds = ['receive', 'move', 'issue', 'return', 'consume', 'adjust'];
 
+/// What a movement kind is called in the office, the same words as the buttons on the item page.
+const movementKindWords = {
+  'receive': 'Add stock',
+  'move': 'Move',
+  'issue': 'Hand out',
+  'return': 'Take back',
+  'consume': 'Use up',
+  'adjust': 'Correct the count',
+};
+
+/// A place in the list of places, in words: what it is, how much it holds, when it was counted.
+/// A room or a zone holds no stock itself and is never counted, so it says only what it is.
+String placeListLine(Map<String, dynamic> p, int items, {DateTime? now}) {
+  final type = p['type'] as String? ?? (p['kind'] == 'room' ? 'room' : null);
+  final what = switch (p['tier']) { 'fast' => 'quick reach', 'deep' => 'deep storage', _ => null };
+  final counted = p['counted_at'] == null ? 'never counted' : 'counted ${dayLabel(DateTime.parse(p['counted_at'] as String).toLocal(), now: now)}';
+  final structural = p['structural'] == true || p['kind'] == 'room';
+  return [
+    if (type != null) type[0].toUpperCase() + type.substring(1),
+    ?what,
+    if (!structural || items > 0) items == 0 ? 'empty' : items == 1 ? '1 item' : '$items items',
+    if (!structural) counted,
+  ].join(' · ');
+}
+
+
 bool isGone(int itemId, List<Map<String, dynamic>> stock, List<Map<String, dynamic>> loans) =>
     stock.where((s) => s['item_id'] == itemId).fold<num>(0, (total, s) => total + (s['qty'] as num)) == 0 &&
     !loans.any((l) => l['item_id'] == itemId && (l['qty'] as num) > 0);

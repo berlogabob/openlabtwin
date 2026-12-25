@@ -128,8 +128,26 @@ class _NeedsAttentionPageState extends State<NeedsAttentionPage> {
 
   Future<void> _waive(Rec issue) async {
     try {
-      await waiveIssue(issue['key'] as String, refs.me);
+      final key = issue['key'] as String;
+      await waiveIssue(key, refs.me);
       _reload();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text(issue['code'] == 'possible_duplicate' ? 'Marked as not the same.' : 'Dismissed.'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () async {
+              try {
+                await unwaiveIssue(key);
+                _reload();
+              } catch (e) {
+                if (mounted) say(context, 'Could not undo: $e');
+              }
+            },
+          ),
+        ));
     } catch (e) {
       if (mounted) say(context, 'Could not dismiss: $e');
     }

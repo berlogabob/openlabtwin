@@ -48,12 +48,13 @@ Future<bool> recordMovement(
               spacing: kSpace12,
               mainAxisSize: MainAxisSize.min,
               children: [
-                DropdownButton<String>(
-                  value: kind,
+                DropdownButtonFormField<String>(
+                  initialValue: kind,
                   isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'What happened'),
                   items: [
                     for (final k in movementKinds)
-                      DropdownMenuItem(value: k, child: Text(k)),
+                      DropdownMenuItem(value: k, child: Text(movementKindWords[k]!)),
                   ],
                   onChanged: (v) => set(() => kind = v!),
                 ),
@@ -73,16 +74,17 @@ Future<bool> recordMovement(
                       labelText: 'New item name',
                     ),
                   ),
-                  DropdownButton<String>(
-                    value: newKind,
+                  DropdownButtonFormField<String>(
+                    initialValue: newKind,
                     isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Kind of item'),
                     items: [
                       for (final k in const [
                         'portable',
                         'consumable',
                         'stationary',
                       ])
-                        DropdownMenuItem(value: k, child: Text(k)),
+                        DropdownMenuItem(value: k, child: Text(capital(k))),
                     ],
                     onChanged: (v) => set(() => newKind = v!),
                   ),

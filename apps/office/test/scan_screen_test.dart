@@ -54,6 +54,11 @@ void main() {
     expect(find.text('Held by Alex'), findsOneWidget);
     expect(find.text('Item: Camera'), findsOneWidget);
   });
+  testWidgets('a link with a code nobody knows says so', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: UnknownCodePage(what: 'place', code: 'NOPE')));
+    expect(find.text('No place has the code NOPE.'), findsOneWidget);
+    expect(find.text('Open the office'), findsOneWidget);
+  });
   testWidgets('place keeps maintenance in overflow', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -65,7 +70,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Count this shelf'), findsOneWidget);
+    expect(find.text('Count this place'), findsOneWidget);
     expect(find.text('Record movement'), findsNothing);
     await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();

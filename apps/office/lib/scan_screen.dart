@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'bookings.dart';
 import 'data.dart';
 import 'item_page.dart';
 import 'logic.dart';
@@ -291,7 +290,7 @@ class AssetLinkPage extends StatelessWidget {
       );
       return result.kind == ScanKind.asset
           ? AssetPage(refs: refs, asset: result.row!)
-          : const BookingsPage();
+          : UnknownCodePage(what: 'tagged unit', code: tag);
     },
   );
 }
