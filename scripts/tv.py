@@ -1,4 +1,4 @@
-"""TV showcase job (edge node, every minute): sync the media folder to tv_media and write the TV playlist.
+"""TV showcase job (edge node, every 5 minutes): sync the media folder to tv_media and write the TV playlist.
 
 Usage: uv run python scripts/tv.py
 Reads ~/tv-media (TV_MEDIA), writes ~/tv-out/tv.json and ~/tv-out/qr/*.svg (TV_OUT); nginx serves both, see
@@ -9,6 +9,7 @@ import fcntl
 import json
 import os
 import subprocess
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -282,6 +283,40 @@ def write_qr(qr_slides):
         segno.make(s["url"], error="m").save(OUT / "qr" / f"{s['id']}.svg", kind="svg", scale=10, border=2)
 
 
+def read_rows(db):
+    """What the playlist is built from: five reads."""
+    slides = select(db, "tv_slides", {"select": "id,kind,title,body,media_name,url,seconds,position,starts_on,ends_on,active,"
+                                      "from_time,to_time,fullscreen,takeover,every_seconds,activity_id",
+                                      "order": "position,id"})
+    activities = select(db, "activities", {"select": "id,title,place_ids,location_text,starts_at,ends_at,rrule,exdates,public_note",
+                                           "status": "eq.approved", "layer": "eq.event", "order": "id"})
+    linked_ids = sorted({s["activity_id"] for s in slides if s.get("activity_id")})
+    linked = select(db, "activities", {"select": "id,status,starts_at,ends_at,rrule,exdates", "id": f"in.({','.join(map(str, linked_ids))})",
+                                       "order": "id"}) if linked_ids else []
+    places = select(db, "places", {"select": "id,name,iade_name,public", "order": "id"})
+    ideas = select(db, "ideas", {"select": "ai_title,ai_summary", "status": "eq.approved", "ai_title": "not.is.null",
+                                 "order": "id"})
+    return {"slides": slides, "activities": activities, "linked": linked, "places": places, "ideas": ideas}
+
+
+def feed(db, cache_file, now, max_age=3600, read=read_rows, ask=request):
+    """The rows for the playlist, read again only when something changed (decision 0051: few and small requests).
+    Every table read here is audited, so the newest audit_log id is a change stamp for all of them: one tiny request.
+    The same id as last time means the same rows, taken from the file; once an hour they are read anyway.
+    The stamp is asked before the rows, so a change in between is read now and again on the next run."""
+    try:
+        newest = ask(db, "GET", "audit_log", {"select": "id", "order": "id.desc", "limit": "1"})
+        stamp = newest[0]["id"] if newest else 0
+    except Exception:  # noqa: BLE001 - no stamp (the request failed): read the rows as before, the playlist must not stop
+        stamp = None
+    cached = json.loads(cache_file.read_text()) if cache_file.exists() else {}
+    if stamp is not None and cached.get("stamp") == stamp and 0 <= now - cached.get("at", 0) < max_age:
+        return cached["rows"]
+    rows = read(db)
+    cache_file.write_text(json.dumps({"stamp": stamp, "at": now, "rows": rows}))
+    return rows
+
+
 def main():
     db = connect()
     now = datetime.now(TZ)
@@ -308,18 +343,9 @@ def main():
         for name in known - {m["name"] for m in media}:
             request(db, "DELETE", "tv_media", {"name": f"eq.{name}"}, headers={"Prefer": "return=minimal"})
         sent_file.write_text(json.dumps(media))
-    slides = select(db, "tv_slides", {"select": "id,kind,title,body,media_name,url,seconds,position,starts_on,ends_on,active,"
-                                      "from_time,to_time,fullscreen,takeover,every_seconds,activity_id",
-                                      "order": "position,id"})
-    activities = select(db, "activities", {"select": "id,title,place_ids,location_text,starts_at,ends_at,rrule,exdates,public_note",
-                                           "status": "eq.approved", "layer": "eq.event", "order": "id"})
-    linked_ids = sorted({s["activity_id"] for s in slides if s.get("activity_id")})
-    linked = select(db, "activities", {"select": "id,status,starts_at,ends_at,rrule,exdates", "id": f"in.({','.join(map(str, linked_ids))})",
-                                       "order": "id"}) if linked_ids else []
-    slides = link_events(slides, linked, now.date())
-    places = select(db, "places", {"select": "id,name,iade_name,public", "order": "id"})
-    ideas = select(db, "ideas", {"select": "ai_title,ai_summary", "status": "eq.approved", "ai_title": "not.is.null",
-                                 "order": "id"})
+    rows = feed(db, OUT / "db-rows.json", time.time())
+    slides, activities, places, ideas = rows["slides"], rows["activities"], rows["places"], rows["ideas"]
+    slides = link_events(slides, rows["linked"], now.date())
     tv = build(slides, media, event_slides(activities, places, now.date()), ideas, now.date(), now.isoformat(timespec="seconds"),
                now.strftime("%H:%M"), ready)
     assert_public(tv)
