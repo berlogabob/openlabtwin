@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
 import 'logic.dart';
+import 'ui.dart';
 
 const tvAddress = 'http://192.168.1.131/tv/';
 const tvFolder = 'smb://192.168.1.131/tv';
@@ -144,7 +145,7 @@ class _TvScreenState extends State<TvScreen> {
                 ),
                 if (kind == 'events' || kind == 'ideas')
                   Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: kSpace8),
                     child: Text(
                       kind == 'events' ? 'Plays each approved event of the next 14 days here, one page each.' : "Plays 3 random approved ideas here, in the AI's version, with no names. A new pick every loop.",
                     ),
@@ -223,7 +224,7 @@ class _TvScreenState extends State<TvScreen> {
                 ),
                 if (activityId != null)
                   const Padding(
-                    padding: EdgeInsets.only(top: 8),
+                    padding: EdgeInsets.only(top: kSpace8),
                     child: Text(
                       'Plays exactly in the event\'s time slot; if the event moves or is cancelled, the page follows.',
                     ),
@@ -232,10 +233,10 @@ class _TvScreenState extends State<TvScreen> {
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const SizedBox(height: 8),
+                      const SizedBox(height: kSpace8),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: kSpace8,
+                        runSpacing: kSpace8,
                         children: [
                           OutlinedButton(
                             onPressed: () async {
@@ -255,10 +256,10 @@ class _TvScreenState extends State<TvScreen> {
                             TextButton(onPressed: () => set(() => from = to = null), child: const Text('Clear dates')),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: kSpace8),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: kSpace8,
+                        runSpacing: kSpace8,
                         children: [
                           OutlinedButton(
                             onPressed: () async {
@@ -369,18 +370,11 @@ class _TvScreenState extends State<TvScreen> {
                 Builder(
                   builder: (context) {
                     final st = tvStatusLine(status, DateTime.now());
-                    return ListTile(
-                      dense: true,
-                      leading: Icon(
-                        st.ok ? Icons.check_circle : Icons.warning,
-                        color: st.ok ? Colors.green : Colors.red,
-                      ),
-                      title: Text(st.text, style: TextStyle(color: st.ok ? null : Colors.red)),
-                    );
+                    return StatusLine(st.text, tone: st.ok ? Tone.good : Tone.bad);
                   },
                 ),
                 const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  padding: EdgeInsets.fromLTRB(kSpace16, 0, kSpace16, kSpace4),
                   child: SelectionArea(
                     child: Text(
                       'The TV plays these pages in this order, then starts again. '
@@ -411,7 +405,7 @@ class _TvScreenState extends State<TvScreen> {
                                       if (warnings[s.id] != null)
                                         TextSpan(
                                           text: '\n⚠ ${warnings[s.id]}',
-                                          style: const TextStyle(color: Colors.red),
+                                          style: TextStyle(color: toneColor(context, Tone.bad)),
                                         ),
                                     ],
                                   ),

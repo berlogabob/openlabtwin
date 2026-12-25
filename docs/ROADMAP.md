@@ -2,6 +2,14 @@
 
 What's next, in rough order. Done work moves to the status table in [ARCHITECTURE.md](ARCHITECTURE.md#status); this file holds only what is still open. Update it in the same commit that finishes or adds an item.
 
+## Next: Material Design 3
+
+The tokens, the office theme and the shared parts are in ([0062](decisions/0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md)). Left:
+
+1. Go over each screen: fields, headings, buttons, the More page; the site's view and range buttons.
+2. FigCraft frames of every screen in `design/figcraft/`, checked against the app.
+3. The videowall's own page on the same tokens.
+
 ## Next: storage rebuild (Wave 36)
 
 Tracker: TyLog `docs/plans/activity-plan.md` § Wave 36 (branch `storage`): a storage office organised around jobs, a DB double-loan rule, real stocktakes, the TyLog loan bridge, and thesis metrics. PLAN-loans A0, A3 and A4 moved there.

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import 'ui.dart';
+
 class CodeCapture extends StatefulWidget {
   const CodeCapture({super.key, required this.onCode, this.camera = true});
   final void Function(String code) onCode;
@@ -63,7 +65,7 @@ class _CodeCaptureState extends State<CodeCapture> {
     children: [
       if (camera)
         ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(kRadiusMedium),
           child: SizedBox(
             height: 260,
             child: MobileScanner(

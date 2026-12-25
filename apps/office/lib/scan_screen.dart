@@ -6,6 +6,7 @@ import 'item_page.dart';
 import 'places.dart';
 import 'scan_logic.dart';
 import 'scan_widget.dart';
+import 'ui.dart';
 
 class ScanButton extends StatelessWidget {
   const ScanButton({super.key, this.refs});
@@ -83,13 +84,13 @@ class _ScanPageState extends State<ScanPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Scan')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(kSpace16),
         children: [
           CodeCapture(onCode: _code, camera: widget.camera),
           if (unknown != null)
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(kSpace16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -196,13 +197,13 @@ class _AssetPageState extends State<AssetPage> {
               .firstOrNull;
           final personId = location?['person_id'] as int?;
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(kSpace16),
             children: [
               Text('Tag: ${asset['tag'] ?? '—'}'),
               Text('Item: ${refs.itemNames[asset['item_id']] ?? '?'}'),
               Text('Serial: ${asset['serial'] ?? '—'}'),
               Text('Condition: ${asset['condition'] ?? '—'}'),
-              const SizedBox(height: 16),
+              const SizedBox(height: kSpace16),
               Text(
                 'Where it is now',
                 style: Theme.of(context).textTheme.titleMedium,
@@ -223,7 +224,7 @@ class _AssetPageState extends State<AssetPage> {
                       : 'Held by ${person(personId)}',
                 ),
               Wrap(
-                spacing: 8,
+                spacing: kSpace8,
                 children: [
                   for (final action
                       in personId != null
@@ -254,7 +255,7 @@ class _AssetPageState extends State<AssetPage> {
                     ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: kSpace16),
               Text('History', style: Theme.of(context).textTheme.titleMedium),
               FutureBuilder<List<Rec>>(
                 future: photos,

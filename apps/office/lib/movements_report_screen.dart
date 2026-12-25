@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'data.dart';
 import 'download.dart';
 import 'report_logic.dart';
+import 'ui.dart';
 
 class MovementsReportScreen extends StatefulWidget {
   const MovementsReportScreen({super.key, required this.refs, this.loader, this.download});
@@ -52,7 +53,7 @@ class _MovementsReportScreenState extends State<MovementsReportScreen> {
             final all = movementRows(loaded.$1, people: refs.people, placeNames: placeNames, itemNames: refs.itemNames, assets: refs.assets, activities: loaded.$2);
             final rows = filterRows(all, item: item, person: person, place: place, kind: kind, course: course);
             return SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Padding(padding: const EdgeInsets.all(8), child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Padding(padding: const EdgeInsets.all(kSpace8), child: Wrap(spacing: kSpace8, runSpacing: kSpace8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 OutlinedButton(onPressed: () => _pick(true), child: Text('From ${_date(from)}')),
                 OutlinedButton(onPressed: () => _pick(false), child: Text('To ${_date(to)}')),
                 _drop('Item', item, {...refs.itemNames.values}.toList()..sort(), (v) => item = v),
@@ -65,7 +66,7 @@ class _MovementsReportScreenState extends State<MovementsReportScreen> {
                   icon: const Icon(Icons.download), label: const Text('Download CSV'),
                 ),
               ])),
-              Padding(padding: const EdgeInsets.all(8), child: Text(rows.isEmpty ? 'No movements in this period' : '${rows.length} movements')),
+              Padding(padding: const EdgeInsets.all(kSpace8), child: Text(rows.isEmpty ? 'No movements in this period' : '${rows.length} movements')),
               if (rows.isNotEmpty) SingleChildScrollView(scrollDirection: Axis.horizontal, child: DataTable(
                 columns: [for (final c in movementColumns) DataColumn(label: Text(c))],
                 rows: [for (final row in rows) DataRow(cells: [for (final c in movementColumns) DataCell(Text('${row[c] ?? ''}'))])],

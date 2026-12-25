@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'data.dart';
 import 'download.dart';
 import 'report_logic.dart';
+import 'ui.dart';
 
 typedef ReportLoader = Future<(List<Rec>, List<Rec>, List<Rec>)> Function(String from, String to);
 
@@ -42,17 +43,17 @@ class _ReportScreenState extends State<ReportScreen> {
             final outstanding = rows.fold<num>(0, (sum, row) => sum + (row['outstanding'] as num));
             const columns = ['date', 'title', 'requester', 'items', 'status', 'issued', 'returned', 'outstanding', 'state'];
             return Column(children: [
-              Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Wrap(spacing: kSpace8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 OutlinedButton(onPressed: () => _pick(true), child: Text('From ${_date(from)}')),
                 OutlinedButton(onPressed: () => _pick(false), child: Text('To ${_date(to)}')),
                 IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: () => setState(() { data = _load(); })),
               ]),
-              Padding(padding: const EdgeInsets.all(8), child: Text('${rows.length} requests, $outstanding outstanding')),
+              Padding(padding: const EdgeInsets.all(kSpace8), child: Text('${rows.length} requests, $outstanding outstanding')),
               Expanded(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: SingleChildScrollView(child: DataTable(
                 columns: [for (final c in columns) DataColumn(label: Text(c))],
                 rows: [for (final row in rows) DataRow(cells: [for (final c in columns) DataCell(Text('${row[c] ?? ''}'))])],
               )))),
-              Padding(padding: const EdgeInsets.all(8), child: FilledButton.icon(
+              Padding(padding: const EdgeInsets.all(kSpace8), child: FilledButton.icon(
                 onPressed: () => downloadText('equipment-requests-${_date(from)}-${_date(to)}.csv', reportCsv(rows), 'text/csv'),
                 icon: const Icon(Icons.download), label: const Text('Download CSV'),
               )),

@@ -4,15 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'data.dart';
 import 'logic.dart';
 import 'pick.dart';
+import 'ui.dart';
 
-const statusColors = {
-  'requested': Colors.orange,
-  'proposed': Colors.purple,
-  'approved': Colors.green,
-  'rejected': Colors.grey,
-  'cancelled': Colors.grey,
-  'done': Colors.blueGrey,
-};
+// anything else (rejected, cancelled, done) is over: neutral
+const statusTones = {'requested': Tone.warn, 'proposed': Tone.info, 'approved': Tone.good};
 
 class BookingsPage extends StatefulWidget {
   const BookingsPage({super.key, this.refs});
@@ -67,7 +62,7 @@ class _BookingsPageState extends State<BookingsPage> {
                                   _rooms(loaded.$1, a),
                                   a.requesterDisplay,
                                 ].where((s) => s.isNotEmpty).join(' · ')),
-                                trailing: Chip(label: Text(a.status), backgroundColor: statusColors[a.status]?.withAlpha(60)),
+                                trailing: StatusChip(a.status, tone: statusTones[a.status] ?? Tone.neutral),
                                 onTap: () => _open(loaded.$1, a),
                               ),
                           ]),
@@ -386,11 +381,11 @@ class _BookingFormState extends State<BookingForm> {
     final s = a.start;
     return Scaffold(
       appBar: AppBar(title: Text(a.id == null ? 'New booking' : 'Booking'), actions: [
-        if (busy) const Padding(padding: EdgeInsets.all(16), child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator())),
+        if (busy) const Padding(padding: EdgeInsets.all(kSpace16), child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator())),
       ]),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Wrap(spacing: 8, children: [
-          Chip(label: Text('Status: ${a.status}'), backgroundColor: statusColors[a.status]?.withAlpha(60)),
+      body: ListView(padding: const EdgeInsets.all(kSpace16), children: [
+        Wrap(spacing: kSpace8, runSpacing: kSpace8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          StatusChip('Status: ${a.status}', tone: statusTones[a.status] ?? Tone.neutral),
           SegmentedButton<String>(
             segments: const [ButtonSegment(value: 'booking', label: Text('Booking')), ButtonSegment(value: 'event', label: Text('Event'))],
             selected: {a.layer},
@@ -404,9 +399,9 @@ class _BookingFormState extends State<BookingForm> {
           items: [for (final k in kinds) DropdownMenuItem(value: k, child: Text(k))],
           onChanged: (v) => a.kind = v!,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: kSpace12),
         Text('Rooms', style: Theme.of(context).textTheme.labelLarge),
-        Wrap(spacing: 8, children: [
+        Wrap(spacing: kSpace8, children: [
           for (final r in refs.rooms)
             FilterChip(
               label: Text(r['name'] as String),
@@ -415,8 +410,8 @@ class _BookingFormState extends State<BookingForm> {
             ),
         ]),
         TextField(controller: location, decoration: const InputDecoration(labelText: 'Or off-site location (events)')),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        const SizedBox(height: kSpace12),
+        Wrap(spacing: kSpace8, crossAxisAlignment: WrapCrossAlignment.center, children: [
           OutlinedButton.icon(onPressed: _pickDate, icon: const Icon(Icons.event), label: Text(isoDate(s))),
           OutlinedButton(onPressed: () => _pickTime(true), child: Text('from ${hhmm(a.start)}')),
           OutlinedButton(onPressed: () => _pickTime(false), child: Text('to ${hhmm(a.end)}')),
@@ -424,7 +419,7 @@ class _BookingFormState extends State<BookingForm> {
         if (a.kind == 'consultation') ...[
           _dayPanel(a.start, 'Asked for'),
           if (a.proposedStart != null && a.status == 'proposed') ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: kSpace8),
             Text('Proposed: ${a.proposedStart.toString().substring(0, 16)} (waiting for the student)'),
             _dayPanel(a.proposedStart!, 'Proposed'),
           ],
@@ -444,7 +439,7 @@ class _BookingFormState extends State<BookingForm> {
           OutlinedButton(onPressed: _pickUntil, child: Text('until ${isoDate(a.repeatUntil!)}')),
           TextField(controller: skip, decoration: const InputDecoration(labelText: 'Skip dates (YYYY-MM-DD, comma-separated)')),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: kSpace12),
         Row(children: [
           Expanded(
             child: Pick<int?>(
@@ -463,7 +458,7 @@ class _BookingFormState extends State<BookingForm> {
           IconButton(tooltip: 'New person', icon: const Icon(Icons.person_add), onPressed: _newPerson),
         ]),
         TextField(controller: display, decoration: const InputDecoration(labelText: 'Shown on the site as (e.g. Prof. Cláudia)')),
-        if (a.contactLink.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: SelectionArea(child: Text('Their link: ${a.contactLink}'))),
+        if (a.contactLink.isNotEmpty) Padding(padding: const EdgeInsets.only(top: kSpace8), child: SelectionArea(child: Text('Their link: ${a.contactLink}'))),
         if (past.isNotEmpty)
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
@@ -487,8 +482,8 @@ class _BookingFormState extends State<BookingForm> {
         TextField(controller: attendees, decoration: const InputDecoration(labelText: 'People attending'), keyboardType: TextInputType.number),
         TextField(controller: purpose, decoration: const InputDecoration(labelText: 'Purpose and notes (private)'), maxLines: 3),
         TextField(controller: note, decoration: const InputDecoration(labelText: 'Public note (shown on the site)')),
-        const SizedBox(height: 16),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        const SizedBox(height: kSpace16),
+        Wrap(spacing: kSpace8, runSpacing: kSpace8, children: [
           FilledButton(onPressed: busy ? null : () => _save(), child: const Text('Save')),
           if (a.status != 'approved')
             FilledButton.tonal(onPressed: busy ? null : () => _save('approved'), child: const Text('Approve')),
@@ -497,9 +492,9 @@ class _BookingFormState extends State<BookingForm> {
           if (a.status == 'approved') OutlinedButton(onPressed: busy ? null : () => _save('done'), child: const Text('Mark done')),
         ]),
         if (warnings != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: kSpace16),
           Text(warnings!.isEmpty ? 'No clashes.' : 'Clashes (${warnings!.length}):', style: Theme.of(context).textTheme.titleSmall),
-          for (final w in warnings!.take(20)) Text('• $w', style: const TextStyle(color: Colors.deepOrange)),
+          for (final w in warnings!.take(20)) Text('• $w', style: TextStyle(color: toneColor(context, Tone.warn))),
         ],
         const Divider(height: 32),
         Text('Equipment to prepare', style: Theme.of(context).textTheme.titleMedium),
@@ -522,7 +517,7 @@ class _BookingFormState extends State<BookingForm> {
             },
           ),
         if (a.id != null)
-          Wrap(spacing: 8, children: [
+          Wrap(spacing: kSpace8, children: [
             TextButton.icon(onPressed: _addKit, icon: const Icon(Icons.add), label: const Text('Add equipment')),
             if (kit.isNotEmpty) TextButton.icon(onPressed: () => _kit('issue'), icon: const Icon(Icons.outbox), label: const Text('Issue kit')),
             if (kit.isNotEmpty) TextButton.icon(onPressed: () => _kit('return'), icon: const Icon(Icons.move_to_inbox), label: const Text('Return kit')),

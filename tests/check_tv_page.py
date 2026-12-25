@@ -86,7 +86,9 @@ with sync_playwright() as p:
     assert fits[0] <= fits[1] and fits[2] != "100%", f"a busy day shrinks to fit the column: {fits}"
     assert "not updating" in page.inner_text("footer"), "an old playlist is flagged on the TV"
     edges = page.eval_on_selector_all("#schedule article", "a => a.map(e => getComputedStyle(e).borderLeftColor)")
-    assert edges[0] == "rgb(179, 38, 30)" and edges[-1] == "rgb(30, 92, 179)", f"lessons red, bookings blue: {edges}"
+    palette = json.loads((ROOT / "design/tokens/tokens.json").read_text())["palette"]
+    lesson_red, booking_blue = (f"rgb({', '.join(str(int(palette[k]['light'][i:i + 2], 16)) for i in (1, 3, 5))})" for k in ("lesson", "booking"))
+    assert edges[0] == lesson_red and edges[-1] == booking_blue, f"lessons red, bookings blue: {edges}"
     look = page.eval_on_selector_all("#schedule article", "a => a.map(e => [getComputedStyle(e).boxShadow, getComputedStyle(e).outlineColor, e.getBoundingClientRect().height])")
     assert all(x[0] == "none" for x in look), f"no glow: {look}"
     assert look[-1][1] == "rgb(30, 92, 179)", f"the running booking is outlined in its own blue: {look}"

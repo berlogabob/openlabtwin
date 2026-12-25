@@ -15,6 +15,7 @@ import 'pick.dart';
 import 'pick_photo.dart';
 import 'scan_widget.dart';
 import 'scan_screen.dart';
+import 'ui.dart';
 
 String _day(Object? at) => at == null
     ? 'never counted'
@@ -169,7 +170,7 @@ class _PlacesPageState extends State<PlacesPage> {
               ListTile(
                 contentPadding: EdgeInsets.only(
                   left: 16.0 + 20 * depth,
-                  right: 16,
+                  right: kSpace16,
                 ),
                 title: Text(refs.placeName(p['id'] as int)),
                 subtitle: Text(
@@ -448,7 +449,7 @@ class _PlacePageState extends State<PlacePage> {
     isScrollControlled: true,
     builder: (sheetContext) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(kSpace16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -525,7 +526,7 @@ class _PlacePageState extends State<PlacePage> {
             children: [
               if (!counting)
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(kSpace16),
                   child: FilledButton(
                     onPressed: () => _startCount(untagged),
                     child: const Text('Count this shelf'),
@@ -541,7 +542,7 @@ class _PlacePageState extends State<PlacePage> {
                 ),
                 subtitle: counting
                     ? Wrap(
-                        spacing: 8,
+                        spacing: kSpace8,
                         children: [
                           TextButton(
                             onPressed: () => setState(() => counting = false),
