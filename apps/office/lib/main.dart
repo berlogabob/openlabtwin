@@ -195,7 +195,7 @@ class _OfficeHomeState extends State<OfficeHome> {
             BookingsPage(refs: r),
             StorageHome(refs: r),
             selected == 2 ? const IdeasScreen() : const SizedBox.shrink(),
-            selected == 3 ? const TvScreen() : const SizedBox.shrink(),
+            selected == 3 ? const ScreensPage() : const SizedBox.shrink(),
             MorePage(refs: r),
           ],
       );
@@ -225,9 +225,30 @@ const _tabs = [
   (Icons.calendar_today, 'Bookings'),
   (Icons.inventory_2_outlined, 'Storage'),
   (Icons.lightbulb_outline, 'Ideas'),
-  (Icons.tv, 'TV'),
+  (Icons.tv, 'Screens'),
   (Icons.more_horiz, 'More'),
 ];
+
+/// The lab's screens as one part: the TV and the video wall side by side, one tap apart. Only the one in front is
+/// built, so only that one asks the database.
+class ScreensPage extends StatelessWidget {
+  const ScreensPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: AppBar(
+            toolbarHeight: 0,
+            bottom: const TabBar(tabs: [Tab(text: 'TV'), Tab(text: 'Video wall')]),
+          ),
+          body: const TabBarView(
+            physics: NeverScrollableScrollPhysics(), // the lists inside drag sideways to reorder and to scroll the timeline
+            children: [TvScreen(), WallScreen()],
+          ),
+        ),
+      );
+}
 
 class MorePage extends StatelessWidget {
   const MorePage({super.key, required this.refs});
@@ -240,7 +261,6 @@ class MorePage extends StatelessWidget {
       appBar: AppBar(title: const Text('More')),
       body: PageBody(child: ListView(
         children: [
-          ListTile(leading: const Icon(Icons.grid_view), title: const Text('Video wall'), onTap: () => open(const WallScreen())),
           ListTile(leading: const Icon(Icons.schedule), title: const Text('Consultation hours'), onTap: () => open(HoursPage(refs: refs))),
           const Divider(),
           ListTile(leading: const Icon(Icons.logout), title: const Text('Sign out'), onTap: () => db.auth.signOut()),
