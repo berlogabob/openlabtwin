@@ -58,17 +58,17 @@ else echo "  only ${RAM_GB} GB RAM: ornith (about 8 GB) won't fit comfortably. I
      echo "  (e.g. IDEAS_MODEL=qwen2.5:3b after: ollama pull qwen2.5:3b) or OLLAMA_URL to a machine that runs ornith."; fi
 
 step "7/10 first run (sync deps, scrape, export, push if changed, backup)"
-run sh -c "cd '$DIR' && uv sync -q && scripts/publish.sh --scrape && set -a && . ./.env && set +a && uv run python scripts/backup.py && { uv run python scripts/ideas_ai.py || echo '  idea AI not reachable now; cron retries every 15 min'; }"
+run sh -c "cd '$DIR' && uv sync -q && scripts/publish.sh --scrape && set -a && . ./.env && set +a && uv run python scripts/backup.py && { uv run python scripts/ideas_ai.py || echo '  idea AI not reachable now; cron retries every hour'; }"
 
-step "8/10 cron (publish every 10 min, scrape every 6 h, idea AI every 15 min, TV playlist every minute, archive sheets every 15 min, backup, mirror and storage metrics nightly)"
-CRON="*/10 * * * *  cd $DIR && scripts/publish.sh          >> \$HOME/publish.log 2>&1
+step "8/10 cron (publish every 30 min, scrape every 6 h, idea AI hourly, TV playlist every 5 min, archive sheets hourly (decision 0051: under 2,000 Supabase requests a day), backup, mirror and storage metrics nightly)"
+CRON="*/30 * * * *  cd $DIR && scripts/publish.sh          >> \$HOME/publish.log 2>&1
 15 */6 * * *  cd $DIR && scripts/publish.sh --scrape >> \$HOME/publish.log 2>&1
-*/15 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/ideas_ai.py >> \$HOME/ideas_ai.log 2>&1
-* * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/tv.py > /dev/null 2>> \$HOME/tv.log
+5 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/ideas_ai.py >> \$HOME/ideas_ai.log 2>&1
+*/5 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/tv.py > /dev/null 2>> \$HOME/tv.log
 30 3 * * *    cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/backup.py >> \$HOME/backup.log 2>&1
 45 3 * * *    cd $DIR && $HOME/.local/bin/uv run python scripts/mirror.py >> \$HOME/mirror.log 2>&1
 0 4 * * *      cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/storage_snapshot.py --out $HOME/storage_metrics.jsonl >> \$HOME/storage_metrics.log 2>&1
-7-59/15 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/archive_ocr.py >> \$HOME/archive_ocr.log 2>&1${OLLAMA_BOOT:+
+37 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/archive_ocr.py >> \$HOME/archive_ocr.log 2>&1${OLLAMA_BOOT:+
 $OLLAMA_BOOT}"
 if [ "$DRY" = 1 ]; then echo "  would install (replacing older openlabtwin lines):"; echo "$CRON" | sed 's/^/    /'
 else { crontab -l 2>/dev/null | grep -v openlabtwin || true; echo "PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"; echo "$CRON"; } \

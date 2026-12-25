@@ -11,7 +11,7 @@ Each item photo `items/<id>/<name>.jpg` has a thumbnail at `items/<id>/<name>.th
 | What | When | How |
 |---|---|---|
 | IADE timetable | every 6 h (00:15, 06:15, 12:15, 18:15 UTC) | `sync.yml` scheduled run; also on every push and by hand (Actions → Sync and deploy → Run workflow) |
-| Approved bookings and events | within about 15 min | the lab edge node runs `scripts/publish.sh` every 10 min and pushes when data changed; the push deploys ([edge-node.md](edge-node.md)) |
+| Approved bookings and events | within about 35 min | the lab edge node runs `scripts/publish.sh` every 30 min and pushes when data changed; the push deploys ([edge-node.md](edge-node.md)) |
 | Code changes | on push to `main` | `sync.yml` scrapes, exports, builds both apps, deploys |
 
 A deploy takes about 4–6 minutes.
@@ -80,7 +80,7 @@ The reader runs on the node ([edge-node.md → Loan sheet archive](edge-node.md#
 
 ## Idea hub AI
 
-`scripts/ideas_ai.py` runs on the edge node every 15 minutes, as a cron line from `edge-setup.sh`.
+`scripts/ideas_ai.py` runs on the edge node every hour, as a cron line from `edge-setup.sh`.
 1. It reads new ideas (`ai_done_at is null`).
 2. It asks the chat model for JSON: title, summary, keywords, and English `brings` / `needs` skill lists.
 3. It embeds the summary and each skill phrase.
