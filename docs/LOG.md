@@ -4,6 +4,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 
 ## 2026-12-25 (Friday)
 
+- The new storage screens were looked at in a browser on made-up data (rack with shelves and cells, Add cells, Edit place, a count, Late returns, the booking warning). Found and fixed: the Inside field of Edit place showed "Top level" for a place that has a parent (the value itself was kept); Late returns now says it is not switched on while its view is not in the database.
 - Late returns (OLT.32): the view `late_loans`, a list under Storage, Tools, and a warning in the booking form when the requester still holds a late kit. No mail; the public form never refuses or shows it. pgTAP test 20.
 - Edit place sets a place's type and its count plan in days (OLT.30, OLT.31); a zone or a room is structural. The two selects in the dialog are form fields with labels.
 - Twin feed (OLT.40): `scripts/twin.py` writes `twin.json` for the Godot twin when the database changed (places by code, stock, tagged units, loan totals, no people; a key allowlist), nginx serves it at `/twin/twin.json` on the lab network. It reuses `tv.py`'s change id, so it adds no requests while nothing changes. Not yet started on the node.
