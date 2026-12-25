@@ -1,5 +1,5 @@
 // Compares a screen with its FigCraft frame (design/figcraft/specs/<frame>_<light|dark>.json): every text of the frame
-// is on the screen, in the same order, and has the size and colour the frame names. The idea and the spec format come
+// is on the screen, in the same order, and has the size and colour the frame names, and the same segment is chosen. The idea and the spec format come
 // from anthorum/anthorum (design/figcraft/SPEC.md).
 import 'dart:convert';
 import 'dart:io';
@@ -79,5 +79,19 @@ List<String> compareWithFrame(WidgetTester tester, String frame, Brightness mode
       problems.add('${t.text}: colour ${style?.color}, the frame says ${t.color} ($color)');
     }
   }
+  final chosen = [
+    for (final e in find.byWidgetPredicate((w) => w is SegmentedButton).evaluate())
+      [for (final (i, s) in (e.widget as SegmentedButton).segments.indexed) if ((e.widget as SegmentedButton).selected.contains(s.value)) i].firstOrNull,
+  ];
+  final framed = _selected(spec);
+  if ('$framed' != '$chosen') problems.add('chosen segments $chosen, the frame says $framed');
   return problems;
 }
+
+/// The chosen position of each segmented control, as the builder reads it (0 when not named).
+List<Object?> _selected(Object? node) => switch (node) {
+      {'t': 'segmented'} => [node['sel'] ?? 0],
+      Map() => [for (final v in node.values) ..._selected(v)],
+      List() => [for (final v in node) ..._selected(v)],
+      _ => const [],
+    };
