@@ -1,7 +1,7 @@
 ---
 id: 0051
 date: 2026-10-21
-status: accepted
+status: superseded by 0065 (the budget's measure; free plan only stays)
 repos: [openlabtwin, videowall]
 commits: []
 ---

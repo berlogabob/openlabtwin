@@ -303,6 +303,24 @@ void main() {
     expect(moveProblem(places, 3, places[3]), null);
   });
 
+  test('hand-over record: one line per hand-over or return', () {
+    final lines = handoverLines(
+      [
+        {'kind': 'issue', 'item_id': 1, 'asset_id': null, 'qty': 2, 'person_id': 7, 'by_staff': 9, 'at': '2026-01-08T10:05:10'},
+        {'kind': 'issue', 'item_id': 2, 'asset_id': 5, 'qty': 1, 'person_id': 7, 'by_staff': 9, 'at': '2026-01-08T10:05:11'},
+        {'kind': 'return', 'item_id': 2, 'asset_id': 5, 'qty': 1, 'person_id': 7, 'by_staff': null, 'at': '2026-01-09T16:30:00'},
+      ],
+      items: {1: 'PS4 controller', 2: 'Meta Quest 3'},
+      tags: {5: 'OLT-0001'},
+      people: {7: 'Ana', 9: 'Rui'},
+      now: DateTime(2026, 3, 1),
+    );
+    expect(lines, [
+      'Thu 8 Jan 10:05 · handed to Ana by Rui: 2 × PS4 controller, Meta Quest 3 (OLT-0001)',
+      'Fri 9 Jan 16:30 · taken back from Ana: Meta Quest 3 (OLT-0001)',
+    ]);
+  });
+
   test('a late kit in words', () {
     expect(
       lateLine({'title': 'Take-home kit', 'n_out': 2, 'due': '2026-01-08T12:00:00'}, now: DateTime(2026, 3, 1)),

@@ -49,7 +49,7 @@ Dates are decision dates; records are numbered chronologically. Reversals add a 
 | [0042](0042-video-tiles-at-900x720.md) | 2026-10-06 | Video tiles at 900×720 to stay below the soft temperature limit | accepted |
 | [0043](0043-power-the-wall-by-rows.md) | 2026-10-02 | Power the wall by rows; network on its own switch; max 2 Pis per charger | accepted |
 | [0049](0049-local-models-on-unsloth-studio-only.md) | 2026-10-09 | Local models on Unsloth Studio only | accepted |
-| [0051](0051-free-plan-only-with-a-request-budget.md) | 2026-10-21 | Free plan only, with a request budget | accepted |
+| [0051](0051-free-plan-only-with-a-request-budget.md) | 2026-10-21 | Free plan only, with a request budget | superseded by 0065 (the budget's measure) |
 | [0053](0053-movements-are-the-only-loan-record-tylog-is-a-channel.md) | 2026-11-17 | Movements are the only loan record; TyLog is a channel; double-loan trigger | accepted |
 | [0054](0054-request-forms-read-by-form-ocr-reviewed-in-the-office-archive.md) | 2026-12-14 | Request forms read by tylog-form-ocr, reviewed in the office Archive | superseded by 0055 (review, photos) |
 | [0055](0055-archive-scans-reviewed-in-tylog-photos-stay-off-the-cloud.md) | 2026-12-14 | Archive scans reviewed in TyLog; photos stay off the cloud | accepted |
@@ -60,3 +60,4 @@ Dates are decision dates; records are numbered chronologically. Reversals add a 
 | [0062](0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md) | 2026-12-25 | One token file for every face: Material 3, with our red and paper | accepted |
 | [0063](0063-storage-first-twin-as-a-view.md) | 2026-12-25 | Storage first, twin as a view: one record, five faces | accepted |
 | [0064](0064-buttons-are-ink-red-is-for-the-brand-and-errors.md) | 2026-12-25 | Buttons are ink; red is for the brand and for errors | accepted |
+| [0065](0065-the-supabase-budget-is-data-sent-not-a-request-count.md) | 2026-12-25 | The Supabase budget is data sent, not a request count | accepted |

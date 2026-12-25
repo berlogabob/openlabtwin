@@ -89,7 +89,7 @@ Step 9 of `edge-setup.sh` installs nginx, Samba and ffmpeg, and cron runs `scrip
 
 ### Requests to Supabase
 
-The budget is under 2,000 REST requests a day ([decision 0051](decisions/0051-free-plan-only-with-a-request-budget.md)). What each loop costs, counted from the code on 2026-12-25:
+The budget is under 30 MB of data sent a day ([decision 0065](decisions/0065-the-supabase-budget-is-data-sent-not-a-request-count.md), which replaces the request count of 0051). A small request is about 1 KB with its headers (an estimate). What each loop costs, counted from the code on 2026-12-25:
 
 | Loop | Interval | Requests a run | A day |
 |---|---|---|---|
@@ -97,10 +97,10 @@ The budget is under 2,000 REST requests a day ([decision 0051](decisions/0051-fr
 | `twin.py` | 5 min | 0 (it uses `tv.py`'s change id); 6 reads when the database changed | 6 a change |
 | `publish.sh` | 30 min | not counted yet | |
 | `ideas_ai.py`, `archive_ocr.py` | hourly | not counted yet | |
-| Wall server (videowall `server/app.py`) | 10 s poll, 30 s heartbeat | 1 or more a poll | 8,640 polls and 2,880 heartbeats while it runs |
+| Wall server (videowall `server/app.py`) | 10 s poll, 30 s heartbeat | 1 small one a poll (the newest `audit_log` id); the table reads when it moved | 8,640 polls and 2,880 heartbeats while it runs, about 12 MB |
 | Office Wall screen, open and in front | 10 s | 2, plus 3 once a minute | 15 a minute; nothing in the background |
 
-The wall server alone is over the budget. Next: the same change stamp there (the newest `audit_log` id, one tiny request a poll, full reads only on change), in the videowall repository.
+Together about 12,500 small requests, near 13 MB a day, with the wall server running all day. The wall server asks only for the newest `audit_log` id since videowall PR 2. Not counted yet: `publish.sh`, `ideas_ai.py`, `archive_ocr.py`. Check the megabytes on Supabase's usage page once a month and correct this table.
 
 ## The TV computer (Raspberry Pi)
 

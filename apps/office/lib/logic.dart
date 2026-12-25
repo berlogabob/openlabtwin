@@ -410,6 +410,41 @@ List<(Map<String, dynamic>, int)> placeTree(List<Map<String, dynamic>> places) {
   return out;
 }
 
+/// The hand-over record of a booking's kit, one line per hand-over or return (the rows written in the same minute, to the
+/// same person, by the same staff member), oldest first:
+/// "Tue 8 Jan 10:05 · handed to Ana by Rui: 2 × PS4 controller, Meta Quest 3 (OLT-0001)".
+List<String> handoverLines(
+  List<Map<String, dynamic>> rows, {
+  required Map<int, String> items,
+  required Map<int, String> tags,
+  required Map<int, String> people,
+  DateTime? now,
+}) {
+  final groups = <String, List<Map<String, dynamic>>>{};
+  for (final r in rows) {
+    final at = DateTime.parse(r['at'] as String).toLocal();
+    final minute = DateTime(at.year, at.month, at.day, at.hour, at.minute);
+    groups.putIfAbsent('${minute.toIso8601String()}|${r['kind']}|${r['person_id']}|${r['by_staff']}', () => []).add(r);
+  }
+  return [
+    for (final g in groups.values)
+      () {
+        final first = g.first;
+        final at = DateTime.parse(first['at'] as String).toLocal();
+        final who = people[first['person_id']] ?? 'someone';
+        final staff = people[first['by_staff']];
+        final things = [
+          for (final r in g)
+            r['asset_id'] != null
+                ? '${items[r['item_id']] ?? 'item ${r['item_id']}'} (${tags[r['asset_id']] ?? 'tagged'})'
+                : '${r['qty']} × ${items[r['item_id']] ?? 'item ${r['item_id']}'}',
+        ].join(', ');
+        return '${dayLabel(at, now: now)} ${hhmm(at)} · ${first['kind'] == 'issue' ? 'handed to' : 'taken back from'} $who'
+            '${staff == null ? '' : ' by $staff'}: $things';
+      }(),
+  ];
+}
+
 /// One late kit in words: "Take-home kit: 2 not returned, due Tue 8 Jan".
 String lateLine(Map<String, dynamic> r, {DateTime? now}) =>
     '${r['title']}: ${r['n_out']} not returned, due ${dayLabel(DateTime.parse(r['due'] as String).toLocal(), now: now)}';

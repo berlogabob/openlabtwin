@@ -4,6 +4,8 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 
 ## 2026-12-25 (Friday)
 
+- The Supabase budget is counted in data sent, under 30 MB a day, not in requests ([0065](decisions/0065-the-supabase-budget-is-data-sent-not-a-request-count.md), replaces the count of 0051): the free plan limits egress, and since today a poll asks only for the newest change id. The wall keeps its 10 s poll and 30 s heartbeat (about 12 MB a day). The table in `docs/edge-node.md` now has megabytes.
+- Hand-over record (OLT.32): a booking with a kit shows each hand-over and return (when, to whom, by whom, what, with tags), read from the movements Issue kit and Return kit already write. No database change. The Tools and Late returns lists keep a readable width on a computer.
 - Move a box with everything in it (OLT.33): place page, More options, Move to another place; one scan of the new place's label (or its code). Only the parent changes. Seen in a browser on made-up data.
 - The new storage screens were looked at in a browser on made-up data (rack with shelves and cells, Add cells, Edit place, a count, Late returns, the booking warning). Found and fixed: the Inside field of Edit place showed "Top level" for a place that has a parent (the value itself was kept); Late returns now says it is not switched on while its view is not in the database.
 - Late returns (OLT.32): the view `late_loans`, a list under Storage, Tools, and a warning in the booking form when the requester still holds a late kit. No mail; the public form never refuses or shows it. pgTAP test 20.

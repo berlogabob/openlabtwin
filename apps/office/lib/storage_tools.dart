@@ -17,7 +17,7 @@ class StorageTools extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Tools')),
-    body: ListView(
+    body: PageBody(child: ListView(
       children: [
         ListTile(
           title: const Text('Record movement'),
@@ -79,7 +79,7 @@ class StorageTools extends StatelessWidget {
           ),
         ),
       ],
-    ),
+    )),
   );
 }
 
@@ -187,7 +187,7 @@ class _NeedsAttentionPageState extends State<NeedsAttentionPage> {
         if (snap.data!.isEmpty) {
           return const Center(child: Text('Nothing needs attention.'));
         }
-        return ListView(children: [for (final i in snap.data!) _issue(i)]);
+        return PageBody(child: ListView(children: [for (final i in snap.data!) _issue(i)]));
       },
     ),
   );
@@ -239,7 +239,7 @@ class _LateLoansPageState extends State<LateLoansPage> {
         if (rows == null) {
           return const Center(child: CircularProgressIndicator());
         }
-        return ListView(
+        return PageBody(child: ListView(
           children: [
             if (rows.isEmpty) const ListTile(title: Text('Nothing is late.')),
             for (final r in rows)
@@ -248,7 +248,7 @@ class _LateLoansPageState extends State<LateLoansPage> {
                 subtitle: Text(lateLine(r)),
               ),
           ],
-        );
+        ));
       },
     ),
   );
