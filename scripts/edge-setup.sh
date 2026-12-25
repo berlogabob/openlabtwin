@@ -60,11 +60,12 @@ else echo "  only ${RAM_GB} GB RAM: ornith (about 8 GB) won't fit comfortably. I
 step "7/10 first run (sync deps, scrape, export, push if changed, backup)"
 run sh -c "cd '$DIR' && uv sync -q && scripts/publish.sh --scrape && set -a && . ./.env && set +a && uv run python scripts/backup.py && { uv run python scripts/ideas_ai.py || echo '  idea AI not reachable now; cron retries every hour'; }"
 
-step "8/10 cron (publish every 30 min, scrape every 6 h, idea AI hourly, TV playlist every 5 min, archive sheets hourly (decision 0051: under 2,000 Supabase requests a day), backup, mirror and storage metrics nightly)"
+step "8/10 cron (publish every 30 min, scrape every 6 h, idea AI hourly, TV playlist every 5 min, twin feed a minute after it, archive sheets hourly (decision 0051: under 2,000 Supabase requests a day), backup, mirror and storage metrics nightly)"
 CRON="*/30 * * * *  cd $DIR && scripts/publish.sh          >> \$HOME/publish.log 2>&1
 45 */6 * * *  cd $DIR && scripts/publish.sh --scrape >> \$HOME/publish.log 2>&1
 5 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/ideas_ai.py >> \$HOME/ideas_ai.log 2>&1
 */5 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/tv.py > /dev/null 2>> \$HOME/tv.log
+1-59/5 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/twin.py > /dev/null 2>> \$HOME/twin.log
 30 3 * * *    cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/backup.py >> \$HOME/backup.log 2>&1
 45 3 * * *    cd $DIR && $HOME/.local/bin/uv run python scripts/mirror.py >> \$HOME/mirror.log 2>&1
 0 4 * * *      cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/storage_snapshot.py --out $HOME/storage_metrics.jsonl >> \$HOME/storage_metrics.log 2>&1
@@ -76,7 +77,7 @@ else { crontab -l 2>/dev/null | grep -v openlabtwin || true; echo "PATH=$HOME/.l
 
 step "9/10 TV showcase (nginx serves http://<ip>/tv/, Samba shares ~/tv-media as smb://<ip>/tv)"
 run sudo apt-get install -y -qq nginx-light samba ffmpeg
-run mkdir -p "$HOME/tv-media" "$HOME/tv-out/qr"
+run mkdir -p "$HOME/tv-media" "$HOME/tv-out/qr" "$HOME/twin-out"
 run chmod o+x "$HOME"   # nginx (www-data) may pass through home, and reads only what the site file names
 run sh -c "sed 's#/home/TechLAB#$HOME#g' '$DIR/scripts/tv-nginx.conf' | sudo tee /etc/nginx/sites-available/tv >/dev/null"
 run sudo ln -sf /etc/nginx/sites-available/tv /etc/nginx/sites-enabled/tv

@@ -41,7 +41,7 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 
 | Id | Task |
 |---|---|
-| OLT.40 | `twin.json` written by the node on change, lab network only: places (code, parent, kind, name), stock, units (tag, item, name, place, condition), loans; no people. A check of place codes against the twin's `data/scene_codes.txt`. |
+| OLT.40 | `twin.json`: written by `scripts/twin.py` on change, served at `/twin/twin.json` on the lab network (places, stock, units, loan totals; no people). Left: run `edge-setup.sh` on the node so it starts, and a check of place codes against the twin's `data/scene_codes.txt`. |
 | OLT.41 | The Godot twin (repository olt-twin, [0061](decisions/0061-the-godot-twin-is-its-own-repository-cells-are-child-nodes.md)): scene nodes named by place code, colour states, find an item. |
 | OLT.42 | Material Design 3 ([0062](decisions/0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md)): see "Next: Material Design 3" above. |
 | OLT.43 | Design review by screen and flow, fed into OLT.42 and the wave 1 screens. |
@@ -86,7 +86,7 @@ The office side is built (2026-09-26); what's left is walking the store with a p
 3. -2 floor: add the racks and shelves from the office (`B2-R1`, `B2-R1-S1`, …), print their labels, count them.
 4. Classroom cupboards `CUP1`–`CUP8`: set each one's room (Edit → Inside) and name.
 5. PlayStation loans: the import (applied 2026-09-27) listed 12 student loan records and one console outside IADE. Record the ones still out as issue movements (tagged console to the student).
-6. Godot twin ([olt-twin](https://github.com/berlogabob/olt-twin), decision 0061): the project skeleton finds an item's cell from a sample file. Next: the node writes `twin.json` (places, `stock`, tagged units and loans by place code, no people) from the mirror on change, like `tv.json`; compare the twin's `data/scene_codes.txt` with the places; add the cells (`ARM1-A2`…) as places in the office once the shelves are in; model the furniture, the lab, then the campus first floor; web export for an office link to a place and for the video wall. Tracked as OLT.40 and OLT.41 above.
+6. Godot twin ([olt-twin](https://github.com/berlogabob/olt-twin), decision 0061): the project skeleton finds an item's cell from a sample file. The node writes `twin.json` (`scripts/twin.py`). Next: start it on the node; compare the twin's `data/scene_codes.txt` with the places; add the cells (`ARM1-A2`…) as places in the office once the shelves are in; model the furniture, the lab, then the campus first floor; web export for an office link to a place and for the video wall. Tracked as OLT.40 and OLT.41 above.
 7. Test the scanner on the real phone and a USB scanner ([PLAN-scanner.md](PLAN-scanner.md)).
 8. After the first counts, re-tune the duplicate threshold (0.5 flags 21 pairs in the import, about 6 real; 0.6 would flag 14).
 
