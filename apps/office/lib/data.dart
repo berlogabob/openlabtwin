@@ -183,6 +183,15 @@ Future<List<String>> _stationaryClashes(Activity a, Refs refs) async {
 Future<List<Rec>> equipment(int activityId) =>
     db.from('activity_items').select('item_id,qty,prepared,items(name,kind)').eq('activity_id', activityId).order('item_id');
 
+/// What was handed over and taken back for a booking's kit, oldest first: the rows of its hand-over record.
+Future<List<Rec>> kitMovements(int activityId) => db
+    .from('movements')
+    .select('id,kind,item_id,asset_id,qty,person_id,by_staff,at')
+    .eq('activity_id', activityId)
+    .inFilter('kind', ['issue', 'return'])
+    .order('at')
+    .order('id');
+
 Future<void> setEquipment(int activityId, int itemId, num qty, bool prepared) => db
     .from('activity_items')
     .upsert({'activity_id': activityId, 'item_id': itemId, 'qty': qty, 'prepared': prepared});

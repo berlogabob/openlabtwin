@@ -34,6 +34,7 @@ Save the booking first. Then:
 - **Add equipment:** pick an item, or type a new one, and set the quantity. Tick each line as you prepare it.
 - **Issue kit:** hands the whole list out, from a place (default: Room 15) to a person (default: the requester). Tagged units on that shelf go first, and the office shows which tags before recording anything. If the place doesn't hold enough, you're told what's short and can still go ahead.
 - **Return kit:** takes the whole list back into a place, starting with the tags that person holds.
+- **Hand-over record:** once something was issued, the booking shows this line under the kit buttons. Open it to read each hand-over and return: the day and time, the person, the staff member who recorded it, and the items with their tags. It is written by Issue kit and Return kit; nothing to fill in.
 
 ## Storage
 

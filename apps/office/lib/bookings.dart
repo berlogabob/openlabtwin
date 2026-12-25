@@ -97,6 +97,7 @@ class _BookingFormState extends State<BookingForm> {
   late final note = TextEditingController(text: a.publicNote);
   late final skip = TextEditingController(text: a.exdates.join(', '));
   List<Rec> kit = [];
+  List<Rec> handover = []; // what was handed over and taken back (movements of this booking)
   List<Rec> past = []; // the requester's lab history
   List<Rec> overdue = []; // kits the requester has not brought back (late_loans)
   List<String>? warnings;
@@ -132,7 +133,16 @@ class _BookingFormState extends State<BookingForm> {
 
   Future<void> _loadKit() async {
     final rows = await equipment(a.id!);
-    setState(() => kit = rows);
+    var moves = <Rec>[];
+    try {
+      moves = await kitMovements(a.id!);
+    } catch (_) {
+      // the record is extra: the kit list works without it
+    }
+    setState(() {
+      kit = rows;
+      handover = moves;
+    });
   }
 
   void _collect() {
@@ -389,6 +399,7 @@ class _BookingFormState extends State<BookingForm> {
         }
       }
       await addMovements(rows);
+      await _loadKit(); // the hand-over record gains this line
       _say('${kind == 'issue' ? 'Issued' : 'Returned'} ${rows.length} line(s).');
     } on ArgumentError catch (e) {
       _say(e.message as String);
@@ -576,6 +587,20 @@ class _BookingFormState extends State<BookingForm> {
             if (kit.isNotEmpty) TextButton.icon(onPressed: () => _kit('issue'), icon: const Icon(Icons.outbox), label: const Text('Issue kit')),
             if (kit.isNotEmpty) TextButton.icon(onPressed: () => _kit('return'), icon: const Icon(Icons.move_to_inbox), label: const Text('Return kit')),
           ]),
+        if (handover.isNotEmpty)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Hand-over record'),
+            children: [
+              for (final line in handoverLines(
+                handover,
+                items: refs.itemNames,
+                tags: {for (final x in refs.assets) x['id'] as int: x['tag'] as String},
+                people: {for (final x in refs.people) x['id'] as int: x['name'] as String},
+              ))
+                ListTile(dense: true, title: SelectionArea(child: Text(line))),
+            ],
+          ),
       ])),
     );
   }
