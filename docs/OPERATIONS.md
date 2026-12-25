@@ -166,7 +166,7 @@ Edit `design/tokens/tokens.json`, then `python3 scripts/design_tokens.py` writes
 
 ### FigCraft frames
 
-`design/figcraft/specs/` holds one JSON file per screen and mode; `apps/office/test/frames_test.dart` checks that the screen shows the same texts, in order, in the frame's text styles and colours. So a changed screen changes its spec in the same commit, and a new screen gets a spec and a line in that test.
+`design/figcraft/specs/` holds one JSON file per screen and mode; `apps/office/test/frames_test.dart` checks that the screen shows the same texts, in order, in the frame's text styles and colours, with the same segment chosen. So a changed screen changes its spec in the same commit, and a new screen gets a spec and a line in that test.
 
 - `bash design/figcraft/build.sh check` checks the specs. After a change of a spec or a token run `bash design/figcraft/build.sh audit --queue` and commit `rebuild-queue.txt`; CI checks both.
 - The builder is anthorum's ([SPEC.md](https://github.com/anthorum/anthorum/blob/main/design/figcraft/SPEC.md)), at the commit named in `build.sh`.

@@ -16,7 +16,10 @@
  "body": [
   {
    "t": "col",
-   "pad": "s12",
+   "pad": [
+    "s12",
+    "s16"
+   ],
    "gap": "s8",
    "c": [
     {
@@ -26,7 +29,7 @@
       "Approved 0",
       "Archived 0"
      ],
-     "sel": "New 2"
+     "sel": 0
     },
     {
      "t": "input",

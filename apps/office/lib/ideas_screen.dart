@@ -46,8 +46,9 @@ class _IdeasScreenState extends State<IdeasScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Ideas'), actions: [IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _reload)]),
         body: Column(children: [
-          Padding(
-            padding: const EdgeInsets.all(kSpace12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: kSpace16, vertical: kSpace12),
             child: Wrap(spacing: kSpace12, runSpacing: kSpace8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               SegmentedButton<String>(
                 segments: [
