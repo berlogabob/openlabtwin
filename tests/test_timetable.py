@@ -72,4 +72,16 @@ def refused(n, rows):
 good = [{"programmes": ["P"]}] * 100
 assert not refused(0, good) and not refused(90, good)
 assert refused(100, [{"programmes": []}] * 100) and refused(60, good) and refused(150, good)
+# another index (other campuses): the count may fit, but a quarter of the lessons are of programmes not stored yet
+def refused_known(rows, known):
+    try:
+        timetable.check_scrape(100, rows, known)
+    except SystemExit:
+        return True
+    return False
+
+assert not refused_known(good, {"P"}) and not refused_known(good, set())
+assert not refused_known([{"programmes": ["P"]}] * 80 + [{"programmes": ["New"]}] * 20, {"P"}), "a new programme is fine"
+assert refused_known([{"programmes": ["P"]}] * 70 + [{"programmes": ["X"]}] * 30, {"P"})
+assert not refused_known([{"programmes": ["P"]}] * 70 + [{"programmes": []}] * 30, {"P"}), "lessons without a programme don't count"
 print("ok")

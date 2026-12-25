@@ -21,7 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/berlogabob/openlabtwin/main/scripts
 5. **asks** for the Supabase service role key (hidden input) and writes `~/openlabtwin/.env` with mode 600;
 6. installs **Ollama** with `nomic-embed-text`, and `ornith-1.5:9b` only if the PC has at least 16 GB of RAM. Otherwise it tells you to set `IDEAS_MODEL` to a small model (for example `qwen2.5:3b`) or `OLLAMA_URL` to a machine that runs ornith. On sysVinit it also starts Ollama at boot;
 7. runs everything once: scrape, export, push if changed, backup, idea AI;
-8. installs the cron lines: publish every 30 minutes, scrape every 6 hours, idea AI and archive sheets hourly, the TV playlist every 5 minutes ([decision 0051](decisions/0051-free-plan-only-with-a-request-budget.md)), back up at 03:30, mirror at 03:45, and append the storage thesis metric at 04:00.
+8. installs the cron lines: publish every 30 minutes, scrape every 6 hours (at minute 45; GitHub scrapes at minute 15), idea AI and archive sheets hourly, the TV playlist every 5 minutes ([decision 0051](decisions/0051-free-plan-only-with-a-request-budget.md)), back up at 03:30, mirror at 03:45, and append the storage thesis metric at 04:00.
 
 Before running it, turn off sleep and suspend in MX's power settings.
 

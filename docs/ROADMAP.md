@@ -24,7 +24,7 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 | OLT.21 | Public forms: a form no longer changes a person on file, and ideas have a limit for all senders together (migration `20261225100000`, not yet applied to the live project). Left: a real bot check (the forms have only a hidden field), so one sender cannot fill the open consultation and kit request limits. | partly done |
 | OLT.22 | Database tests off the live project: done in CI and locally (`scripts/sqltest.py --local`). Left: bring `seed.sql` and `config.toml` (sign-ups off) in line; storage bucket rules are not tested (the local storage tables are stand-ins). | partly done |
 | OLT.23 | The nightly backup leaves the node, encrypted; a restore test. | open |
-| OLT.24 | Timetable scrape: an alert on refusal, no lock-in after one bad scrape, node and GitHub at different minutes. | open |
+| OLT.24 | Timetable scrape: an index of other programmes is refused before it is written, the refusal says how to repair, node and GitHub scrape half an hour apart, and the workflow pulls before it pushes. Left: after a forced bad scrape the normal one is still refused until a forced rerun (it needs a memory of refusals); a refusal shows only as a failed GitHub run and a line in `~/publish.log`, not in the office. | partly done |
 | OLT.25 | Clean-up: `SP4/` and `graphify-out/` out of the repo (owner decides), `semana8.py`, the `archive_ocr` cron line (replaced by [0055](decisions/0055-archive-scans-reviewed-in-tylog-photos-stay-off-the-cloud.md)), `isGone`, `free_slots`; retire iade-lab-schedule ([OPERATIONS → The old site](OPERATIONS.md#the-old-site)). | open |
 
 **Wave 1, storage core**
