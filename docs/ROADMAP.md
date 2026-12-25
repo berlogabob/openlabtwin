@@ -44,7 +44,7 @@ The office side is built (2026-09-26); what's left is walking the store with a p
 3. -2 floor: add the racks and shelves from the office (`B2-R1`, `B2-R1-S1`, …), print their labels, count them.
 4. Classroom cupboards `CUP1`–`CUP8`: set each one's room (Edit → Inside) and name.
 5. PlayStation loans: the import (applied 2026-09-27) listed 12 student loan records and one console outside IADE. Record the ones still out as issue movements (tagged console to the student).
-6. Godot: name each storage node after its place code and read `stock` and `asset_place`. Staff sign-in is awkward from Godot; the likely route is a node-written LAN JSON of place codes and counts, like `tv.json`.
+6. Godot twin ([olt-twin](https://github.com/berlogabob/olt-twin), decision 0061): the project skeleton finds an item's cell from a sample file. Next: the node writes `twin.json` (places, `stock`, tagged units and loans by place code, no people) from the mirror on change, like `tv.json`; compare the twin's `data/scene_codes.txt` with the places; add the cells (`ARM1-A2`…) as places in the office once the shelves are in; model the furniture, the lab, then the campus first floor; web export for an office link to a place and for the video wall.
 7. Test the scanner on the real phone and a USB scanner ([PLAN-scanner.md](PLAN-scanner.md)).
 8. After the first counts, re-tune the duplicate threshold (0.5 flags 21 pairs in the import, about 6 real; 0.6 would flag 14).
 
@@ -65,7 +65,7 @@ The archive is IADE Tech Lab request forms, read by tylog-form-ocr on the Studio
 
 ## Other
 
-- **Milestone 5, thesis layer:** demand forecast and a Godot view. Scope depends on the thesis topic.
+- **Milestone 5, thesis layer:** demand forecast; the Godot view is item 6 under storage. Scope depends on the thesis topic.
 - **Idea hub:** re-tune the matching thresholds once there are real student ideas.
 - **Local models for development:** `pi` hangs at start-up now and then; asking Unsloth Studio's API directly works (a draft in 13 to 60 s, always checked by tests). Look into the hang, or keep the direct route. pi also renames its process, so `pkill -f` doesn't find it: stop it by process group.
 - **Fully local database:** the node already keeps a read-only mirror (nightly, from the backup). Making it the main database (PostgREST, HTTPS for the office) stays open, if the node proves reliable. Supabase stays until then.
