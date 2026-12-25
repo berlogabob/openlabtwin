@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
 import 'inventory.dart';
+import 'logic.dart';
 import 'places.dart';
 import 'pairing_screen.dart';
 import 'archive_screen.dart';
@@ -27,6 +28,15 @@ class StorageTools extends StatelessWidget {
             context,
             MaterialPageRoute<void>(
               builder: (_) => NeedsAttentionPage(refs: refs),
+            ),
+          ),
+        ),
+        ListTile(
+          title: const Text('Late returns'),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => LateLoansPage(refs: refs),
             ),
           ),
         ),
@@ -177,6 +187,53 @@ class _NeedsAttentionPageState extends State<NeedsAttentionPage> {
           return const Center(child: Text('Nothing needs attention.'));
         }
         return ListView(children: [for (final i in snap.data!) _issue(i)]);
+      },
+    ),
+  );
+}
+
+/// Kits still out a day after they were due, oldest first: who to ask.
+class LateLoansPage extends StatefulWidget {
+  const LateLoansPage({super.key, required this.refs, this.loader});
+  final Refs refs;
+  final Future<List<Rec>> Function()? loader;
+  @override
+  State<LateLoansPage> createState() => _LateLoansPageState();
+}
+
+class _LateLoansPageState extends State<LateLoansPage> {
+  late final Future<List<Rec>> data = widget.loader == null
+      ? lateLoans()
+      : widget.loader!();
+
+  String _name(Object? id) =>
+      widget.refs.people.where((p) => p['id'] == id).firstOrNull?['name']
+          as String? ??
+      'Someone';
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Late returns')),
+    body: FutureBuilder(
+      future: data,
+      builder: (context, snap) {
+        if (snap.hasError) {
+          return Center(child: Text('Could not load: ${snap.error}'));
+        }
+        final rows = snap.data;
+        if (rows == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return ListView(
+          children: [
+            if (rows.isEmpty) const ListTile(title: Text('Nothing is late.')),
+            for (final r in rows)
+              ListTile(
+                title: Text(_name(r['person_id'])),
+                subtitle: Text(lateLine(r)),
+              ),
+          ],
+        );
       },
     ),
   );

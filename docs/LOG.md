@@ -4,6 +4,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 
 ## 2026-12-25 (Friday)
 
+- Late returns (OLT.32): the view `late_loans`, a list under Storage, Tools, and a warning in the booking form when the requester still holds a late kit. No mail; the public form never refuses or shows it. pgTAP test 20.
 - Edit place sets a place's type and its count plan in days (OLT.30, OLT.31); a zone or a room is structural. The two selects in the dialog are form fields with labels.
 - Twin feed (OLT.40): `scripts/twin.py` writes `twin.json` for the Godot twin when the database changed (places by code, stock, tagged units, loan totals, no people; a key allowlist), nginx serves it at `/twin/twin.json` on the lab network. It reuses `tv.py`'s change id, so it adds no requests while nothing changes. Not yet started on the node.
 - Office place page (OLT.30): **Add cells** makes the cells of a shelf, a place lists the places inside it with their item counts and sums what they hold, a structural place (a room) has no count button. No new requests: the sums come from the stock rows the page already reads.

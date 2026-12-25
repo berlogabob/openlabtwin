@@ -340,6 +340,12 @@ Future<void> addConsultationHours(int staffId, int placeId, int weekday, String 
 Future<void> removeConsultationHours(int id) => db.from('consultation_hours').delete().eq('id', id);
 
 /// Everything a person asked for before: their lab history, newest first.
+/// Kits still out a day after they were due (late_loans), oldest first. personId: only that person's.
+Future<List<Rec>> lateLoans({int? personId}) {
+  final q = db.from('late_loans').select('activity_id,person_id,title,n_out,due');
+  return (personId == null ? q : q.eq('person_id', personId)).order('due');
+}
+
 Future<List<Rec>> history(int personId) => db
     .from('activities')
     .select('id,title,kind,status,starts_at,purpose,contact_link')

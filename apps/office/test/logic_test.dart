@@ -287,6 +287,13 @@ void main() {
     expect([for (final r in back) '${r['kind']}:${r['qty']}:${r['asset_id']}:${r['to_place']}'], ['return:1:2:9', 'return:1:null:9']);
   });
 
+  test('a late kit in words', () {
+    expect(
+      lateLine({'title': 'Take-home kit', 'n_out': 2, 'due': '2026-01-08T12:00:00'}, now: DateTime(2026, 3, 1)),
+      'Take-home kit: 2 not returned, due Thu 8 Jan',
+    );
+  });
+
   test('a rack shows its cells in reading order and what they hold', () {
     final places = <Map<String, dynamic>>[
       {'id': 1, 'name': 'Rack', 'code': 'R1'},

@@ -98,6 +98,7 @@ class _BookingFormState extends State<BookingForm> {
   late final skip = TextEditingController(text: a.exdates.join(', '));
   List<Rec> kit = [];
   List<Rec> past = []; // the requester's lab history
+  List<Rec> overdue = []; // kits the requester has not brought back (late_loans)
   List<String>? warnings;
   String? titleError, roomError;
   bool busy = false;
@@ -110,9 +111,23 @@ class _BookingFormState extends State<BookingForm> {
   }
 
   Future<void> _loadHistory() async {
-    if (a.requesterId == null) return setState(() => past = []);
+    if (a.requesterId == null) {
+      return setState(() {
+        past = [];
+        overdue = [];
+      });
+    }
     final rows = await history(a.requesterId!);
-    setState(() => past = [for (final r in rows) if (r['id'] != a.id) r]);
+    var lateRows = <Rec>[];
+    try {
+      lateRows = await lateLoans(personId: a.requesterId);
+    } catch (_) {
+      // the warning is extra: the form works without it
+    }
+    setState(() {
+      past = [for (final r in rows) if (r['id'] != a.id) r];
+      overdue = lateRows;
+    });
   }
 
   Future<void> _loadKit() async {
@@ -500,6 +515,8 @@ class _BookingFormState extends State<BookingForm> {
         const SizedBox(height: kSpace12),
         TextField(controller: display, decoration: const InputDecoration(labelText: 'Shown on the site as (e.g. Prof. Cláudia)')),
         if (a.contactLink.isNotEmpty) Padding(padding: const EdgeInsets.only(top: kSpace8), child: SelectionArea(child: Text('Their link: ${a.contactLink}'))),
+        for (final l in overdue)
+          Padding(padding: const EdgeInsets.only(top: kSpace8), child: StatusLine('Late: ${lateLine(l)}', tone: Tone.warn)),
         if (past.isNotEmpty)
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
