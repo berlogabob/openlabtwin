@@ -31,6 +31,10 @@ Future<Rec?> editPlace(
   final name = TextEditingController(text: place?['name'] as String? ?? '');
   final code = TextEditingController(text: place?['code'] as String? ?? '');
   var tier = place?['tier'] as String? ?? 'fast';
+  var type = place?['type'] as String?;
+  final every = TextEditingController(
+    text: '${place?['count_every'] ?? ''}',
+  );
   int? parent = place == null ? parentId : place['parent_id'] as int?;
   final isRoom = place?['kind'] == 'room';
   final ok = await showDialog<bool>(
@@ -59,9 +63,21 @@ Future<Rec?> editPlace(
                       : 'Changing it breaks printed labels and the Godot link.',
                 ),
               ),
+              DropdownButtonFormField<String?>(
+                initialValue: type,
+                decoration: const InputDecoration(labelText: 'Type'),
+                isExpanded: true,
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('Not set')),
+                  for (final t in placeTypes)
+                    DropdownMenuItem(value: t, child: Text(capital(t))),
+                ],
+                onChanged: (v) => set(() => type = v),
+              ),
               if (!isRoom)
-                DropdownButton<String>(
-                  value: tier,
+                DropdownButtonFormField<String>(
+                  initialValue: tier,
+                  decoration: const InputDecoration(labelText: 'Storage'),
                   isExpanded: true,
                   items: const [
                     DropdownMenuItem(
@@ -75,6 +91,14 @@ Future<Rec?> editPlace(
                   ],
                   onChanged: (v) => set(() => tier = v!),
                 ),
+              TextField(
+                controller: every,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Count every (days)',
+                  helperText: 'Empty: no count plan.',
+                ),
+              ),
               Pick<int?>(
                 label: 'Inside (none: top level)',
                 value: parent,
@@ -112,11 +136,20 @@ Future<Rec?> editPlace(
     say(context, 'A code is capitals, digits and dashes, like B2-R1-S2.');
     return null;
   }
+  final days = every.text.trim().isEmpty ? null : int.tryParse(every.text.trim());
+  if (every.text.trim().isNotEmpty && (days == null || days < 1)) {
+    say(context, 'Count every: type a number of days, or leave it empty.');
+    return null;
+  }
   try {
     final saved = await savePlace({
       'name': name.text.trim(),
       'code': c.isEmpty ? null : c,
       'parent_id': parent,
+      'type': type,
+      // zones and rooms only organise the tree: nothing lies on them to count
+      'structural': type == 'zone' || type == 'room',
+      'count_every': days,
       if (!isRoom) ...{'kind': 'storage', 'tier': tier},
     }, place?['id'] as int?);
     refs.places

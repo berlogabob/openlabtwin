@@ -4,7 +4,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 
 ## 2026-12-25 (Friday)
 
-- Place page: a FigCraft frame compared with the screen, a readable width on a computer, dates as "Tue 8 Jan".
+- Edit place sets a place's type and its count plan in days (OLT.30, OLT.31); a zone or a room is structural. The two selects in the dialog are form fields with labels.
 - Twin feed (OLT.40): `scripts/twin.py` writes `twin.json` for the Godot twin when the database changed (places by code, stock, tagged units, loan totals, no people; a key allowlist), nginx serves it at `/twin/twin.json` on the lab network. It reuses `tv.py`'s change id, so it adds no requests while nothing changes. Not yet started on the node.
 - Office place page (OLT.30): **Add cells** makes the cells of a shelf, a place lists the places inside it with their item counts and sums what they hold, a structural place (a room) has no count button. No new requests: the sums come from the stock rows the page already reads.
 - The office saves a shelf count through `count_place` (OLT.31): one request instead of up to four, so a lost connection can't leave half a count; a found unit keeps its condition; the message gives the next count date. Migrations `20261225110000` and `20261225120000` applied to the live project from the Mac.
@@ -22,6 +22,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 - Places down to cells, database part (OLT.30): `places.type`, `structural`, `sort`; `add_cells` makes the cells of a shelf as places (`ARM1-L-S2-A2`: column letter from the left, row number from the top); `stock_under` shows what a place holds with everything inside it. pgTAP test 18; all 18 files pass on the local Postgres.
 - Request budget, third part: `tv.py` asks for the newest `audit_log` id (every table it reads is audited) and reads its five tables only when that id changed, or once an hour; otherwise it builds the playlist from the rows it kept in `~/tv-out/db-rows.json`. About 700 small requests a day instead of 1,730.
 - Request budget, second part: `tv.py` writes `tv_media` only when the TV folder changed (it remembers what it sent in `~/tv-out/media-sent.json`); the office Wall screen asks every 10 s only for the wall's state and status, for slides, files and events once a minute, and for nothing while its tab is in the background (it was 5 requests every 5 s). The counts per loop are in [edge-node.md](edge-node.md#requests-to-supabase): the wall server and `tv.py` together are still over the 2,000 a day of 0051.
+- Place page: a FigCraft frame compared with the screen, a readable width on a computer, dates as "Tue 8 Jan".
 
 ## 2026-12-15 (Tuesday)
 
