@@ -26,6 +26,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 - Request budget, third part: `tv.py` asks for the newest `audit_log` id (every table it reads is audited) and reads its five tables only when that id changed, or once an hour; otherwise it builds the playlist from the rows it kept in `~/tv-out/db-rows.json`. About 700 small requests a day instead of 1,730.
 - Request budget, second part: `tv.py` writes `tv_media` only when the TV folder changed (it remembers what it sent in `~/tv-out/media-sent.json`); the office Wall screen asks every 10 s only for the wall's state and status, for slides, files and events once a minute, and for nothing while its tab is in the background (it was 5 requests every 5 s). The counts per loop are in [edge-node.md](edge-node.md#requests-to-supabase): the wall server and `tv.py` together are still over the 2,000 a day of 0051.
 - Place page: a FigCraft frame compared with the screen, a readable width on a computer, dates as "Tue 8 Jan".
+- FigCraft frames of Late returns, Storage tools, Edit place and Move to another place, compared with the screens; the frame test can now open a menu entry, a dialog or a sheet first.
 
 ## 2026-12-15 (Tuesday)
 

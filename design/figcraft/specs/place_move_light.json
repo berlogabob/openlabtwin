@@ -1,0 +1,139 @@
+{
+ "name": "Move to another place · Light",
+ "page": "Sheets & Dialogs",
+ "mode": "light",
+ "source": "apps/office/lib/places.dart PlacePage, Move to another place",
+ "slot": 0,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "R15-L · Rack 1",
+   "leading": "arrow_back",
+   "actions": [
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [],
+ "overlay": [
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "box",
+    "name": "Scrim",
+    "bg": "scrim",
+    "w": 360,
+    "h": 800,
+    "opacity": 0.32
+   }
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "col",
+    "name": "Modal layer",
+    "w": 360,
+    "h": 800,
+    "bg": "none",
+    "main": "max",
+    "c": [
+     {
+      "t": "col",
+      "name": "Sheet",
+      "w": "fill",
+      "bg": "surfaceContainerLow",
+      "radius": [
+       "extraLarge",
+       "extraLarge",
+       0,
+       0
+      ],
+      "pad": "s16",
+      "gap": "s8",
+      "c": [
+       {
+        "t": "text",
+        "v": "Scan or type the code of the place this goes into. Everything in it moves with it.",
+        "style": "bodyMedium"
+       },
+       {
+        "t": "col",
+        "name": "Camera",
+        "w": "fill",
+        "h": 260,
+        "radius": "medium",
+        "main": "center",
+        "cross": "center",
+        "pad": "s16",
+        "c": [
+         {
+          "t": "text",
+          "v": "No camera available: type the code below.",
+          "style": "bodyMedium",
+          "w": "hug"
+         }
+        ]
+       },
+       {
+        "t": "row",
+        "main": "center",
+        "w": "fill",
+        "c": [
+         {
+          "t": "button",
+          "kind": "text",
+          "v": "Camera off"
+         }
+        ]
+       },
+       {
+        "t": "input",
+        "hint": "Type or scan with a USB scanner",
+        "trail": "close",
+        "radius": "extraSmall"
+       },
+       {
+        "t": "row",
+        "name": "StatusLine",
+        "gap": "s16",
+        "pad": [
+         "s8",
+         "s16"
+        ],
+        "cross": "center",
+        "c": [
+         {
+          "t": "icon",
+          "v": "error",
+          "color": "error"
+         },
+         {
+          "t": "text",
+          "v": "No place has that code.",
+          "style": "bodyMedium",
+          "w": "fill",
+          "color": "error"
+         }
+        ]
+       },
+       {
+        "t": "row",
+        "main": "max",
+        "w": "fill",
+        "c": [
+         {
+          "t": "button",
+          "kind": "text",
+          "v": "Cancel"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

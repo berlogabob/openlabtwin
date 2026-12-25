@@ -13,6 +13,7 @@ import 'package:office/hours.dart';
 import 'package:office/ideas_screen.dart';
 import 'package:office/main.dart';
 import 'package:office/storage_home.dart';
+import 'package:office/storage_tools.dart';
 import 'package:office/tv_screen.dart';
 import 'package:office/ui.dart';
 import 'package:office/wall_screen.dart';
@@ -62,6 +63,8 @@ void main() {
     'booking': () => BookingForm(refs: fakeRefs(), activity: fakeBooking()),
     'home': () => OfficeHome(refs: fakeRefs()),
     'place': fakePlacePage,
+    'late': fakeLatePage,
+    'tools': () => StorageTools(refs: fakeRefs()),
     'storage': () => StorageHome(refs: fakeRefs()),
     'ideas': IdeasScreen.new,
     'hours': () => HoursPage(refs: fakeRefs()),

@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:office/data.dart';
 import 'package:office/logic.dart';
 import 'package:office/places.dart';
+import 'package:office/storage_tools.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 String at(int hour, [int days = 0]) => DateTime(2030, 1, 8 + days, hour).toUtc().toIso8601String();
@@ -82,6 +83,15 @@ PlacePage fakePlacePage() {
   ));
 }
 
+/// Two late kits.
+LateLoansPage fakeLatePage() => LateLoansPage(
+  refs: Refs([], [{'id': 2, 'name': 'Ana Prova'}, {'id': 6, 'name': 'Rui Exemplo'}], [], [], [], 2),
+  loader: () async => [
+    {'person_id': 2, 'title': 'Take-home kit', 'n_out': 2, 'due': at(12, -1)},
+    {'person_id': 6, 'title': 'Camera kit', 'n_out': 1, 'due': at(12, -4)},
+  ],
+);
+
 Refs fakeRefs() => Refs(
   [{'id': 1, 'name': 'Tech Lab', 'code': 'R15', 'kind': 'room'}],
   [{'id': 2, 'name': 'Ana Prova', 'kind': 'student'}],
@@ -95,6 +105,11 @@ Refs fakeRefs() => Refs(
 Future<void> startFakeDb() async {
   final messenger = TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/shared_preferences'), (_) async => <String, Object>{});
+  // a computer without a camera: the scanner says so
+  const scanner = 'dev.steenbakker.mobile_scanner/scanner';
+  messenger.setMockMethodCallHandler(const MethodChannel('$scanner/method'), (call) async => call.method == 'state' ? 2 : null);
+  messenger.setMockMethodCallHandler(const MethodChannel('$scanner/event'), (_) async => null);
+  messenger.setMockMethodCallHandler(const MethodChannel('$scanner/deviceOrientation'), (_) async => null);
   final tables = fakeTables();
   await Supabase.initialize(
     url: 'http://fake.local',

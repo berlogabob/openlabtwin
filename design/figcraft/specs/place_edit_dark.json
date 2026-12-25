@@ -1,0 +1,139 @@
+{
+ "name": "Edit place · Dark",
+ "page": "Sheets & Dialogs",
+ "mode": "dark",
+ "source": "apps/office/lib/places.dart editPlace",
+ "slot": 3,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "R15-L · Rack 1",
+   "leading": "arrow_back",
+   "actions": [
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [],
+ "overlay": [
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "box",
+    "name": "Scrim",
+    "bg": "scrim",
+    "w": 360,
+    "h": 800,
+    "opacity": 0.32
+   }
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "node": {
+    "t": "col",
+    "name": "Modal layer",
+    "w": 360,
+    "h": 800,
+    "bg": "none",
+    "main": "center",
+    "c": [
+     {
+      "t": "dialog",
+      "title": "Edit place",
+      "action": "Save",
+      "c": [
+       {
+        "t": "input",
+        "label": "Name (e.g. Rack 1, shelf 2)",
+        "v": "Rack 1",
+        "radius": "extraSmall"
+       },
+       {
+        "t": "col",
+        "gap": "s4",
+        "w": "fill",
+        "c": [
+         {
+          "t": "input",
+          "label": "Code (e.g. B2-R1-S2)",
+          "v": "R15-L",
+          "radius": "extraSmall"
+         },
+         {
+          "t": "row",
+          "pad": [
+           0,
+           "s16"
+          ],
+          "c": [
+           {
+            "t": "text",
+            "v": "Changing it breaks printed labels and the Godot link.",
+            "style": "bodySmall",
+            "color": "onSurfaceVariant"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "input",
+        "label": "Type",
+        "v": "Rack",
+        "trail": "arrow_drop_down",
+        "radius": "extraSmall"
+       },
+       {
+        "t": "input",
+        "label": "Storage",
+        "v": "fast (everyday storage)",
+        "trail": "arrow_drop_down",
+        "radius": "extraSmall"
+       },
+       {
+        "t": "col",
+        "gap": "s4",
+        "w": "fill",
+        "c": [
+         {
+          "t": "input",
+          "hint": "Count every (days)",
+          "radius": "extraSmall"
+         },
+         {
+          "t": "row",
+          "pad": [
+           0,
+           "s16"
+          ],
+          "c": [
+           {
+            "t": "text",
+            "v": "Empty: no count plan.",
+            "style": "bodySmall",
+            "color": "onSurfaceVariant"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "t": "input",
+        "label": "Inside (none: top level)",
+        "v": "R15 · Tech Lab",
+        "trail": "close",
+        "radius": "extraSmall"
+       }
+      ]
+     }
+    ],
+    "pad": [
+     0,
+     "s24"
+    ]
+   }
+  }
+ ]
+}

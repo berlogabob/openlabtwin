@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:office/bookings.dart';
 import 'package:office/hours.dart';
 import 'package:office/main.dart';
+import 'package:office/storage_tools.dart';
 import 'package:office/ui.dart';
 
 import 'support/fake_db.dart';
@@ -48,16 +49,20 @@ class _SharedParts extends StatelessWidget {
 void main() {
   setUpAll(startFakeDb);
 
-  // frame -> the screen, and the tab to open first
-  final frames = <String, (Widget Function(), String?)>{
-    'components': (_SharedParts.new, null),
-    'login': (LoginPage.new, null),
-    'bookings': (() => OfficeHome(refs: fakeRefs()), 'Bookings'),
-    'booking': (() => BookingForm(refs: fakeRefs(), activity: fakeBooking()), null),
-    'ideas': (() => OfficeHome(refs: fakeRefs()), 'Ideas'),
-    'place': (fakePlacePage, null),
-    'more': (() => OfficeHome(refs: fakeRefs()), 'More'),
-    'hours': (() => HoursPage(refs: fakeRefs()), null),
+  // frame -> the screen, and what to tap first (a tab, a menu entry)
+  final frames = <String, (Widget Function(), List<String>)>{
+    'components': (_SharedParts.new, const []),
+    'login': (LoginPage.new, const []),
+    'bookings': (() => OfficeHome(refs: fakeRefs()), ['Bookings']),
+    'booking': (() => BookingForm(refs: fakeRefs(), activity: fakeBooking()), const []),
+    'ideas': (() => OfficeHome(refs: fakeRefs()), ['Ideas']),
+    'place': (fakePlacePage, const []),
+    'place_edit': (fakePlacePage, ['More options', 'Edit place']),
+    'place_move': (fakePlacePage, ['More options', 'Move to another place']),
+    'tools': (() => StorageTools(refs: fakeRefs()), const []),
+    'late': (fakeLatePage, const []),
+    'more': (() => OfficeHome(refs: fakeRefs()), ['More']),
+    'hours': (() => HoursPage(refs: fakeRefs()), const []),
   };
 
   test('every spec has a screen here', () {
@@ -68,7 +73,7 @@ void main() {
     expect(specs, frames.keys.toSet());
   });
 
-  for (final MapEntry(key: frame, value: (screen, tab)) in frames.entries) {
+  for (final MapEntry(key: frame, value: (screen, taps)) in frames.entries) {
     for (final mode in Brightness.values) {
       testWidgets('$frame matches its frame, ${mode.name}', (tester) async {
         tester.view.physicalSize = const Size(1190, 2400);
@@ -84,8 +89,16 @@ void main() {
         await tester.runAsync(() async {
           await tester.pumpWidget(MaterialApp(theme: officeTheme(mode), home: screen()));
           await settle();
-          if (tab != null) {
-            await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
+          for (final name in taps) {
+            final tab = find.descendant(of: find.byType(NavigationBar), matching: find.text(name));
+            final tip = find.byTooltip(name);
+            await tester.tap(tab.evaluate().isNotEmpty ? tab : tip.evaluate().isNotEmpty ? tip : find.text(name));
+            await settle();
+          }
+          if (frame == 'place_move') {
+            // a code nobody has: the sheet stays open and says so
+            await tester.enterText(find.byType(TextField), 'R99');
+            await tester.testTextInput.receiveAction(TextInputAction.done);
             await settle();
           }
         });
