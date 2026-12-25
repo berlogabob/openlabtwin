@@ -22,7 +22,7 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 |---|---|---|
 | OLT.20 | Request budget ([0051](decisions/0051-free-plan-only-with-a-request-budget.md)): cron intervals in `edge-setup.sh`; `tv.py` writes on change; the office Wall screen asks less. Left: one database function so the wall server and `tv.py` ask "what changed" in one request ([counts](edge-node.md#requests-to-supabase)); count `publish.sh`, `ideas_ai.py`, `archive_ocr.py`; correct 0051's numbers. | partly done |
 | OLT.21 | Public forms: a form never changes an existing person; global daily caps; a real bot check on ideas. | open |
-| OLT.22 | Database tests off the live project: a second free project or a local Postgres in CI; bring `seed.sql` and `config.toml` (sign-ups off) in line. | open |
+| OLT.22 | Database tests off the live project: done in CI and locally (`scripts/sqltest.py --local`). Left: bring `seed.sql` and `config.toml` (sign-ups off) in line; storage bucket rules are not tested (the local storage tables are stand-ins). | partly done |
 | OLT.23 | The nightly backup leaves the node, encrypted; a restore test. | open |
 | OLT.24 | Timetable scrape: an alert on refusal, no lock-in after one bad scrape, node and GitHub at different minutes. | open |
 | OLT.25 | Clean-up: `SP4/` and `graphify-out/` out of the repo (owner decides), `semana8.py`, the `archive_ocr` cron line (replaced by [0055](decisions/0055-archive-scans-reviewed-in-tylog-photos-stay-off-the-cloud.md)), `isGone`, `free_slots`; retire iade-lab-schedule ([OPERATIONS → The old site](OPERATIONS.md#the-old-site)). | open |

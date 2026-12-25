@@ -4,10 +4,31 @@ on:
   push:
   pull_request:
 
-# Database tests (supabase/tests/database) run locally with `uv run python scripts/sqltest.py` against the
-# hosted project over HTTPS before any migration is pushed. They used to run here in a Docker Supabase, but
-# GitHub's container registry rate-limits those image pulls (toomanyrequests), so CI kept failing on infrastructure.
+# Database tests (supabase/tests/database) run here on the runner's own Postgres with stand-ins for Supabase's roles,
+# auth and storage (supabase/tests/local.sql): every migration from zero, then every test. No Docker (a Docker Supabase
+# kept failing on image pull limits) and no contact with the hosted project.
 jobs:
+  database:
+    runs-on: ubuntu-latest
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Postgres with pgTAP and pgvector
+        run: |
+          sudo apt-get update -qq
+          ls /usr/lib/postgresql >/dev/null 2>&1 || sudo apt-get install -y -qq postgresql
+          V=$(ls /usr/lib/postgresql | sort -n | tail -1)
+          sudo apt-get install -y -qq "postgresql-$V-pgtap" "postgresql-$V-pgvector"
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "alter user postgres password 'postgres'"
+      - run: uv sync --locked
+      - name: Migrations from zero, then pgTAP tests
+        run: uv run python scripts/sqltest.py --local
+
   scripts:
     runs-on: ubuntu-latest
     steps:

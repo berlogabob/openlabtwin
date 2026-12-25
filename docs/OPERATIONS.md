@@ -131,7 +131,8 @@ There are two TV pages, both showing the rooms named in the URL (`?room=<IADE na
 
 1. Write the pgTAP test first in `supabase/tests/database/NN_name.test.sql`, wrapped in `begin … rollback`. Put every top-level pgTAP call at the start of a line as `select …`. `sqltest.py` captures exactly those lines, so indent any other `select`.
 2. Add `supabase/migrations/<timestamp>_name.sql`.
-3. Run `uv run python scripts/sqltest.py`. It applies pending migrations (recorded in `supabase_migrations.schema_migrations`, the same table `supabase db push` uses), then runs every test file in a rolled-back transaction.
+3. Run `uv run python scripts/sqltest.py --local`. It never touches the hosted project: it recreates the database `olt_test` on a local Postgres (psql's own settings: `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`; the server needs the `pgtap`, `vector` and `pg_trgm` extensions: `brew install postgresql@16 pgvector pgtap`, or on Ubuntu `postgresql-16-pgtap postgresql-16-pgvector`), loads `supabase/tests/local.sql` (stand-ins for Supabase's roles, `auth.users`, `auth.uid()` and the storage tables), then applies every migration from zero and runs every test. CI does the same on every push (job `database`).
+4. Only when that passes, run `uv run python scripts/sqltest.py`. It applies pending migrations (recorded in `supabase_migrations.schema_migrations`, the same table `supabase db push` uses), then runs every test file in a rolled-back transaction.
 
 There are no down migrations; write the inverse by hand. The seed (`supabase/seed.sql`) has already been loaded into production. Load it into a fresh project with `sqltest.py --seed`.
 
@@ -143,7 +144,7 @@ Anything new that must be public goes through `export.py`: add it to the explici
 |---|---|---|
 | Python (parser, export, db helpers, idea AI, TV playlist, inventory import, labels, mirror) | `for t in tests/test_*.py; do uv run python "$t"; done` | yes |
 | Showcase TV page (layout, carousel, takeover, video copies, busy days) | `uv run --with playwright python tests/check_tv_page.py` | yes (Chrome on the runner) |
-| Database (schema, access, inventory, Book me, ideas, TV, smart storage, Needs attention) | `uv run python scripts/sqltest.py` | no, run locally before pushing migrations |
+| Database (schema, access, inventory, Book me, ideas, TV, smart storage, Needs attention) | `uv run python scripts/sqltest.py --local` | yes, on the runner's own Postgres (job `database`) |
 | Site logic (filters, calendar maths) | `cd apps/site && dart analyze && dart test` | yes |
 | Office logic (repeats, clashes, movements, place codes and tree, stocktake) | `cd apps/office && flutter analyze && flutter test` | yes |
 | Browser, end to end | Playwright with system Chrome: `uv run --with playwright python …` | no |

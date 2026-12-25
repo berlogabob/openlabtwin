@@ -10,6 +10,7 @@ Docs are part of every change: a commit that changes behaviour, commands, schema
 
 Gotchas the code doesn't show (details in `docs/OPERATIONS.md`):
 - Database work runs over HTTPS (`scripts/sqltest.py`, PostgREST): the IADE network blocks Postgres ports, and Docker isn't used.
+- Test a migration with `scripts/sqltest.py --local` (a throwaway Postgres, as CI does) before `scripts/sqltest.py`, which applies it to the live project. A migration that needs something new from Supabase (a role, an `auth` or `storage` function) also needs it in `supabase/tests/local.sql`.
 - Public data leaves only through `scripts/export.py`'s explicit columns and `KEYS` allowlist.
 - `apps/site` pins `build_web_compilers ^4.8.5` (jaspr_builder 0.23.4 needs analyzer 12).
 - Never run `scripts/tv.py` (or `export.py`) from a dev machine against the live database with a test folder: `tv.py` rewrites `tv_media` from the folder it sees. Test with `tests/test_tv.py`, or on the node itself.
