@@ -62,6 +62,7 @@ void main() {
     'bookings': () => BookingsPage(refs: fakeRefs()),
     'booking': () => BookingForm(refs: fakeRefs(), activity: fakeBooking()),
     'home': () => OfficeHome(refs: fakeRefs()),
+    'item': fakeItemPage,
     'place': fakePlacePage,
     'late': fakeLatePage,
     'tools': () => StorageTools(refs: fakeRefs()),

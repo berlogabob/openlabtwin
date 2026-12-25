@@ -56,6 +56,7 @@ void main() {
     'bookings': (() => OfficeHome(refs: fakeRefs()), ['Bookings']),
     'booking': (() => BookingForm(refs: fakeRefs(), activity: fakeBooking()), const []),
     'ideas': (() => OfficeHome(refs: fakeRefs()), ['Ideas']),
+    'item': (fakeItemPage, const []),
     'place': (fakePlacePage, const []),
     'place_edit': (fakePlacePage, ['More options', 'Edit place']),
     'place_move': (fakePlacePage, ['More options', 'Move to another place']),
