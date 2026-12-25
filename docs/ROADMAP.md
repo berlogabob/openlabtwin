@@ -21,7 +21,7 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 | Id | Task | State |
 |---|---|---|
 | OLT.20 | Request budget ([0051](decisions/0051-free-plan-only-with-a-request-budget.md)): cron intervals in `edge-setup.sh`; `tv.py` writes on change; the office Wall screen asks less. Left: one database function so the wall server and `tv.py` ask "what changed" in one request ([counts](edge-node.md#requests-to-supabase)); count `publish.sh`, `ideas_ai.py`, `archive_ocr.py`; correct 0051's numbers. | partly done |
-| OLT.21 | Public forms: a form never changes an existing person; global daily caps; a real bot check on ideas. | open |
+| OLT.21 | Public forms: a form no longer changes a person on file, and ideas have a limit for all senders together (migration `20261225100000`, not yet applied to the live project). Left: a real bot check (the forms have only a hidden field), so one sender cannot fill the open consultation and kit request limits. | partly done |
 | OLT.22 | Database tests off the live project: done in CI and locally (`scripts/sqltest.py --local`). Left: bring `seed.sql` and `config.toml` (sign-ups off) in line; storage bucket rules are not tested (the local storage tables are stand-ins). | partly done |
 | OLT.23 | The nightly backup leaves the node, encrypted; a restore test. | open |
 | OLT.24 | Timetable scrape: an alert on refusal, no lock-in after one bad scrape, node and GitHub at different minutes. | open |
