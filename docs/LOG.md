@@ -5,6 +5,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 ## 2026-12-25 (Friday)
 
 - Audit of openlabtwin, videowall and iade-lab-schedule (read-only). First fix: `scripts/edge-setup.sh` installed the cron lines from before [0051](decisions/0051-free-plan-only-with-a-request-budget.md) (TV playlist every minute, publish every 10 min, idea AI and archive sheets every 15 min), so a re-run on the node would have brought the fast polling back. The script and the guides now state the 0051 intervals: publish 30 min, TV playlist 5 min, idea AI and archive sheets hourly. A node set up before this change keeps its old lines until the script runs again: check with `crontab -l`.
+- Direction after the audit ([0062](decisions/0062-storage-first-twin-as-a-view.md)): keep the custom system, storage first, the Godot twin as a view fed by a `twin.json` from the node, the TV and the wall as one Screens part, the digitised collections as an Archive part. The roadmap lists the tasks OLT.20 to OLT.49.
 - Request budget, second part: `tv.py` writes `tv_media` only when the TV folder changed (it remembers what it sent in `~/tv-out/media-sent.json`); the office Wall screen asks every 10 s only for the wall's state and status, for slides, files and events once a minute, and for nothing while its tab is in the background (it was 5 requests every 5 s). The counts per loop are in [edge-node.md](edge-node.md#requests-to-supabase): the wall server and `tv.py` together are still over the 2,000 a day of 0051.
 
 ## 2026-12-15 (Tuesday)

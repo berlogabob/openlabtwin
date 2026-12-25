@@ -56,3 +56,4 @@ Dates are decision dates; records are numbered chronologically. Reversals add a 
 | [0056](0056-share-content-as-packages-opened-in-tylog.md) | 2026-12-14 | Share content as packages opened in TyLog | accepted |
 | [0057](0057-small-tylog-core-extensions-as-packages.md) | 2026-12-15 | Small TyLog core; extensions as packages, with a marketplace | accepted |
 | [0059](0059-ai-setups-travel-as-packs-keys-never-do.md) | 2026-12-15 | AI setups travel as packs; keys never do | accepted |
+| [0062](0062-storage-first-twin-as-a-view.md) | 2026-12-25 | Storage first, twin as a view: one record, five faces | accepted |
