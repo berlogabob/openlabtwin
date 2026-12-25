@@ -2,6 +2,10 @@
 
 Git is the source of truth. Entries cover work committed in openlabtwin and videowall; decision links point to the records.
 
+## 2026-12-25 (Friday)
+
+- Audit of openlabtwin, videowall and iade-lab-schedule (read-only). First fix: `scripts/edge-setup.sh` installed the cron lines from before [0051](decisions/0051-free-plan-only-with-a-request-budget.md) (TV playlist every minute, publish every 10 min, idea AI and archive sheets every 15 min), so a re-run on the node would have brought the fast polling back. The script and the guides now state the 0051 intervals: publish 30 min, TV playlist 5 min, idea AI and archive sheets hourly. A node set up before this change keeps its old lines until the script runs again: check with `crontab -l`.
+
 ## 2026-12-15 (Tuesday)
 
 - TyLog Documents and templates ([0060](decisions/0060-documents-and-templates-folder.md)): each Typst project entry is a Document with an optional style, bibliography, template and deadline. Templates live in a core `templates/<name>/` folder (IADE in `templates/iade/`), and extensions can ship their own. The build passes the style and bibliography to the template, and a Final build names citations that have no entry. Review sheet with Resolve, Send review back and Make task are built (TypstSeq PRs 156, 163).
