@@ -8,7 +8,7 @@ The tokens, the office theme and the shared parts are in ([0062](decisions/0062-
 
 1. The designer's findings on the TV and Video wall screens (long forms in a dialog, small buttons) go into Screens (OLT.44).
 2. FigCraft frames of the TV and Video wall screens (after they become Screens) and the storage screens (after their rebuild). Sign in, Bookings, the booking form, Ideas, More, Consultation hours and the shared parts are framed in `design/figcraft/specs/`.
-3. Rebuild `openlabtwin-screens.figcraft` on the Mac after the designer's fixes (`rebuild-queue.txt` lists the frames).
+3. With the next frames, build `openlabtwin-screens.figcraft` again on the Mac (`rebuild-queue.txt` lists what is behind).
 
 ## Direction: storage first, twin as a view
 

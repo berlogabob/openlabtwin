@@ -401,7 +401,7 @@ class _BookingFormState extends State<BookingForm> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: kSpace16, vertical: kSpace12),
             child: Wrap(alignment: WrapAlignment.end, spacing: kSpace8, runSpacing: kSpace8, children: [
-              if (a.status == 'requested' || a.status == 'proposed') TextButton(onPressed: busy ? null : () => _save('rejected'), child: const Text('Reject')),
+              if (a.id != null && (a.status == 'requested' || a.status == 'proposed')) TextButton(onPressed: busy ? null : () => _save('rejected'), child: const Text('Reject')),
               if (a.status == 'approved') TextButton(onPressed: busy ? null : () => _save('cancelled'), child: const Text('Cancel booking')),
               if (a.status == 'approved') TextButton(onPressed: busy ? null : () => _save('done'), child: const Text('Mark done')),
               if (a.status != 'approved') FilledButton.tonal(onPressed: busy ? null : () => _save('approved'), child: const Text('Approve')),
