@@ -45,7 +45,8 @@ design/figcraft/      FigCraft specs of the office screens, compared with the ap
 ```bash
 uv sync
 for t in tests/test_*.py; do uv run python "$t"; done       # Python
-uv run python scripts/sqltest.py                             # DB migrations + pgTAP (needs `supabase login` + link)
+uv run python scripts/sqltest.py --local                     # DB migrations + pgTAP on a local Postgres (as CI does)
+uv run python scripts/sqltest.py                             # the same on the hosted project: applies pending migrations (needs `supabase login` + link)
 (cd apps/site && dart test)                                  # site logic
 (cd apps/office && flutter test)                             # office logic
 uv run --with playwright python tests/check_tv_page.py      # showcase TV page in Chrome

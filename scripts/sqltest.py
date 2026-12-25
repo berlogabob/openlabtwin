@@ -2,6 +2,12 @@
 
 Usage: uv run python scripts/sqltest.py            push pending migrations, then run every test
        uv run python scripts/sqltest.py --seed     also load supabase/seed.sql once
+       uv run python scripts/sqltest.py --local    the same against a throwaway local Postgres, never the hosted project:
+                                                   needs `psql` and a server with the pgtap, vector and pg_trgm extensions.
+                                                   It drops and recreates the database `olt_test` (name: SQLTEST_DB) on the
+                                                   server that psql's own settings point at (PGHOST, PGPORT, PGUSER, PGPASSWORD),
+                                                   loads supabase/tests/local.sql (stand-ins for Supabase's roles, auth and
+                                                   storage), then every migration, then every test. CI runs this.
 
 Each API call runs as one transaction. A test file ends by raising an exception that carries its TAP lines,
 which rolls back everything the test did and brings the results back in the error message.
@@ -50,8 +56,32 @@ def project_ref():
     return os.environ.get("SUPABASE_PROJECT_REF") or (ROOT / "supabase/.temp/project-ref").read_text().strip()
 
 
+def psql(sql, db, rows=False):
+    """Run SQL with psql as one transaction; return (rows or None, None) or (None, error message)."""
+    r = subprocess.run(["psql", "-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-1", "-d", db, "-f", "-"],
+                       input=sql, capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        return None, r.stderr.strip() or f"psql exited with {r.returncode}"
+    return ([{"version": v} for v in r.stdout.split()] if rows else None), None
+
+
+def local_reset():
+    """A fresh database with the Supabase stand-ins. The roles belong to the server, so they go first."""
+    drop = "".join(f"drop role if exists {r};" for r in ("anon", "authenticated", "service_role"))
+    r = subprocess.run(["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", "postgres",
+                        "-c", f"drop database if exists {LOCAL} with (force)", "-c", drop, "-c", f"create database {LOCAL}"],
+                       capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"Cannot create the local test database: {r.stderr.strip()}")
+    _, err = psql((ROOT / "supabase/tests/local.sql").read_text(encoding="utf-8"), LOCAL)
+    if err:
+        sys.exit(f"✗ supabase/tests/local.sql: {err}")
+
+
 def query(sql):
     """Run SQL; return (rows, None) or (None, error message)."""
+    if LOCAL:
+        return psql(sql, LOCAL, rows=sql.rstrip().endswith("schema_migrations"))
     req = urllib.request.Request(
         f"https://api.supabase.com/v1/projects/{project_ref()}/database/query",
         data=json.dumps({"query": sql}).encode(), method="POST",
@@ -106,6 +136,8 @@ def run_test(f):
 
 
 def main():
+    if LOCAL:
+        local_reset()
     push_migrations()
     if "--seed" in sys.argv:
         _, err = query((ROOT / "supabase/seed.sql").read_text(encoding="utf-8"))
@@ -119,6 +151,9 @@ def main():
     sys.exit(1 if failed else 0)
 
 
-TOKEN = token()
+LOCAL = os.environ.get("SQLTEST_DB", "olt_test") if "--local" in sys.argv else None
+if LOCAL and not re.fullmatch(r"[a-z_][a-z0-9_]*", LOCAL):
+    sys.exit("SQLTEST_DB must be a plain lower-case name")
+TOKEN = None if LOCAL else token()
 if __name__ == "__main__":
     main()
