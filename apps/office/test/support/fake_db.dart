@@ -101,8 +101,10 @@ Refs fakeRefs() => Refs(
   2,
 );
 
-/// Call once per test file, in setUpAll.
-Future<void> startFakeDb() async {
+/// Call once per test file, in setUpAll. [extra] adds or replaces tables; a table named in [failing] answers with an error
+/// (a test fills and empties that set to break and mend the connection). Without [pictures] no signed link is given,
+/// for a screen that would load the picture.
+Future<void> startFakeDb({Map<String, List<Rec>> extra = const {}, Set<String>? failing, bool pictures = true}) async {
   final messenger = TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/shared_preferences'), (_) async => <String, Object>{});
   // a computer without a camera: the scanner says so
@@ -110,13 +112,17 @@ Future<void> startFakeDb() async {
   messenger.setMockMethodCallHandler(const MethodChannel('$scanner/method'), (call) async => call.method == 'state' ? 2 : null);
   messenger.setMockMethodCallHandler(const MethodChannel('$scanner/event'), (_) async => null);
   messenger.setMockMethodCallHandler(const MethodChannel('$scanner/deviceOrientation'), (_) async => null);
-  final tables = fakeTables();
+  final tables = {...fakeTables(), ...extra};
   await Supabase.initialize(
     url: 'http://fake.local',
     publishableKey: 'fake',
     authOptions: const FlutterAuthClientOptions(persistSession: false, detectSessionInUri: false, autoRefreshToken: false),
     httpClient: MockClient((request) async {
       final path = request.url.pathSegments;
+      if (failing != null && failing.contains(path.last)) {
+        return http.Response(jsonEncode({'message': 'no connection', 'code': 'TEST'}), 400, headers: {'content-type': 'application/json'}, request: request);
+      }
+      if (!pictures && path.contains('storage')) return http.Response('{"message":"none"}', 404, headers: {'content-type': 'application/json'}, request: request);
       final rows = path.contains('rest') ? tables[path.last] ?? [] : null;
       final status = request.url.queryParameters['status'];
       final found = status == null || rows == null ? rows : [for (final r in rows) if (!status.startsWith('eq.') || r['status'] == status.substring(3)) r];

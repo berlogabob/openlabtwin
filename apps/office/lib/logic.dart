@@ -12,6 +12,23 @@ String dayLabel(DateTime d, {DateTime? now}) {
   return '${days[d.weekday - 1]} ${d.day} ${months[d.month - 1]}${d.year == (now ?? DateTime.now()).year ? '' : ' ${d.year}'}';
 }
 
+/// Where one item is: the shelves that hold it, the people who have it, and the sum of both.
+({List<Map<String, dynamic>> shelves, List<Map<String, dynamic>> held, num total}) itemStock(
+  List<Map<String, dynamic>> stock,
+  List<Map<String, dynamic>> loans,
+  Object? itemId,
+) {
+  final shelves = [for (final s in stock) if (s['item_id'] == itemId && s['qty'] != 0) s];
+  final held = [for (final l in loans) if (l['item_id'] == itemId && (l['qty'] as num) > 0) l];
+  return (shelves: shelves, held: held, total: [...shelves, ...held].fold<num>(0, (n, r) => n + (r['qty'] as num)));
+}
+
+/// A stored moment in words, in the reader's own time: "Tue 8 Jan 10:05"; empty when there is none.
+String whenWords(String? at, {DateTime? now}) {
+  final d = at == null ? null : DateTime.tryParse(at)?.toLocal();
+  return d == null ? '' : '${dayLabel(d, now: now)} ${hhmm(d)}';
+}
+
 String hhmm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 String? _blank(String s) => s.trim().isEmpty ? null : s.trim();

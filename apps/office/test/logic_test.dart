@@ -303,6 +303,23 @@ void main() {
     expect(moveProblem(places, 3, places[3]), null);
   });
 
+  test('where an item is: shelves, people, total', () {
+    final r = itemStock(
+      [{'item_id': 3, 'place_id': 1, 'qty': 2}, {'item_id': 3, 'place_id': 2, 'qty': 0}, {'item_id': 5, 'place_id': 1, 'qty': 9}],
+      [{'item_id': 3, 'person_id': 7, 'qty': 1}, {'item_id': 3, 'person_id': 8, 'qty': 0}],
+      3,
+    );
+    expect(r.shelves.length, 1);
+    expect(r.held.single['person_id'], 7);
+    expect(r.total, 3);
+  });
+
+  test('a stored moment in words', () {
+    expect(whenWords('2026-01-08T10:05:10', now: DateTime(2026, 3, 1)), 'Thu 8 Jan 10:05');
+    expect(whenWords(null), '');
+    expect(whenWords('nonsense'), '');
+  });
+
   test('hand-over record: one line per hand-over or return', () {
     final lines = handoverLines(
       [
