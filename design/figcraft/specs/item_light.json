@@ -1,0 +1,194 @@
+{
+ "name": "Item · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/item_page.dart ItemPage",
+ "slot": 20,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Camera",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "w": "fill",
+   "c": [
+    {
+     "t": "text",
+     "v": "No reference photo",
+     "style": "bodyMedium"
+    },
+    {
+     "t": "row",
+     "c": [
+      {
+       "t": "button",
+       "kind": "text",
+       "v": "Add photo"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "Portable · Total 3",
+     "style": "bodyMedium"
+    },
+    {
+     "t": "tile",
+     "title": "Consumable",
+     "trail": [
+      {
+       "t": "switch",
+       "on": false
+      }
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "button",
+       "kind": "filled",
+       "v": "Hand out"
+      },
+      {
+       "t": "button",
+       "kind": "outlined",
+       "v": "Take back"
+      },
+      {
+       "t": "button",
+       "kind": "outlined",
+       "v": "Move"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "pad": [
+      "s8",
+      0
+     ],
+     "c": [
+      {
+       "t": "text",
+       "v": "Where",
+       "style": "titleSmall",
+       "color": "primary"
+      }
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "R15-L · Rack 1",
+     "trail": [
+      {
+       "t": "text",
+       "v": "2",
+       "style": "labelSmall"
+      }
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "row",
+     "pad": [
+      "s8",
+      0
+     ],
+     "c": [
+      {
+       "t": "text",
+       "v": "Out with",
+       "style": "titleSmall",
+       "color": "primary"
+      }
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "Ana Prova",
+     "trail": [
+      {
+       "t": "text",
+       "v": "1",
+       "style": "labelSmall"
+      }
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "TL-0004 · Ana Prova",
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "row",
+     "pad": [
+      "s8",
+      0
+     ],
+     "c": [
+      {
+       "t": "text",
+       "v": "Units",
+       "style": "titleSmall",
+       "color": "primary"
+      }
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "TL-0004",
+     "sub": "SER4 · ok · Ana Prova",
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "row",
+     "pad": [
+      "s8",
+      0
+     ],
+     "c": [
+      {
+       "t": "text",
+       "v": "History",
+       "style": "titleSmall",
+       "color": "primary"
+      }
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "Handed out to Ana Prova from R15-L · Rack 1",
+     "sub": "Tue 8 Jan 2030 10:00",
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    }
+   ]
+  }
+ ]
+}

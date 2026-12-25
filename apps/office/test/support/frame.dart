@@ -21,7 +21,7 @@ List<FrameText> frameTexts(Map spec) {
     if (node is List) node.forEach(walk);
     if (node is! Map) return;
     final type = node['t'];
-    if (type != null && !_keys.containsKey(type) && !const {'row', 'col', 'icon', 'divider', 'spacer', 'bottomnav', 'box'}.contains(type)) {
+    if (type != null && !_keys.containsKey(type) && !const {'row', 'col', 'icon', 'divider', 'spacer', 'bottomnav', 'box', 'switch'}.contains(type)) {
       throw ArgumentError('test/support/frame.dart does not read "$type" yet');
     }
     for (final key in _keys[type] ?? const <String>[]) {
