@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:office/data.dart';
 import 'package:office/logic.dart';
+import 'package:office/places.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 String at(int hour, [int days = 0]) => DateTime(2030, 1, 8 + days, hour).toUtc().toIso8601String();
@@ -59,6 +60,27 @@ Map<String, List<Rec>> fakeTables() => {
 };
 
 Activity fakeBooking() => Activity(id: 2, start: DateTime(2030, 1, 8, 10), end: DateTime(2030, 1, 8, 12), title: 'VR class', kind: 'class', status: 'requested', placeIds: [1]);
+
+/// A rack with two shelves: stock on the rack itself, stock inside, one tagged unit.
+PlacePage fakePlacePage() {
+  final rack = {'id': 10, 'name': 'Rack 1', 'code': 'R15-L', 'kind': 'storage', 'type': 'rack', 'parent_id': 1, 'counted_at': '2030-01-08T10:00:00Z'};
+  final refs = Refs(
+    [
+      {'id': 1, 'name': 'Tech Lab', 'code': 'R15', 'kind': 'room', 'structural': true},
+      rack,
+      {'id': 11, 'name': 'Shelf 1', 'code': 'R15-L-S1', 'kind': 'storage', 'type': 'shelf', 'parent_id': 10},
+      {'id': 12, 'name': 'Shelf 2', 'code': 'R15-L-S2', 'kind': 'storage', 'type': 'shelf', 'parent_id': 10},
+    ],
+    [], [],
+    [{'id': 3, 'name': 'Camera', 'kind': 'portable'}, {'id': 5, 'name': 'HDMI cable', 'kind': 'portable'}],
+    [{'id': 4, 'item_id': 3, 'tag': 'TL-0004', 'serial': 'SER4', 'condition': 'ok'}],
+    2,
+  );
+  return PlacePage(refs: refs, place: rack, loader: () async => (
+    [{'item_id': 3, 'place_id': 10, 'qty': 2}, {'item_id': 5, 'place_id': 11, 'qty': 6}],
+    [{'asset_id': 4, 'place_id': 10}],
+  ));
+}
 
 Refs fakeRefs() => Refs(
   [{'id': 1, 'name': 'Tech Lab', 'code': 'R15', 'kind': 'room'}],

@@ -2,3 +2,5 @@
 # `build.py audit --queue`; emptied by `build.py all --save` on the Mac.
 booking_dark.json	stale
 booking_light.json	stale
+place_dark.json	missing
+place_light.json	missing

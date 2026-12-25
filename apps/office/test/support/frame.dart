@@ -68,9 +68,9 @@ List<String> compareWithFrame(WidgetTester tester, String frame, Brightness mode
   for (final t in frameTexts(spec)) {
     var i = screen.indexWhere((s) => s.span.toPlainText() == t.text, next);
     if (i < 0) {
-      // a chip sits beside a two-line row, so its order by height is loose
+      // a chip, or a number and a button, sits beside a two-line row, so its order by height is loose
       i = screen.indexWhere((s) => s.span.toPlainText() == t.text);
-      if (i < 0 || next - i > 2) {
+      if (i < 0 || next - i > 3) {
         problems.add('not on the screen${i < 0 ? '' : ' in this order'}: ${t.text}');
         continue;
       }
