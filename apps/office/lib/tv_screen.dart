@@ -370,7 +370,8 @@ class _TvScreenState extends State<TvScreen> {
           ? Center(child: Text(error!))
           : list == null
           ? const Center(child: CircularProgressIndicator())
-          : Column(
+          : PageBody(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Builder(
                   builder: (context) {
@@ -422,7 +423,7 @@ class _TvScreenState extends State<TvScreen> {
                         ),
                 ),
               ],
-            ),
+            )),
     );
   }
 }
