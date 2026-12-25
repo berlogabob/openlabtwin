@@ -10,5 +10,7 @@ place_edit_light.json	missing
 place_light.json	missing
 place_move_dark.json	missing
 place_move_light.json	missing
+storage_dark.json	missing
+storage_light.json	missing
 tools_dark.json	missing
 tools_light.json	missing
