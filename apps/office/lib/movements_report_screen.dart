@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
 import 'download.dart';
+import 'logic.dart' show dayLabel;
 import 'report_logic.dart';
 import 'ui.dart';
 
@@ -28,13 +29,16 @@ class _MovementsReportScreenState extends State<MovementsReportScreen> {
   String _date(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   Future<(List<Rec>, List<Rec>)> _load() => (widget.loader ?? movementsIn)(_date(from), _date(to));
 
-  Widget _drop(String label, String? value, Iterable<String> options, void Function(String?) set, {Map<String, String> words = const {}}) => SizedBox(width: 200, child: DropdownButtonFormField<String?>(
+  /// On a phone a filter takes the whole row; beside others it is 200 wide.
+  double _wide(BuildContext context) => MediaQuery.sizeOf(context).width < 600 ? double.infinity : 200;
+
+  Widget _drop(String label, String? value, Iterable<String> options, void Function(String?) set, {Map<String, String> words = const {}}) => SizedBox(width: _wide(context), child: DropdownButtonFormField<String?>(
         isExpanded: true, initialValue: value, style: Theme.of(context).textTheme.bodyLarge, decoration: InputDecoration(labelText: label),
         items: [const DropdownMenuItem<String?>(value: null, child: Text('All')), for (final o in options) DropdownMenuItem<String?>(value: o, child: Text(words[o] ?? o, overflow: TextOverflow.ellipsis))],
         onChanged: (v) => setState(() => set(v)),
       ));
 
-  Widget _text(String label, void Function(String) set) => SizedBox(width: 200, child: TextField(decoration: InputDecoration(labelText: label), onChanged: (v) => setState(() => set(v))));
+  Widget _text(String label, void Function(String) set) => SizedBox(width: _wide(context), child: TextField(decoration: InputDecoration(labelText: label), onChanged: (v) => setState(() => set(v))));
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -62,9 +66,9 @@ class _MovementsReportScreenState extends State<MovementsReportScreen> {
                 ),
               ])),
               Padding(padding: const EdgeInsets.symmetric(horizontal: kSpace16), child: Text(rows.isEmpty ? 'No movements in this period' : rows.length == 1 ? '1 movement' : '${rows.length} movements')),
-              if (rows.isNotEmpty) SingleChildScrollView(scrollDirection: Axis.horizontal, child: DataTable(
+              if (rows.isNotEmpty) WideTable(child: DataTable(
                 columns: [for (final c in movementColumns) DataColumn(label: Text(columnName(c)))],
-                rows: [for (final row in rows) DataRow(cells: [for (final c in movementColumns) DataCell(Text(c == 'kind' ? kinds[row[c]] ?? '${row[c]}' : '${row[c] ?? ''}'))])],
+                rows: [for (final row in rows) DataRow(cells: [for (final c in movementColumns) DataCell(Text(switch (c) { 'kind' => kinds[row[c]] ?? '${row[c]}', 'date' => dayLabel(DateTime.parse(row[c] as String)), _ => '${row[c] ?? ''}' }))])],
               )),
             ]));
           },

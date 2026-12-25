@@ -53,6 +53,10 @@ class OfficeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Lab office',
+    // British English: dates read "Sat 26 Dec" and weeks start on Monday, in the date pickers too
+    locale: const Locale('en', 'GB'),
+    supportedLocales: const [Locale('en', 'GB')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: officeTheme(Brightness.light),
     darkTheme: officeTheme(Brightness.dark),
     // 24-hour clock everywhere, time pickers included, whatever the phone's locale says

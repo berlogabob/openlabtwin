@@ -304,18 +304,16 @@ class _TvScreenState extends State<TvScreen> {
                 Builder(
                   builder: (context) {
                     final st = tvStatusLine(status, DateTime.now());
-                    return StatusLine(st.text, tone: st.ok ? Tone.good : Tone.bad, trailing: reload);
+                    return StatusLine(st.text, tone: st.ok ? Tone.good : Tone.bad, trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const HelpButton(title: 'How the TV works', paragraphs: [
+                        'The TV plays these pages in this order, then starts again.',
+                        'Drag a page to reorder, tap it to edit, use the switch to hide it.',
+                        'The TV page: $tvAddress (lab network only). Without a room in the address it shows the Tech Lab.',
+                        'Files: $tvFolder (lab network only).',
+                      ]),
+                      reload,
+                    ]));
                   },
-                ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(kSpace16, 0, kSpace16, kSpace4),
-                  child: SelectionArea(
-                    child: Text(
-                      'The TV plays these pages in this order, then starts again. '
-                      'Drag to reorder, tap to edit, the switch hides a page.\n'
-                      'TV: $tvAddress?room=…&room=…   ·   Files: $tvFolder (lab network)',
-                    ),
-                  ),
                 ),
                 Expanded(
                   child: list.isEmpty

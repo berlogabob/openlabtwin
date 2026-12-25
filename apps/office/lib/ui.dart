@@ -147,19 +147,77 @@ class PickField extends StatelessWidget {
 }
 
 /// Asks before something is removed for good.
-Future<bool> confirm(BuildContext context, String question, {required String action, String detail = ''}) async =>
+Future<bool> confirm(BuildContext context, String question, {required String action, String cancel = 'Cancel', String detail = ''}) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(question),
         content: detail.isEmpty ? null : Text(detail),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(cancel)),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
         ],
       ),
     ) ??
     false;
+
+/// How a page works, behind an info button, so the page itself starts with its content.
+class HelpButton extends StatelessWidget {
+  const HelpButton({super.key, required this.title, required this.paragraphs});
+  final String title;
+  final List<String> paragraphs;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: title,
+        icon: const Icon(Icons.info_outline),
+        onPressed: () => showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(title),
+            content: SelectionArea(
+              child: SingleChildScrollView(
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, spacing: kSpace12, children: [
+                  for (final p in paragraphs) Text(p),
+                ]),
+              ),
+            ),
+            actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+          ),
+        ),
+      );
+}
+
+/// A table wider than the screen: the scroll bar stays in sight, so staff see that there is more to the right.
+class WideTable extends StatefulWidget {
+  const WideTable({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<WideTable> createState() => _WideTableState();
+}
+
+class _WideTableState extends State<WideTable> {
+  final sideways = ScrollController();
+
+  @override
+  void dispose() {
+    sideways.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scrollbar(
+        controller: sideways,
+        thumbVisibility: true,
+        child: SingleChildScrollView(
+          controller: sideways,
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.only(bottom: kSpace16),
+          child: widget.child,
+        ),
+      );
+}
 
 /// A long form as a page of its own: a close button and the title above, Delete and Save below.
 class FormPage extends StatelessWidget {

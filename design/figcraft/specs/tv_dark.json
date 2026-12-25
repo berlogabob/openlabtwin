@@ -44,22 +44,11 @@
     },
     {
      "t": "iconbtn",
-     "v": "refresh"
-    }
-   ]
-  },
-  {
-   "t": "row",
-   "pad": [
-    0,
-    "s16"
-   ],
-   "c": [
+     "v": "info"
+    },
     {
-     "t": "text",
-     "v": "The TV plays these pages in this order, then starts again. Drag to reorder, tap to edit, the switch hides a page.\nTV: http://192.168.1.131/tv/?room=…&room=…   ·   Files: smb://192.168.1.131/tv (lab network)",
-     "style": "bodyMedium",
-     "w": "fill"
+     "t": "iconbtn",
+     "v": "refresh"
     }
    ]
   },

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:office/bookings.dart';
 import 'package:office/hours.dart';
+import 'package:office/ideas_screen.dart';
 import 'package:office/main.dart';
 import 'package:office/pairing_screen.dart';
 import 'package:office/scan_screen.dart';
@@ -52,6 +53,7 @@ final screens = <String, (Widget Function(), List<String>)>{
   'bookings': (() => OfficeHome(refs: fakeRefs()), ['Bookings']),
   'booking': (() => BookingForm(refs: fakeRefs(), activity: fakeBooking()), const []),
   'ideas': (() => OfficeHome(refs: fakeRefs()), ['Ideas']),
+  'idea': (() => const IdeaPage(id: 1), const []),
   'item': (fakeItemPage, const []),
   'place': (fakePlacePage, const []),
   'place_edit': (fakePlacePage, ['More options', 'Edit place']),

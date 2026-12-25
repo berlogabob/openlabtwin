@@ -31,14 +31,14 @@ class _UsageScreenState extends State<UsageScreen> {
             return PageBody(child: ListView(padding: const EdgeInsets.only(bottom: kSpace16), children: [
               const SectionTitle('Used most'),
               if (items.isEmpty) const ListTile(title: Text('No loans yet.')),
-              for (final r in topItems(items)) ListTile(title: Text(r.name), trailing: Text('${r.units}'), subtitle: Text('Archive ${r.archive} · live ${r.live}')),
+              for (final r in topItems(items)) ListTile(title: Text(r.name), trailing: Text('${r.units} lent'), subtitle: Text('${r.archive} on paper forms, ${r.live} in the office')),
               const SectionTitle('Ran out: buy more?'),
               if (buyList(peaks).isEmpty) const ListTile(title: Text('Nothing ran out.')),
               for (final r in buyList(peaks)) ListTile(title: Text(r['name'] as String), subtitle: Text('Most out at once: ${r['peak']}'), trailing: Text('Owned ${r['owned']}')),
               const SectionTitle('By course'),
               if (courses.isEmpty) const ListTile(title: Text('No loans for a course yet.')),
               for (final r in ([...courses]..sort((a, b) => (b['units'] as num).compareTo(a['units'] as num))).take(20))
-                ListTile(title: Text('${r['course']} · ${r['name']}'), trailing: Text('${r['units']}')),
+                ListTile(title: Text('${r['course']} · ${r['name']}'), trailing: Text('${r['units']} lent')),
             ]));
           },
         ),

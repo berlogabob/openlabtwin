@@ -104,6 +104,7 @@ class _BookingFormState extends State<BookingForm> {
   List<String>? warnings;
   String? titleError, roomError;
   bool busy = false;
+  final scroll = ScrollController();
 
   @override
   void initState() {
@@ -163,25 +164,57 @@ class _BookingFormState extends State<BookingForm> {
       titleError = a.title.trim().isEmpty ? 'Give the booking a title.' : null;
       roomError = a.placeIds.isEmpty && a.locationText.trim().isEmpty ? 'Pick a room or type a location.' : null;
     });
-    final problem = titleError ?? roomError ?? (a.end.isAfter(a.start) ? null : 'The end time must be after the start.');
-    if (problem != null) return _say(problem); // the field may be scrolled away
+    if (titleError != null || roomError != null) {
+      if (scroll.hasClients) scroll.jumpTo(0); // both fields are at the top and say what is wrong themselves
+      return;
+    }
+    if (!a.end.isAfter(a.start)) return _say('The end time must be after the start.');
     setState(() => busy = true);
+    final before = a.status;
     try {
       if (status != null) a.status = status;
       a.id = await saveActivity(a);
       final w = await clashWarnings(a, refs);
-      setState(() => warnings = w);
+      if (mounted) setState(() => warnings = w);
       _say(a.status == 'approved'
           ? 'Saved and approved. The public site shows it within about 15 minutes.'
           : 'Saved (${a.status}).');
     } catch (e) {
+      a.status = before;
       _say('Could not save: $e');
     } finally {
-      setState(() => busy = false);
+      if (mounted) setState(() => busy = false);
     }
   }
 
-  void _say(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  /// The requester sees both of these on their link, so they ask first.
+  Future<void> _refuse(String status) async {
+    final cancel = status == 'cancelled';
+    if (await confirm(
+      context,
+      cancel ? 'Cancel this booking?' : 'Reject this booking?',
+      action: cancel ? 'Cancel booking' : 'Reject',
+      cancel: 'Keep it',
+      detail: 'The requester sees it on their status link.',
+    )) {
+      await _save(status);
+    }
+  }
+
+  Future<void> _done() async {
+    await _save('done');
+    if (!mounted || a.status != 'done') return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(
+        content: const Text('Marked done.'),
+        action: SnackBarAction(label: 'Undo', onPressed: () => _save('approved')),
+      ));
+  }
+
+  void _say(String text) {
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
 
   /// Staff propose another time: pick a date and start, keep the length; the student accepts or declines on their link.
   Future<void> _propose() async {
@@ -414,19 +447,22 @@ class _BookingFormState extends State<BookingForm> {
   @override
   Widget build(BuildContext context) {
     final s = a.start;
-    return Scaffold(
+    return PopScope(
+      // a message about this booking doesn't follow staff to the next one
+      onPopInvokedWithResult: (_, _) => ScaffoldMessenger.of(context).clearSnackBars(),
+      child: Scaffold(
       appBar: AppBar(title: Text(a.id == null ? 'New booking' : 'Booking'), actions: [
         if (busy) const Padding(padding: EdgeInsets.all(kSpace16), child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator())),
       ]),
       // always in reach, however long the form is
       bottomNavigationBar: ActionBar(children: [
-        if (a.id != null && (a.status == 'requested' || a.status == 'proposed')) TextButton(onPressed: busy ? null : () => _save('rejected'), child: const Text('Reject')),
-        if (a.status == 'approved') TextButton(onPressed: busy ? null : () => _save('cancelled'), child: const Text('Cancel booking')),
-        if (a.status == 'approved') TextButton(onPressed: busy ? null : () => _save('done'), child: const Text('Mark done')),
+        if (a.id != null && (a.status == 'requested' || a.status == 'proposed')) TextButton(onPressed: busy ? null : () => _refuse('rejected'), child: const Text('Reject')),
+        if (a.status == 'approved') TextButton(onPressed: busy ? null : () => _refuse('cancelled'), child: const Text('Cancel booking')),
+        if (a.status == 'approved') TextButton(onPressed: busy ? null : _done, child: const Text('Mark done')),
         if (a.status != 'approved') FilledButton.tonal(onPressed: busy ? null : () => _save('approved'), child: const Text('Approve')),
         FilledButton(onPressed: busy ? null : () => _save(), child: const Text('Save')),
       ]),
-      body: PageBody(child: ListView(padding: const EdgeInsets.all(kSpace16), children: [
+      body: PageBody(child: ListView(controller: scroll, padding: const EdgeInsets.all(kSpace16), children: [
         Row(children: [
           Text('Status', style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(width: kSpace8),
@@ -527,7 +563,7 @@ class _BookingFormState extends State<BookingForm> {
               for (final h in past)
                 ListTile(
                   dense: true,
-                  title: Text('${(h['starts_at'] as String).substring(0, 10)} · ${h['kind']} · ${h['status']}'),
+                  title: Text('${dayLabel(DateTime.parse(h['starts_at'] as String).toLocal())} · ${capital(h['kind'] as String)} · ${capital(h['status'] as String)}'),
                   subtitle: Text([h['title'], h['purpose'] ?? ''].where((x) => '$x'.isNotEmpty).join(' — ')),
                 ),
             ],
@@ -593,6 +629,6 @@ class _BookingFormState extends State<BookingForm> {
             ],
           ),
       ])),
-    );
+    ));
   }
 }
