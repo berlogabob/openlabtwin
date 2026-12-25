@@ -1,0 +1,80 @@
+{
+ "name": "Storage tools · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/storage_tools.dart StorageTools",
+ "slot": 14,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Tools",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "Record movement",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Needs attention",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Late returns",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Places",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Pair boxes and consoles",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Archive",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Usage",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Loans & movements report",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ]
+}

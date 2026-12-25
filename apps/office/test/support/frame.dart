@@ -12,6 +12,7 @@ typedef FrameText = ({String text, String? style, String? color});
 const _keys = {
   'text': ['v'], 'appbar': ['v', 'sub'], 'button': ['v'], 'chip': ['v'], 'pill': ['v'], 'fab': ['v'],
   'input': ['label', 'hint', 'v'], 'tile': ['title', 'sub'], 'segmented': ['items'], 'section': ['v'],
+  'dialog': ['title'],
 };
 
 List<FrameText> frameTexts(Map spec) {
@@ -20,7 +21,7 @@ List<FrameText> frameTexts(Map spec) {
     if (node is List) node.forEach(walk);
     if (node is! Map) return;
     final type = node['t'];
-    if (type != null && !_keys.containsKey(type) && !const {'row', 'col', 'icon', 'divider', 'spacer', 'bottomnav'}.contains(type)) {
+    if (type != null && !_keys.containsKey(type) && !const {'row', 'col', 'icon', 'divider', 'spacer', 'bottomnav', 'box'}.contains(type)) {
       throw ArgumentError('test/support/frame.dart does not read "$type" yet');
     }
     for (final key in _keys[type] ?? const <String>[]) {
@@ -28,13 +29,18 @@ List<FrameText> frameTexts(Map spec) {
       for (final text in v is List ? v : [?v]) {
         out.add((
           text: text as String,
-          style: node['style'] as String? ?? (type == 'appbar' ? 'titleLarge' : type == 'pill' ? 'labelMedium' : null),
+          style: node['style'] as String? ?? (type == 'appbar' ? 'titleLarge' : type == 'dialog' ? 'headlineSmall' : type == 'pill' ? 'labelMedium' : null),
           color: node['color'] as String?,
         ));
       }
     }
     walk(node['c']);
     walk(node['trail']);
+    if (type == 'dialog') {
+      for (final label in [node['cancel'] ?? 'Cancel', node['action']]) {
+        out.add((text: label as String, style: null, color: null));
+      }
+    }
   }
 
   for (final part in ['top', 'body', 'bottom']) {
