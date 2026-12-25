@@ -8,7 +8,6 @@ The tokens, the office theme and the shared parts are in ([0062](decisions/0062-
 
 1. Go over each screen: fields, headings, buttons, the More page; the site's view and range buttons.
 2. FigCraft frames of every screen in `design/figcraft/`, checked against the app.
-3. The videowall's own page on the same tokens.
 
 ## Next: storage rebuild (Wave 36)
 

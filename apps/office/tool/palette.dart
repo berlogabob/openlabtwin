@@ -10,7 +10,7 @@ int _argb(String hex) => 0xFF000000 | int.parse(hex.substring(1), radix: 16);
 
 /// The Material 3 roles, then four roles for every other seed: the colour, the text on it, its quiet container and the
 /// text on that. Material's own scheme for a red seed turns every surface pink and the red brown, so the brand keeps its
-/// strength here and the surfaces take the hue of the `paper` seed with almost no colour.
+/// strength here; the secondary role and the surfaces take the hue of the `paper` seed with little or no colour.
 Map<String, Map<String, String>> palette(Map<String, String> seeds) {
   final brand = Hct.fromInt(_argb(seeds['brand']!)), paper = Hct.fromInt(_argb(seeds['paper']!));
   DynamicScheme scheme(bool isDark) => DynamicScheme(
@@ -19,10 +19,10 @@ Map<String, Map<String, String>> palette(Map<String, String> seeds) {
         isDark: isDark,
         contrastLevel: 0,
         primaryPalette: TonalPalette.of(brand.hue, brand.chroma),
-        secondaryPalette: TonalPalette.of(brand.hue, 12),
+        secondaryPalette: TonalPalette.of(paper.hue, 10),
         tertiaryPalette: TonalPalette.of(brand.hue + 60, 24),
-        neutralPalette: TonalPalette.of(paper.hue, 3),
-        neutralVariantPalette: TonalPalette.of(paper.hue, 7),
+        neutralPalette: TonalPalette.of(paper.hue, 1.5),
+        neutralVariantPalette: TonalPalette.of(paper.hue, 5),
       );
   final light = scheme(false), dark = scheme(true);
   final roles = {
