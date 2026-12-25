@@ -15,72 +15,35 @@ class StorageTools extends StatelessWidget {
   const StorageTools({super.key, required this.refs});
   final Refs refs;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Tools')),
-    body: PageBody(child: ListView(
-      children: [
-        ListTile(
-          title: const Text('Record movement'),
-          onTap: () => recordMovement(context, refs),
-        ),
-        ListTile(
-          title: const Text('Needs attention'),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => NeedsAttentionPage(refs: refs),
-            ),
+  Widget build(BuildContext context) {
+    ListTile tool(IconData icon, String title, Widget Function() page) => ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page())),
+    );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tools')),
+      body: PageBody(child: ListView(
+        children: [
+          const SectionTitle('Stock and loans'),
+          ListTile(
+            leading: const Icon(Icons.swap_horiz),
+            title: const Text('Record movement'),
+            onTap: () => recordMovement(context, refs),
           ),
-        ),
-        ListTile(
-          title: const Text('Late returns'),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => LateLoansPage(refs: refs),
-            ),
-          ),
-        ),
-        ListTile(
-          title: const Text('Places'),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(builder: (_) => PlacesPage(refs: refs)),
-          ),
-        ),
-        ListTile(
-          title: const Text('Pair boxes and consoles'),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(builder: (_) => const PairingPage()),
-          ),
-        ),
-        ListTile(
-          title: const Text('Archive'),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(builder: (_) => ArchiveScreen(refs: refs)),
-          ),
-        ),
-        ListTile(
-          title: const Text('Usage'),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(builder: (_) => UsageScreen(refs: refs)),
-          ),
-        ),
-        ListTile(
-          title: const Text('Loans & movements report'),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (_) => MovementsReportScreen(refs: refs),
-            ),
-          ),
-        ),
-      ],
-    )),
-  );
+          tool(Icons.error_outline, 'Needs attention', () => NeedsAttentionPage(refs: refs)),
+          tool(Icons.schedule, 'Late returns', () => LateLoansPage(refs: refs)),
+          const SectionTitle('Set up'),
+          tool(Icons.place_outlined, 'Places', () => PlacesPage(refs: refs)),
+          tool(Icons.link, 'Pair boxes and consoles', () => const PairingPage()),
+          const SectionTitle('Records and reports'),
+          tool(Icons.folder_outlined, 'Archive', () => ArchiveScreen(refs: refs)),
+          tool(Icons.bar_chart, 'Usage', () => UsageScreen(refs: refs)),
+          tool(Icons.assignment_outlined, 'Loans & movements report', () => MovementsReportScreen(refs: refs)),
+        ],
+      )),
+    );
+  }
 }
 
 class NeedsAttentionPage extends StatefulWidget {
@@ -160,7 +123,7 @@ class _NeedsAttentionPageState extends State<NeedsAttentionPage> {
       dense: true,
       leading: Icon(Icons.error_outline, color: toneColor(context, Tone.warn)),
       title: Text(i['detail'] as String),
-      subtitle: Text(code.replaceAll('_', ' ')),
+      subtitle: Text(capital(code.replaceAll('_', ' '))),
       onTap: placeIssue
           ? () async {
               final p = refs.places

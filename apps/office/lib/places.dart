@@ -202,7 +202,8 @@ class _PlacesPageState extends State<PlacesPage> {
         if (rows == null) {
           return const Center(child: CircularProgressIndicator());
         }
-        return ListView(
+        return PageBody(child: ListView(
+          padding: const EdgeInsets.only(bottom: 88), // the last row clears the Add button
           children: [
             for (final (p, depth) in placeTree(refs.places))
               ListTile(
@@ -224,7 +225,7 @@ class _PlacesPageState extends State<PlacesPage> {
                 },
               ),
           ],
-        );
+        ));
       },
     ),
   );

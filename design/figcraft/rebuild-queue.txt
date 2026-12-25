@@ -2,12 +2,24 @@
 # `build.py audit --queue`; emptied by `build.py all --save` on the Mac.
 idea_dark.json	missing
 idea_light.json	missing
+item_dark.json	stale
+item_light.json	stale
 movements_report_dark.json	missing
 movements_report_light.json	missing
+needs_attention_dark.json	missing
+needs_attention_light.json	missing
+not_found_dark.json	missing
+not_found_light.json	missing
 pairing_dark.json	missing
 pairing_light.json	missing
 pairing_result_dark.json	missing
 pairing_result_light.json	missing
+person_dark.json	missing
+person_light.json	missing
+place_move_dark.json	stale
+place_move_light.json	stale
+places_dark.json	missing
+places_light.json	missing
 requests_report_dark.json	missing
 requests_report_light.json	missing
 scan_dark.json	missing
@@ -16,6 +28,8 @@ sheet_dark.json	missing
 sheet_light.json	missing
 sheets_dark.json	stale
 sheets_light.json	stale
+tools_dark.json	stale
+tools_light.json	stale
 tv_dark.json	stale
 tv_form_dark.json	missing
 tv_form_light.json	missing

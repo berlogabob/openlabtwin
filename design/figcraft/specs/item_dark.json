@@ -18,17 +18,13 @@
    "w": "fill",
    "c": [
     {
-     "t": "text",
-     "v": "No reference photo",
-     "style": "bodyMedium"
-    },
-    {
      "t": "row",
      "c": [
       {
        "t": "button",
-       "kind": "text",
-       "v": "Add photo"
+       "kind": "outlined",
+       "v": "Add photo",
+       "icon": "add_a_photo"
       }
      ]
     },
@@ -93,7 +89,7 @@
      "trail": [
       {
        "t": "text",
-       "v": "2",
+       "v": "2 here",
        "style": "labelSmall"
       }
      ],
@@ -123,7 +119,7 @@
      "trail": [
       {
        "t": "text",
-       "v": "1",
+       "v": "1 out",
        "style": "labelSmall"
       }
      ],

@@ -1,0 +1,33 @@
+{
+ "name": "Needs attention · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/storage_tools.dart NeedsAttentionPage",
+ "slot": 59,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Needs attention",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "R15 · Shelf was never counted",
+   "sub": "Never counted",
+   "lead": "error_outline",
+   "trail": [
+    {
+     "t": "button",
+     "kind": "text",
+     "v": "Dismiss"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ]
+}

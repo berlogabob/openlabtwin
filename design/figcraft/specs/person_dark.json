@@ -1,0 +1,58 @@
+{
+ "name": "One person · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/storage_home.dart PersonPage",
+ "slot": 55,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Ana Prova",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "Student",
+   "sub": "Student number S100",
+   "lead": "person",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "ana@example.org",
+   "lead": "mail",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Has now",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Camera · TL-0004",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ]
+}

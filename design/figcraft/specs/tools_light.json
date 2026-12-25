@@ -13,8 +13,24 @@
  ],
  "body": [
   {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Stock and loans",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
    "t": "tile",
    "title": "Record movement",
+   "lead": "swap_horiz",
    "pad": [
     "s8",
     "s16"
@@ -23,6 +39,7 @@
   {
    "t": "tile",
    "title": "Needs attention",
+   "lead": "error_outline",
    "pad": [
     "s8",
     "s16"
@@ -31,14 +48,31 @@
   {
    "t": "tile",
    "title": "Late returns",
+   "lead": "schedule",
    "pad": [
     "s8",
     "s16"
    ]
   },
   {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Set up",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
    "t": "tile",
    "title": "Places",
+   "lead": "place",
    "pad": [
     "s8",
     "s16"
@@ -47,14 +81,31 @@
   {
    "t": "tile",
    "title": "Pair boxes and consoles",
+   "lead": "link",
    "pad": [
     "s8",
     "s16"
    ]
   },
   {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Records and reports",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
    "t": "tile",
    "title": "Archive",
+   "lead": "folder",
    "pad": [
     "s8",
     "s16"
@@ -63,6 +114,7 @@
   {
    "t": "tile",
    "title": "Usage",
+   "lead": "bar_chart",
    "pad": [
     "s8",
     "s16"
@@ -71,6 +123,7 @@
   {
    "t": "tile",
    "title": "Loans & movements report",
+   "lead": "assignment",
    "pad": [
     "s8",
     "s16"

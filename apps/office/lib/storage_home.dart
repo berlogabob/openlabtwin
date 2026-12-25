@@ -166,10 +166,10 @@ class _StorageHomeState extends State<StorageHome> {
                   .firstOrNull?['name']
                   ?.toString() ??
               '?';
-          Widget row((int?, int?, String?, num, String?) r) => ListTile(
+          Widget row((int?, int?, String?, num, String?) r, {bool named = true}) => ListTile(
             onTap: () => openItem(r.$2),
             title: Text(
-              '${person(r.$1)} · ${refs.itemNames[r.$2] ?? '?'}${r.$3 == null ? ' · ${r.$4}' : ' · ${r.$3}'}',
+              '${named ? '${person(r.$1)} · ' : ''}${refs.itemNames[r.$2] ?? '?'}${r.$3 == null ? ' · ${r.$4}' : ' · ${r.$3}'}',
             ),
           );
           return PageBody(child: ListView(
@@ -243,16 +243,9 @@ class _StorageHomeState extends State<StorageHome> {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(
-                        builder: (_) => Scaffold(
-                          appBar: AppBar(title: Text('${p['name']}')),
-                          body: ListView(
-                            children: [
-                              for (final r in rows.where(
-                                (r) => r.$1 == p['id'],
-                              ))
-                                row(r),
-                            ],
-                          ),
+                        builder: (_) => PersonPage(
+                          person: p,
+                          loans: [for (final r in rows) if (r.$1 == p['id']) row(r, named: false)],
                         ),
                       ),
                     ),
@@ -262,6 +255,28 @@ class _StorageHomeState extends State<StorageHome> {
           ));
         },
       ),
+    );
+  }
+}
+
+/// Who a person is and what they have now.
+class PersonPage extends StatelessWidget {
+  const PersonPage({super.key, required this.person, required this.loans});
+  final Rec person;
+  final List<Widget> loans;
+
+  @override
+  Widget build(BuildContext context) {
+    final email = '${person['email'] ?? ''}', number = '${person['student_number'] ?? ''}';
+    return Scaffold(
+      appBar: AppBar(title: Text('${person['name']}')),
+      body: PageBody(child: ListView(children: [
+        if (person['kind'] != null) ListTile(leading: const Icon(Icons.person_outline), title: Text(capital('${person['kind']}')), subtitle: number.isEmpty ? null : Text('Student number $number')),
+        if (email.isNotEmpty) ListTile(leading: const Icon(Icons.mail_outline), title: SelectionArea(child: Text(email))),
+        const SectionTitle('Has now'),
+        if (loans.isEmpty) const ListTile(title: Text('Nothing out with them.')),
+        ...loans,
+      ])),
     );
   }
 }
