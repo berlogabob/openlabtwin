@@ -36,8 +36,12 @@ Map<String, List<Rec>> fakeTables() => {
     for (final (i, title) in ['Micro robot arm', 'Sound map of the campus'].indexed)
       {
         'id': i + 1, 'body': 'A small idea', 'status': 'new', 'workshop': i == 1, 'created_at': '2030-01-08T10:00:00Z',
-        'ai_title': title, 'ai_keywords': ['making', 'sensors'], 'people': {'name': 'Ana Prova'},
+        'ai_title': title, 'ai_keywords': ['making', 'sensors'], 'people': {'name': 'Ana Prova', 'email': 'ana@example.org', 'student_number': 'S100'},
+        'person_id': 2, 'ai_summary': 'A small arm that sorts screws', 'ai_model': 'gemma', 'ai_done_at': '2030-01-08T10:15:00Z',
       },
+  ],
+  'idea_matches': [
+    {'idea_a': 1, 'idea_b': 3, 'kind': 'similar', 'score': 0.712, 'reason': 'similar topic: sensors', 'b': {'id': 3, 'ai_title': 'Sound map of the campus', 'people': {'name': 'Rui Exemplo'}}},
   ],
   'consultation_hours': [
     {'id': 1, 'weekday': 2, 'from_time': '14:00:00', 'to_time': '17:00:00', 'slot_minutes': 30, 'places': {'name': 'Tech Lab'}, 'people': {'name': 'Ana Prova'}},

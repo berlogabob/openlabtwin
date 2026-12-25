@@ -488,4 +488,11 @@ void main() {
     expect(piPower('0x80000'), 'hit heat limit since boot');
     expect(piPower('0x80008'), 'too hot now');
   });
+
+  test('what the wall server says about a file, in words', () {
+    expect(renderWords('queued'), 'waiting to be prepared');
+    expect(renderWords('rendering 40%'), 'preparing 40%');
+    expect(renderWords('failed: ffmpeg exit 1'), 'could not be prepared: check the file or upload it again');
+    expect(renderWords('failed: disk'), contains('disk is full'));
+  });
 }

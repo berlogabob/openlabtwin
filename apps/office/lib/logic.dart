@@ -933,3 +933,15 @@ String? piPower(String? throttled) {
   ];
   return parts.isEmpty ? 'throttled since boot' : parts.join(', ');
 }
+
+/// What the wall server says about preparing a file ('queued', 'rendering 40%', 'failed: ffmpeg exit 1'), in words.
+String renderWords(String job) => switch (job) {
+  'queued' => 'waiting to be prepared',
+  'failed: disk' => "could not be prepared: the wall server's disk is full",
+  _ when job.startsWith('rendering') => job.replaceFirst('rendering', 'preparing'),
+  _ when job.startsWith('failed') => 'could not be prepared: check the file or upload it again',
+  _ => job,
+};
+
+/// Why two ideas match: the AI's reason and how close they are.
+String matchWords(Map<String, dynamic> m) => '${m['reason']} · ${((m['score'] as num) * 100).round()} % match';

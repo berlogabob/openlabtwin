@@ -26,7 +26,7 @@ After every save the form lists **clashes**:
 
 They are warnings. You decide.
 
-Later: **Reject**, **Cancel booking** (removes it from the site), or **Mark done**.
+Later: **Reject**, **Cancel booking** (removes it from the site), or **Mark done**. The first two ask before they act; after Mark done the message at the bottom has **Undo** while the booking is open.
 
 ## Equipment for a booking
 
@@ -158,13 +158,13 @@ The old A4 sheets of what students took home become data for statistics, in thre
    - **Student:** picked by student number or name when they're already known; otherwise **New student**.
    - **Course**, **Out on**, **Back on** (tap to pick the day).
    - **Lines:** the item as written, the quantity, and the lab item it is (suggested when the name is close). Leave "No item (keep the text)" when it matches nothing: the text is kept, and you can match it later.
-   - **Approve** saves the loans; **Reject** keeps the sheet out of the statistics.
+   - **Approve** saves the loans; **Reject** (asks first) keeps the sheet out of the statistics.
 
 The AI's version is never used without your check. Historic loans don't change today's stock.
 
 **Collections.** Storage → **Tools** → **Archive** lists the digitised collections under the sheets to check: each with its sheets, how many are checked, its loan lines and the years they cover. Open one to read its checked lines (what, how many, the day it went out, the course, the person) and search them by item, course, year or person. Only signed-in staff see this; the page pictures stay on the machine that holds the archive.
 
-**Usage** (chart icon on the Storage tab) shows what was used most (archive and today's loans), what ran out (the most out at once reached what the lab owns: a candidate to buy more of), and use by course.
+**Usage** (chart icon on the Storage tab) shows what was used most (how many were lent, on paper forms and in the office), what ran out (the most out at once reached what the lab owns: a candidate to buy more of), and use by course.
 
 ## "Book me": students request consultations by QR
 
@@ -230,6 +230,7 @@ On the lab network, open the wall server's page and use **Upload** there to add 
 
   Each slide has its seconds on screen (default 10), optional start and end dates, and an on/off switch. Drag to reorder. If a page's file is missing from the folder (renamed or deleted), the page keeps its file name, the list says FILE MISSING, and the TV skips it until the file is back.
 - **Starting pages:** the Book me QR code, the Idea hub QR code, Upcoming events and 3 random student ideas. Reorder, edit, hide or delete them like any other page.
+- **How it works, and where the files go:** the info button beside the status line, on the TV and on the Video wall tab.
 - **Is the TV alive?** The top of the office TV screen shows the node's heartbeat: what plays now ("Takeover: PROTO26 until 20:00" or "Normal loop: 4 pages"), when the playlist was last built, and how many files. It turns red when the build is more than 5 minutes old or the last run failed (with the error). The TV's own footer also says so in red when its playlist is more than 5 minutes old.
 - **Several screens:** every TV works out the current page from the clock, so all screens show the same page (and the same second of a video, the same three ideas) at the same moment. They need correct clocks.
 - **Busy days:** the schedule column shrinks its text until every card fits.

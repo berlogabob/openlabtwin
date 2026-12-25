@@ -34,11 +34,11 @@
   {
    "t": "tile",
    "title": "Camera",
-   "sub": "Archive 42 · live 9",
+   "sub": "42 on paper forms, 9 in the office",
    "trail": [
     {
      "t": "text",
-     "v": "51",
+     "v": "51 lent",
      "style": "labelSmall"
     }
    ],
@@ -50,11 +50,11 @@
   {
    "t": "tile",
    "title": "Tripod",
-   "sub": "Archive 17 · live 0",
+   "sub": "17 on paper forms, 0 in the office",
    "trail": [
     {
      "t": "text",
-     "v": "17",
+     "v": "17 lent",
      "style": "labelSmall"
     }
    ],
@@ -115,7 +115,7 @@
    "trail": [
     {
      "t": "text",
-     "v": "20",
+     "v": "20 lent",
      "style": "labelSmall"
     }
    ],
