@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
+import 'ui.dart';
 
 class IdeasScreen extends StatefulWidget {
   const IdeasScreen({super.key});
@@ -46,8 +47,8 @@ class _IdeasScreenState extends State<IdeasScreen> {
         appBar: AppBar(title: const Text('Ideas'), actions: [IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _reload)]),
         body: Column(children: [
           Padding(
-            padding: const EdgeInsets.all(12),
-            child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            padding: const EdgeInsets.all(kSpace12),
+            child: Wrap(spacing: kSpace12, runSpacing: kSpace8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               SegmentedButton<String>(
                 segments: [
                   ButtonSegment(value: 'new', label: Text(_label('New', 'new'))),
@@ -144,10 +145,10 @@ class _IdeaPageState extends State<IdeaPage> {
     final person = i['people'] as Rec;
     return Scaffold(
       appBar: AppBar(title: Text((i['ai_title'] as String?) ?? 'Idea')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
+      body: ListView(padding: const EdgeInsets.all(kSpace16), children: [
         Text('${person['name']} · ${person['email'] ?? ''}${person['student_number'] == null ? '' : ' · ${person['student_number']}'}'),
         Text('Status: ${i['status']}${i['workshop'] == true ? ' · workshop bank' : ''}'),
-        const SizedBox(height: 12),
+        const SizedBox(height: kSpace12),
         Text('What they wrote', style: Theme.of(context).textTheme.titleSmall),
         SelectionArea(child: Text(i['body'] as String)),
         if (i['can_bring'] != null) Text('Can bring: ${i['can_bring']}'),
@@ -159,8 +160,8 @@ class _IdeaPageState extends State<IdeaPage> {
         TextField(controller: title, decoration: const InputDecoration(labelText: 'Title')),
         TextField(controller: summary, decoration: const InputDecoration(labelText: 'Summary'), maxLines: 3),
         TextField(controller: keywords, decoration: const InputDecoration(labelText: 'Keywords, comma-separated')),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        const SizedBox(height: kSpace12),
+        Wrap(spacing: kSpace8, runSpacing: kSpace8, children: [
           FilledButton(
             onPressed: () => _set({
               'ai_title': title.text.trim(),

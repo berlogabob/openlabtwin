@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
 import 'logic.dart';
+import 'ui.dart';
 import 'tv_screen.dart' show mmss, tvFolder;
 
 const wallModes = {'videowall': 'Videowall: one picture over all screens', 'mosaic': 'Mosaic: one file per screen'};
@@ -121,7 +122,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
     if (timeline is! List || timeline.isEmpty) return const SizedBox.shrink();
     String hm(dynamic value) => hhmm(DateTime.parse(value as String).toLocal());
     return Card(
-      margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      margin: const EdgeInsets.fromLTRB(kSpace12, kSpace4, kSpace12, kSpace8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -220,7 +221,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                   )
                 else ...[
                   Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: kSpace8),
                     child: const Text('Files (none ticked: every file in the folder)'),
                   ),
                   for (final m in media.where((m) => !_announcement(m)))
@@ -299,10 +300,10 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                     onChanged: (v) => set(() => activityId = v),
                   ),
                   if (activityId == null) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: kSpace8),
                     Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                      spacing: kSpace8,
+                      runSpacing: kSpace8,
                       children: [
                         OutlinedButton(
                           onPressed: () async {
@@ -322,10 +323,10 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                           TextButton(onPressed: () => set(() => from = to = null), child: const Text('Clear dates')),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: kSpace8),
                     Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                      spacing: kSpace8,
+                      runSpacing: kSpace8,
                       children: [
                         OutlinedButton(
                           onPressed: () async {
@@ -552,13 +553,13 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
       final at = s['seen_at'] ?? status?['seen_at'];
       return at == null ? 'last seen unknown' : 'last seen ${hm(DateTime.parse(at as String).toLocal())}';
     }
-    Color colour(Map s) => stale || s['on'] != true
-        ? Colors.grey
+    Tone tone(Map s) => stale || s['on'] != true
+        ? Tone.neutral
         : piPower(s['throttled'] as String?) != null || ((s['drift_ms'] as num?)?.abs() ?? 0) > 100
-        ? Colors.orange
-        : Colors.green;
+        ? Tone.warn
+        : Tone.good;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(kSpace16, 0, kSpace16, kSpace8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -570,10 +571,10 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                     '${e.key.toUpperCase()}: ${piPower((e.value as Map)['throttled'] as String?)}',
               ];
               return Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: kSpace4),
                 child: Text(
                   bad.isEmpty ? 'Power: all screens on clean power' : 'Power: ${bad.join(' · ')}',
-                  style: TextStyle(color: bad.isEmpty ? null : Colors.orange.shade800),
+                  style: TextStyle(color: bad.isEmpty ? null : toneColor(context, Tone.warn)),
                 ),
               );
             },
@@ -595,8 +596,11 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                         width: 34,
                         height: 26,
                         alignment: Alignment.center,
-                        color: colour(screens[c] as Map),
-                        child: Text(c.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 11)),
+                        color: toneColors(context, tone(screens[c] as Map)).$1,
+                        child: Text(
+                          c.toUpperCase(),
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: toneColors(context, tone(screens[c] as Map)).$2),
+                        ),
                       ),
                     ),
                   ),
@@ -633,15 +637,14 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                     final now = DateTime.now();
                     final stale = wallStaleLine(status, now);
                     final st = wallStatusLine(status, now);
-                    return ListTile(
-                      dense: true,
-                      leading: stale == null ? Icon(st.ok ? Icons.check_circle : Icons.warning, color: st.ok ? Colors.green : Colors.red) : null,
-                      title: Text(stale ?? st.text, style: TextStyle(color: stale != null ? Colors.grey : (st.ok ? null : Colors.red))),
+                    return StatusLine(
+                      stale ?? st.text,
+                      tone: stale != null ? Tone.neutral : (st.ok ? Tone.good : Tone.bad),
                     );
                   },
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: kSpace16),
                   child: Column(children: [
                     DropdownButtonFormField<String>(
                       initialValue: mode,
@@ -666,7 +669,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                       onChanged: (v) => setState(() => fit = v!),
                     ),
                     Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: _showNow, child: const Text('Show now'))),
-                    Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Card(child: Padding(padding: const EdgeInsets.all(kSpace12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('Files: $tvFolder'),
                       const Text('Add files on the lab network: open the wall server page and use Upload.'),
                     ]))),
@@ -674,31 +677,34 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                       const ListTile(dense: true, title: Text('Announcements')),
                       for (final m in media.where(_announcement)) ListTile(dense: true, title: Text(m['name'] as String), trailing: TextButton(onPressed: () => _putOnScreen(m['name'] as String), child: const Text('Put on screen'))),
                     ])),
-                    Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Card(child: Padding(padding: const EdgeInsets.all(kSpace12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('Bezel gap: ${state?['bezel'] is Map ? '${(state!['bezel'] as Map)['x']} × ${(state!['bezel'] as Map)['y']} px' : 'server default'}'),
                       for (final axis in ['x', 'y']) Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [SizedBox(width: 24, child: Text(axis.toUpperCase())), for (final step in [-10, -2, 2, 10]) TextButton(onPressed: () => _adjustBezel(axis, step), child: Text(step > 0 ? '+$step' : '$step'))]),
                       SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Test pattern'), value: (state?['overlay'] as Map?)?['kind'] == 'test', onChanged: (v) => v ? _overlay('test', 'all') : _run(() => setWallState({'overlay': null}))),
                       const Text('Frame width between two pictures in mm ÷ 0.264 (720N pixel pitch). Adjust until the pattern runs straight across frames.'),
                     ]))),
-                    if (previewUrl != null) Padding(padding: const EdgeInsets.all(8), child: Image.network(previewUrl!, height: 180, fit: BoxFit.contain)),
+                    if (previewUrl != null) Padding(padding: const EdgeInsets.all(kSpace8), child: Image.network(previewUrl!, height: 180, fit: BoxFit.contain)),
                   ]),
                 ),
                 _today(),
                 _grid(),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: kSpace16),
                   child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: kSpace8,
+                    runSpacing: kSpace8,
                     children: [
                       FilledButton.tonal(
-                        style: blackout ? FilledButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white) : null,
+                        style: blackout ? FilledButton.styleFrom(
+                                backgroundColor: Theme.of(context).colorScheme.error,
+                                foregroundColor: Theme.of(context).colorScheme.onError,
+                              ) : null,
                         onPressed: () => _run(() => setWallState({'blackout': !blackout})),
                         child: Text(blackout ? 'Blackout on: turn off' : 'Blackout'),
                       ),
                       Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.nights_stay_outlined, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                        const SizedBox(width: 6),
+                        Icon(Icons.nights_stay_outlined, size: kIconDense, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        const SizedBox(width: kSpace8),
                         Text('Night sleep ${sleep?['from'] ?? '20:00'}–${sleep?['to'] ?? '08:00'}'),
                         TextButton(onPressed: _editSleep, child: const Text('[edit]')),
                       ]),
@@ -719,12 +725,12 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                 ),
                 if (list.any((s) => s.preset))
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: kSpace16, vertical: kSpace4),
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: kSpace8,
+                        runSpacing: kSpace8,
                         children: [
                           for (final s in list.where((s) => s.preset))
                             FilledButton.tonal(
@@ -736,7 +742,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                     ),
                   ),
                 const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  padding: EdgeInsets.fromLTRB(kSpace16, kSpace8, kSpace16, kSpace4),
                   child: SelectionArea(
                     child: Text(
                       'The wall plays these entries in this order, then starts again, with the TV\'s rules for dates, '
@@ -765,7 +771,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                                   onPressed: () => _showSlideNow(s),
                                 ),
                                 title: Text(s.title.isNotEmpty ? s.title : (s.mediaNames.isEmpty ? 'All files' : s.mediaNames.first)),
-                                subtitle: Text(_subtitle(s), style: TextStyle(color: _render(s).startsWith('failed') ? Colors.red : null)),
+                                subtitle: Text(_subtitle(s), style: TextStyle(color: _render(s).startsWith('failed') ? toneColor(context, Tone.bad) : null)),
                                 onTap: () => _edit(s),
                               ),
                           ],

@@ -12,6 +12,7 @@ import 'hours.dart';
 import 'ideas_screen.dart';
 import 'tv_screen.dart';
 import 'wall_screen.dart';
+import 'ui.dart';
 
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseKey = String.fromEnvironment(
@@ -34,6 +35,8 @@ Future<void> main() async {
     // a bad key or no network at boot must not leave a blank white page (lesson from UNIDCOM RIMS)
     runApp(
       MaterialApp(
+        theme: officeTheme(Brightness.light),
+        darkTheme: officeTheme(Brightness.dark),
         home: Scaffold(
           body: Center(child: Text('Could not start the office: $e')),
         ),
@@ -50,7 +53,8 @@ class OfficeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Lab office',
-    theme: ThemeData(colorSchemeSeed: const Color(0xFFB3261E)),
+    theme: officeTheme(Brightness.light),
+    darkTheme: officeTheme(Brightness.dark),
     // 24-hour clock everywhere, time pickers included, whatever the phone's locale says
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
@@ -127,21 +131,21 @@ class _LoginPageState extends State<LoginPage> {
               'Lab office',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: kSpace16),
             TextField(
               controller: email,
               decoration: const InputDecoration(labelText: 'Staff email'),
               keyboardType: TextInputType.emailAddress,
               onSubmitted: (_) => _send(),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: kSpace12),
             FilledButton(
               onPressed: _send,
               child: const Text('Send sign-in link'),
             ),
             if (message != null)
               Padding(
-                padding: const EdgeInsets.only(top: 12),
+                padding: const EdgeInsets.only(top: kSpace12),
                 child: Text(message!),
               ),
           ],

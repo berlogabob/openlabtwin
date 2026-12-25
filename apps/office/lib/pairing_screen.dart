@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'download.dart';
 import 'pairing_logic.dart';
 import 'scan_widget.dart';
+import 'ui.dart';
 
 class PairingPage extends StatefulWidget {
   const PairingPage({super.key, this.camera = true});
@@ -28,7 +29,7 @@ class _PairingPageState extends State<PairingPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Pair boxes and consoles')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(kSpace16),
         children: [
           if (step < 2) ...[
             Text(
@@ -74,7 +75,7 @@ class _PairingPageState extends State<PairingPage> {
             for (final serial in result.duplicateConsoles)
               ListTile(title: Text('Console $serial')),
             Wrap(
-              spacing: 8,
+              spacing: kSpace8,
               children: [
                 FilledButton(
                   onPressed: () => downloadText(

@@ -9,6 +9,7 @@ import 'logic.dart';
 import 'pick.dart';
 import 'pick_photo.dart';
 import 'scan_screen.dart';
+import 'ui.dart';
 
 typedef ItemRows = (List<Rec>, List<Rec>, List<Rec>, List<Rec>);
 
@@ -340,7 +341,7 @@ class _ItemPageState extends State<ItemPage> {
         String person(Object? id) =>
             '${refs.people.where((p) => p['id'] == id).firstOrNull?['name'] ?? '?'}';
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(kSpace16),
           children: [
             FutureBuilder<List<Rec>>(
               future: photos,
@@ -402,7 +403,7 @@ class _ItemPageState extends State<ItemPage> {
               },
             ),
             Wrap(
-              spacing: 8,
+              spacing: kSpace8,
               children: [
                 for (final action in [
                   if (item['kind'] == 'consumable') 'Use' else 'Hand out',

@@ -7,6 +7,7 @@ import 'pairing_screen.dart';
 import 'archive_screen.dart';
 import 'usage_screen.dart';
 import 'movements_report_screen.dart';
+import 'ui.dart';
 
 class StorageTools extends StatelessWidget {
   const StorageTools({super.key, required this.refs});
@@ -128,7 +129,7 @@ class _NeedsAttentionPageState extends State<NeedsAttentionPage> {
     final placeIssue = code == 'never_counted' || code == 'stale_count';
     return ListTile(
       dense: true,
-      leading: const Icon(Icons.error_outline, color: Colors.orange),
+      leading: Icon(Icons.error_outline, color: toneColor(context, Tone.warn)),
       title: Text(i['detail'] as String),
       subtitle: Text(code.replaceAll('_', ' ')),
       onTap: placeIssue

@@ -5,6 +5,7 @@ import 'data.dart';
 import 'inventory.dart';
 import 'logic.dart';
 import 'pick.dart';
+import 'ui.dart';
 
 class ArchiveScreen extends StatefulWidget {
   const ArchiveScreen({super.key, required this.refs});
@@ -120,7 +121,7 @@ class _SheetPageState extends State<SheetPage> {
   }
 
   Widget _form(BuildContext context) => ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(kSpace16),
         children: [
           Row(children: [
             Expanded(
@@ -136,11 +137,11 @@ class _SheetPageState extends State<SheetPage> {
           TextField(controller: course, decoration: const InputDecoration(labelText: 'Course')),
           TextField(controller: outOn, decoration: const InputDecoration(labelText: 'Out on (YYYY-MM-DD)')),
           TextField(controller: backOn, decoration: const InputDecoration(labelText: 'Back on (YYYY-MM-DD)')),
-          const SizedBox(height: 12),
+          const SizedBox(height: kSpace12),
           for (var i = 0; i < lines.length; i++) _line(i),
           OutlinedButton.icon(onPressed: () => setState(() => lines.add({'item_text': '', 'qty': 1})), icon: const Icon(Icons.add), label: const Text('Add line')),
           ExpansionTile(title: const Text('Transcription'), children: [ListTile(title: Text(widget.sheet['raw_text'] as String? ?? ''))]),
-          const SizedBox(height: 12),
+          const SizedBox(height: kSpace12),
           Row(children: [
             OutlinedButton(onPressed: saving ? null : () => _save(false), child: const Text('Reject')),
             const Spacer(),
@@ -162,7 +163,7 @@ class _SheetPageState extends State<SheetPage> {
         final values = [for (final m in matches) m['id'] as int];
         return Card(
           child: Padding(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(kSpace8),
             child: Column(children: [
               Row(children: [
                 Expanded(child: TextField(controller: text, decoration: const InputDecoration(labelText: 'Item text'), onChanged: (v) => line['item_text'] = v)),

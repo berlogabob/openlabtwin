@@ -35,6 +35,7 @@ scripts/               timetable.py (scrape), export.py (public JSON + lab.ics),
 tests/                 Python tests (plain asserts: uv run python tests/test_x.py)
 apps/site/             public site + TV (Jaspr, static)                 apps/office/  back office (Flutter web)
 apps/tv/               showcase TV (plain HTML, served by the edge node)
+design/tokens/         colours, sizes, radii: the source of every copy (scripts/design_tokens.py)
 .github/workflows/     sync.yml (scrape, export, build, deploy)          test.yml (Python, TV page, site, office tests)
 ```
 
