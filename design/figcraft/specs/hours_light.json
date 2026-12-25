@@ -1,0 +1,47 @@
+{
+ "name": "Consultation hours · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/hours.dart HoursPage",
+ "slot": 8,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Consultation hours",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "Students book these slots with the \"Book me\" QR code; lessons and bookings in the room are left out.",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Tuesday 14:00–17:00",
+   "sub": "30-minute slots · Tech Lab · Ana Prova",
+   "trail": [
+    "delete_outline"
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ],
+ "overlay": [
+  {
+   "x": 190,
+   "y": 712,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "Add hours"
+   }
+  }
+ ]
+}

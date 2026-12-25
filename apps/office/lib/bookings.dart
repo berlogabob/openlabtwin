@@ -228,7 +228,7 @@ class _BookingFormState extends State<BookingForm> {
       builder: (context) => StatefulBuilder(
         builder: (context, set) => AlertDialog(
           title: const Text('New person'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
+          content: Column(mainAxisSize: MainAxisSize.min, spacing: kSpace12, children: [
             TextField(controller: name, decoration: const InputDecoration(labelText: 'Name')),
             TextField(controller: email, decoration: const InputDecoration(labelText: 'Email (private)')),
             DropdownButton<String>(
@@ -269,7 +269,7 @@ class _BookingFormState extends State<BookingForm> {
       builder: (context) => StatefulBuilder(
         builder: (context, set) => AlertDialog(
           title: const Text('Add equipment'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
+          content: Column(mainAxisSize: MainAxisSize.min, spacing: kSpace12, children: [
             Pick<Rec?>(
               label: 'Existing item, or type a new one below',
               value: item,
@@ -311,7 +311,7 @@ class _BookingFormState extends State<BookingForm> {
       builder: (context) => StatefulBuilder(
         builder: (context, set) => AlertDialog(
           title: Text(kind == 'issue' ? 'Issue kit' : 'Return kit'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
+          content: Column(mainAxisSize: MainAxisSize.min, spacing: kSpace12, children: [
             Pick<int?>(
               label: kind == 'issue' ? 'From' : 'Back to',
               value: placeId,
@@ -392,15 +392,17 @@ class _BookingFormState extends State<BookingForm> {
             onSelectionChanged: (v) => setState(() => a.layer = v.first),
           ),
         ]),
+        const SizedBox(height: kSpace16),
         TextField(controller: title, decoration: const InputDecoration(labelText: 'Title (public)')),
+        const SizedBox(height: kSpace12),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: a.kind,
           decoration: const InputDecoration(labelText: 'Kind'),
           items: [for (final k in kinds) DropdownMenuItem(value: k, child: Text(k))],
           onChanged: (v) => a.kind = v!,
         ),
-        const SizedBox(height: kSpace12),
-        Text('Rooms', style: Theme.of(context).textTheme.labelLarge),
+        const SectionTitle('Rooms', indent: 0),
         Wrap(spacing: kSpace8, children: [
           for (final r in refs.rooms)
             FilterChip(
@@ -409,6 +411,7 @@ class _BookingFormState extends State<BookingForm> {
               onSelected: (on) => setState(() => on ? a.placeIds.add(r['id'] as int) : a.placeIds.remove(r['id'])),
             ),
         ]),
+        const SizedBox(height: kSpace12),
         TextField(controller: location, decoration: const InputDecoration(labelText: 'Or off-site location (events)')),
         const SizedBox(height: kSpace12),
         Wrap(spacing: kSpace8, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -437,6 +440,7 @@ class _BookingFormState extends State<BookingForm> {
         ),
         if (a.repeatUntil != null) ...[
           OutlinedButton(onPressed: _pickUntil, child: Text('until ${isoDate(a.repeatUntil!)}')),
+          const SizedBox(height: kSpace12),
           TextField(controller: skip, decoration: const InputDecoration(labelText: 'Skip dates (YYYY-MM-DD, comma-separated)')),
         ],
         const SizedBox(height: kSpace12),
@@ -457,6 +461,7 @@ class _BookingFormState extends State<BookingForm> {
           ),
           IconButton(tooltip: 'New person', icon: const Icon(Icons.person_add), onPressed: _newPerson),
         ]),
+        const SizedBox(height: kSpace12),
         TextField(controller: display, decoration: const InputDecoration(labelText: 'Shown on the site as (e.g. Prof. Cláudia)')),
         if (a.contactLink.isNotEmpty) Padding(padding: const EdgeInsets.only(top: kSpace8), child: SelectionArea(child: Text('Their link: ${a.contactLink}'))),
         if (past.isNotEmpty)
@@ -472,6 +477,7 @@ class _BookingFormState extends State<BookingForm> {
                 ),
             ],
           ),
+        const SizedBox(height: kSpace12),
         Pick<int?>(
           label: 'Club / course / project (optional)',
           value: a.organizationId,
@@ -479,8 +485,11 @@ class _BookingFormState extends State<BookingForm> {
           options: [for (final o in refs.orgs) (o['id'] as int, o['name'] as String)],
           onChanged: (v) => setState(() => a.organizationId = v),
         ),
+        const SizedBox(height: kSpace12),
         TextField(controller: attendees, decoration: const InputDecoration(labelText: 'People attending'), keyboardType: TextInputType.number),
+        const SizedBox(height: kSpace12),
         TextField(controller: purpose, decoration: const InputDecoration(labelText: 'Purpose and notes (private)'), maxLines: 3),
+        const SizedBox(height: kSpace12),
         TextField(controller: note, decoration: const InputDecoration(labelText: 'Public note (shown on the site)')),
         const SizedBox(height: kSpace16),
         Wrap(spacing: kSpace8, runSpacing: kSpace8, children: [
@@ -493,11 +502,11 @@ class _BookingFormState extends State<BookingForm> {
         ]),
         if (warnings != null) ...[
           const SizedBox(height: kSpace16),
-          Text(warnings!.isEmpty ? 'No clashes.' : 'Clashes (${warnings!.length}):', style: Theme.of(context).textTheme.titleSmall),
+          SectionTitle(warnings!.isEmpty ? 'No clashes' : 'Clashes (${warnings!.length})', indent: 0),
           for (final w in warnings!.take(20)) Text('• $w', style: TextStyle(color: toneColor(context, Tone.warn))),
         ],
         const Divider(height: 32),
-        Text('Equipment to prepare', style: Theme.of(context).textTheme.titleMedium),
+        const SectionTitle('Equipment to prepare', indent: 0),
         if (a.id == null) const Text('Save the booking first, then add equipment.'),
         for (final k in kit)
           CheckboxListTile(

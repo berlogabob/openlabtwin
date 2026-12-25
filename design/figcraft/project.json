@@ -1,0 +1,7 @@
+{
+  "name": "OpenLabTwin",
+  "file": "openlabtwin-screens.figcraft",
+  "pages": ["Main pages", "Sheets & Dialogs", "Components", "Foundations", "Alternatives"],
+  "nav": [["Bookings", "calendar_today"], ["Storage", "inventory_2_outlined"], ["Ideas", "lightbulb_outline"], ["TV", "tv"], ["More", "more_horiz"]],
+  "ownColours": "LabColors.of(context)."
+}

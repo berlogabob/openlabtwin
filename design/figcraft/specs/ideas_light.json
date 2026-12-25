@@ -1,0 +1,65 @@
+{
+ "name": "Ideas · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/ideas_screen.dart IdeasScreen",
+ "slot": 4,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Ideas",
+   "actions": [
+    "refresh"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s12",
+   "gap": "s8",
+   "c": [
+    {
+     "t": "segmented",
+     "items": [
+      "New 2",
+      "Approved 0",
+      "Archived 0"
+     ],
+     "sel": "New 2"
+    },
+    {
+     "t": "input",
+     "hint": "Filter by keyword",
+     "radius": "extraSmall"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Micro robot arm",
+   "sub": "Ana Prova · 2030-01-08 · making, sensors",
+   "lead": "lightbulb_outline",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Sound map of the campus",
+   "sub": "Ana Prova · 2030-01-08 · making, sensors",
+   "lead": "school",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Ideas"
+  }
+ ]
+}

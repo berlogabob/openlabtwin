@@ -83,7 +83,7 @@ class _SheetPageState extends State<SheetPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('New student'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
+        content: Column(mainAxisSize: MainAxisSize.min, spacing: kSpace12, children: [
           TextField(controller: n, decoration: const InputDecoration(labelText: 'Student name')),
           TextField(controller: number, decoration: const InputDecoration(labelText: 'Student number')),
         ]),
@@ -134,8 +134,11 @@ class _SheetPageState extends State<SheetPage> {
             ),
             TextButton(onPressed: _newStudent, child: const Text('New student')),
           ]),
+          const SizedBox(height: kSpace12),
           TextField(controller: course, decoration: const InputDecoration(labelText: 'Course')),
+          const SizedBox(height: kSpace12),
           TextField(controller: outOn, decoration: const InputDecoration(labelText: 'Out on (YYYY-MM-DD)')),
+          const SizedBox(height: kSpace12),
           TextField(controller: backOn, decoration: const InputDecoration(labelText: 'Back on (YYYY-MM-DD)')),
           const SizedBox(height: kSpace12),
           for (var i = 0; i < lines.length; i++) _line(i),
@@ -164,10 +167,10 @@ class _SheetPageState extends State<SheetPage> {
         return Card(
           child: Padding(
             padding: const EdgeInsets.all(kSpace8),
-            child: Column(children: [
-              Row(children: [
+            child: Column(spacing: kSpace12, children: [
+              Row(spacing: kSpace8, children: [
                 Expanded(child: TextField(controller: text, decoration: const InputDecoration(labelText: 'Item text'), onChanged: (v) => line['item_text'] = v)),
-                SizedBox(width: 70, child: TextField(controller: qty, decoration: const InputDecoration(labelText: 'Qty'), keyboardType: TextInputType.number, onChanged: (v) => line['qty'] = num.tryParse(v) ?? 1)),
+                SizedBox(width: 72, child: TextField(controller: qty, decoration: const InputDecoration(labelText: 'Qty'), keyboardType: TextInputType.number, onChanged: (v) => line['qty'] = num.tryParse(v) ?? 1)),
                 IconButton(tooltip: 'Remove line', icon: const Icon(Icons.delete_outline), onPressed: () => setState(() => lines.removeAt(index))),
               ]),
               Pick<int?>(

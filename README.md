@@ -36,6 +36,7 @@ tests/                 Python tests (plain asserts: uv run python tests/test_x.p
 apps/site/             public site + TV (Jaspr, static)                 apps/office/  back office (Flutter web)
 apps/tv/               showcase TV (plain HTML, served by the edge node)
 design/tokens/         colours, sizes, radii: the source of every copy (scripts/design_tokens.py)
+design/figcraft/      FigCraft specs of the office screens, compared with the app by a test
 .github/workflows/     sync.yml (scrape, export, build, deploy)          test.yml (Python, TV page, site, office tests)
 ```
 

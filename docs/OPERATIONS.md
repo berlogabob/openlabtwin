@@ -164,6 +164,14 @@ Edit `design/tokens/tokens.json`, then `python3 scripts/design_tokens.py` writes
 - Pages use `var(--md-sys-color-…)`; lesson, booking, event, success and warning are `var(--md-extended-color-…)`.
 - Pictures of the office screens on made-up rows, light and dark: `cd apps/office && SHOTS=/tmp/shots flutter test test/design_test.dart`.
 
+### FigCraft frames
+
+`design/figcraft/specs/` holds one JSON file per screen and mode; `apps/office/test/frames_test.dart` checks that the screen shows the same texts, in order, in the frame's text styles and colours. So a changed screen changes its spec in the same commit, and a new screen gets a spec and a line in that test.
+
+- `bash design/figcraft/build.sh check` checks the specs. After a change of a spec or a token run `bash design/figcraft/build.sh audit --queue` and commit `rebuild-queue.txt`; CI checks both.
+- The builder is anthorum's ([SPEC.md](https://github.com/anthorum/anthorum/blob/main/design/figcraft/SPEC.md)), at the commit named in `build.sh`.
+- `openlabtwin-screens.figcraft` is built from the specs on the Mac, with FigCraft running, from an up-to-date main: `bash design/figcraft/build.sh all --save`. Never edit or save it by hand.
+
 ## Network
 
 The IADE network blocks outgoing Postgres ports 5432 and 6543, so `psql` and `supabase db push` time out from the lab. HTTPS works, so everything here uses it:

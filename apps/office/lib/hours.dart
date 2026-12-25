@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
+import 'ui.dart';
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -30,22 +31,23 @@ class _HoursPageState extends State<HoursPage> {
       builder: (context) => StatefulBuilder(
         builder: (context, set) => AlertDialog(
           title: const Text('Add consultation hours'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            DropdownButton<int>(
-              value: weekday,
+          content: Column(mainAxisSize: MainAxisSize.min, spacing: kSpace12, children: [
+            DropdownButtonFormField<int>(
+              initialValue: weekday,
+              decoration: const InputDecoration(labelText: 'Day'),
               isExpanded: true,
               items: [for (var i = 1; i <= 7; i++) DropdownMenuItem(value: i, child: Text(weekdays[i - 1]))],
               onChanged: (v) => set(() => weekday = v!),
             ),
-            Wrap(children: [
-              TextButton(
+            Wrap(spacing: kSpace8, children: [
+              OutlinedButton(
                 onPressed: () async {
                   final t = await showTimePicker(context: context, initialTime: from);
                   if (t != null) set(() => from = t);
                 },
                 child: Text('from ${_t(from)}'),
               ),
-              TextButton(
+              OutlinedButton(
                 onPressed: () async {
                   final t = await showTimePicker(context: context, initialTime: to);
                   if (t != null) set(() => to = t);
@@ -53,14 +55,16 @@ class _HoursPageState extends State<HoursPage> {
                 child: Text('to ${_t(to)}'),
               ),
             ]),
-            DropdownButton<int>(
-              value: slot,
+            DropdownButtonFormField<int>(
+              initialValue: slot,
+              decoration: const InputDecoration(labelText: 'Slot length'),
               isExpanded: true,
               items: [for (final m in const [15, 20, 30, 45, 60]) DropdownMenuItem(value: m, child: Text('$m-minute slots'))],
               onChanged: (v) => set(() => slot = v!),
             ),
-            DropdownButton<int?>(
-              value: placeId,
+            DropdownButtonFormField<int?>(
+              initialValue: placeId,
+              decoration: const InputDecoration(labelText: 'Room'),
               isExpanded: true,
               items: [for (final r in refs.rooms) DropdownMenuItem(value: r['id'] as int, child: Text(r['name'] as String))],
               onChanged: (v) => set(() => placeId = v),

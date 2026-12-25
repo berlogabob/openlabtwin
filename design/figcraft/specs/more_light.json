@@ -1,0 +1,51 @@
+{
+ "name": "More · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/main.dart MorePage",
+ "slot": 6,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "More"
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "Video wall",
+   "lead": "grid_view",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Consultation hours",
+   "lead": "schedule",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "divider"
+  },
+  {
+   "t": "tile",
+   "title": "Sign out",
+   "lead": "logout",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "More"
+  }
+ ]
+}

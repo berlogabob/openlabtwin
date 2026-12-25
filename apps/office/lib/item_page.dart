@@ -88,6 +88,7 @@ Future<bool> everydayMovement(
           title: Text(action),
           content: SingleChildScrollView(
             child: Column(
+              spacing: kSpace12,
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (action != 'Take back' && asset == null)
@@ -122,6 +123,7 @@ Future<bool> everydayMovement(
                             builder: (c, update) => AlertDialog(
                               title: const Text('New person'),
                               content: Column(
+                                spacing: kSpace12,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   TextField(
