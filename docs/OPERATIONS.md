@@ -156,6 +156,14 @@ For browser tests of the office, build it with `--dart-define=E2E=true` plus the
 
 To test Jaspr pages, use Playwright on system Chrome, not headless `--dump-dom` / `--virtual-time-budget`. The virtual clock makes the 3 MB data fetch look stuck at "Loading…".
 
+## Look: colours, sizes, shared parts
+
+Edit `design/tokens/tokens.json`, then `python3 scripts/design_tokens.py` writes every copy (`--check` only looks). After changing a seed, first compute the palette: `cd apps/office && dart run tool/palette.dart`. The videowall's page: `python3 scripts/design_tokens.py ../videowall/server/page.html`.
+
+- Office screens take colours from the theme and `lib/ui.dart` (`StatusChip`, `StatusLine`, `SectionTitle`, `toneColor`), spacing and radii from the `kSpace…` and `kRadius…` constants. `test/design_test.dart` fails on a colour, text size or radius written by hand.
+- Pages use `var(--md-sys-color-…)`; lesson, booking, event, success and warning are `var(--md-extended-color-…)`.
+- Pictures of the office screens on made-up rows, light and dark: `cd apps/office && SHOTS=/tmp/shots flutter test test/design_test.dart`.
+
 ## Network
 
 The IADE network blocks outgoing Postgres ports 5432 and 6543, so `psql` and `supabase db push` time out from the lab. HTTPS works, so everything here uses it:

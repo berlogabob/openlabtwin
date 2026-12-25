@@ -2,11 +2,18 @@
 
 What's next, in rough order. Done work moves to the status table in [ARCHITECTURE.md](ARCHITECTURE.md#status); this file holds only what is still open. Update it in the same commit that finishes or adds an item.
 
+## Next: Material Design 3
+
+The tokens, the office theme and the shared parts are in ([0062](decisions/0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md)). Left:
+
+1. Go over each screen: fields, headings, buttons, the More page; the site's view and range buttons.
+2. FigCraft frames of every screen in `design/figcraft/`, checked against the app.
+
 ## Direction: storage first, twin as a view
 
 This replaces "storage rebuild (Wave 36)": its open parts are OLT.30 to OLT.34 below.
 
-Decided 2026-12-25 after an audit ([0062](decisions/0062-storage-first-twin-as-a-view.md)): one record feeds five faces (storage, people and time, screens, twin, archive). Tasks in order; a wave's tasks can run side by side.
+Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a-view.md)): one record feeds five faces (storage, people and time, screens, twin, archive). Tasks in order; a wave's tasks can run side by side.
 
 **Wave 0, safety**
 
@@ -35,7 +42,7 @@ Decided 2026-12-25 after an audit ([0062](decisions/0062-storage-first-twin-as-a
 |---|---|
 | OLT.40 | `twin.json` written by the node on change, lab network only: places (code, parent, kind, name), stock, units (tag, item, name, place, condition), loans; no people. A check of place codes against the twin's `data/scene_codes.txt`. |
 | OLT.41 | The Godot twin (repository olt-twin, [0061](decisions/0061-the-godot-twin-is-its-own-repository-cells-are-child-nodes.md)): scene nodes named by place code, colour states, find an item. |
-| OLT.42 | Material Design 3: tokens, components and frames for the office, the site and the TV page. |
+| OLT.42 | Material Design 3 ([0062](decisions/0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md)): see "Next: Material Design 3" above. |
 | OLT.43 | Design review by screen and flow, fed into OLT.42 and the wave 1 screens. |
 | OLT.44 | Screens: one set of schedule rules for the TV and the wall, each screen a device in a room, health alerts, hourly proof of play, draft and publish. The wall's own open items stay in videowall `docs/ROADMAP.md`. |
 | OLT.45 | The wall shows twin data, for example where a booked kit is stored. |

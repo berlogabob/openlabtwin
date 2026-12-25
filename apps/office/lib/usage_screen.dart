@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'data.dart';
 import 'logic.dart';
 import 'report_screen.dart';
+import 'ui.dart';
 
 class UsageScreen extends StatefulWidget {
   const UsageScreen({super.key, required this.refs});
@@ -27,7 +28,7 @@ class _UsageScreenState extends State<UsageScreen> {
             final loaded = snap.data;
             if (loaded == null) return const Center(child: CircularProgressIndicator());
             final (items, courses, peaks) = loaded;
-            return ListView(padding: const EdgeInsets.all(16), children: [
+            return ListView(padding: const EdgeInsets.all(kSpace16), children: [
               _title('Used most'),
               for (final r in topItems(items)) ListTile(title: Text(r.name), trailing: Text('${r.units}'), subtitle: Text('archive ${r.archive} · live ${r.live}')),
               _title('Ran out: buy more?'),
@@ -40,5 +41,5 @@ class _UsageScreenState extends State<UsageScreen> {
         ),
       );
 
-  Widget _title(String text) => Padding(padding: const EdgeInsets.only(top: 12, bottom: 4), child: Text(text, style: Theme.of(context).textTheme.titleLarge));
+  Widget _title(String text) => Padding(padding: const EdgeInsets.only(top: kSpace12, bottom: kSpace4), child: Text(text, style: Theme.of(context).textTheme.titleLarge));
 }

@@ -6,6 +6,7 @@ import 'places.dart';
 import 'scan_logic.dart';
 import 'scan_screen.dart';
 import 'storage_tools.dart';
+import 'ui.dart';
 
 typedef StorageRows = (List<Rec>, List<Rec>, List<Rec>);
 Future<StorageRows> _load() async =>
@@ -172,7 +173,7 @@ class _StorageHomeState extends State<StorageHome> {
             ),
           );
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(kSpace16),
             children: [
               TextField(
                 decoration: InputDecoration(
@@ -183,7 +184,7 @@ class _StorageHomeState extends State<StorageHome> {
                 onSubmitted: openCode,
               ),
               if (q.isEmpty) ...[
-                const ListTile(title: Text('Out now')),
+                const SectionTitle('Out now'),
                 for (final r in rows) row(r),
                 if (rows.isEmpty)
                   const ListTile(title: Text('Nothing out now.')),
@@ -205,13 +206,13 @@ class _StorageHomeState extends State<StorageHome> {
                   },
                 ),
               ] else ...[
-                const ListTile(title: Text('Items')),
+                const SectionTitle('Items'),
                 for (final i in refs.items.where((i) => matches(i['name'])))
                   ListTile(
                     title: Text('${i['name']}'),
                     onTap: () => openItem(i['id'] as int),
                   ),
-                const ListTile(title: Text('Tagged units')),
+                const SectionTitle('Tagged units'),
                 for (final a in refs.assets.where(
                   (a) => matches(a['tag']) || matches(a['serial']),
                 ))
@@ -222,7 +223,7 @@ class _StorageHomeState extends State<StorageHome> {
                     ),
                     onTap: () => openCode('${a['tag']}'),
                   ),
-                const ListTile(title: Text('Places')),
+                const SectionTitle('Places'),
                 for (final p in refs.places.where(
                   (p) => matches(p['code']) || matches(p['name']),
                 ))
@@ -235,7 +236,7 @@ class _StorageHomeState extends State<StorageHome> {
                       ),
                     ),
                   ),
-                const ListTile(title: Text('People')),
+                const SectionTitle('People'),
                 for (final p in refs.people.where((p) => matches(p['name'])))
                   ListTile(
                     title: Text('${p['name']}'),

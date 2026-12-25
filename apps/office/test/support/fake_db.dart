@@ -1,0 +1,89 @@
+// The office on made-up rows: a Supabase client whose answers come from a map of tables, so a test can open any screen.
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:office/data.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+final _day = DateTime.now().add(const Duration(days: 30));
+String at(int hour, [int days = 0]) => DateTime(_day.year, _day.month, _day.day + days, hour).toUtc().toIso8601String();
+String _ago(int seconds) => DateTime.now().toUtc().subtract(Duration(seconds: seconds)).toIso8601String();
+
+Map<String, List<Rec>> fakeTables() => {
+  'activities': [
+    for (final (i, (title, status, who, layer)) in [
+      ('VR class', 'approved', 'Ana Prova', 'booking'),
+      ('Consultation', 'requested', 'Rui Exemplo', 'booking'),
+      ('Game jam', 'proposed', 'Clube de Jogos', 'event'),
+      ('Camera workshop', 'cancelled', 'Ana Prova', 'event'),
+    ].indexed)
+      {
+        'id': i + 1, 'title': title, 'layer': layer, 'kind': 'class', 'place_ids': [1], 'starts_at': at(10, i), 'ends_at': at(12, i),
+        'status': status, 'requester_display': who,
+      },
+  ],
+  'ideas': [
+    for (final (i, title) in ['Micro robot arm', 'Sound map of the campus'].indexed)
+      {
+        'id': i + 1, 'body': 'A small idea', 'status': 'new', 'workshop': i == 1, 'created_at': '2030-01-08T10:00:00Z',
+        'ai_title': title, 'ai_keywords': ['making', 'sensors'], 'people': {'name': 'Ana Prova'},
+      },
+  ],
+  'consultation_hours': [
+    {'id': 1, 'weekday': 2, 'from_time': '14:00:00', 'to_time': '17:00:00', 'slot_minutes': 30, 'places': {'name': 'Tech Lab'}, 'people': {'name': 'Ana Prova'}},
+  ],
+  'tv_slides': [
+    {'id': 1, 'kind': 'text', 'title': 'Open lab on Fridays', 'seconds': 10, 'position': 0},
+    {'id': 2, 'kind': 'media', 'title': 'Showreel', 'media_name': 'gone.mp4', 'seconds': 20, 'position': 1},
+  ],
+  'tv_status': [{'built_at': _ago(5), 'playing': 'TV playlist built', 'media': 12}],
+  'tv_media': [{'name': 'reel.mp4', 'kind': 'video', 'playable': true, 'seconds': 42}],
+  'wall_slides': [{'id': 1, 'mode': 'videowall', 'title': 'Showreel', 'media_names': ['reel.mp4'], 'position': 0}],
+  'wall_state': [{'id': 1, 'playing': true, 'blackout': true}],
+  'wall_status': [
+    {
+      'seen_at': _ago(5), 'playing': 'Showreel', 'slides': {'1': 'failed: no such file'},
+      'screens': {
+        for (final column in 'abcde'.split('')) for (var row = 1; row < 5; row++)
+          '$column$row': {'on': '$column$row' != 'e4', 'drift_ms': '$column$row' == 'b2' ? 240 : 3, 'temp': 51},
+      },
+    },
+  ],
+  'on_loan': [{'person_id': 2, 'item_id': 3, 'qty': 2}],
+  'asset_place': [{'person_id': 2, 'asset_id': 4, 'at': '2030-01-08T10:00:00Z'}],
+  'storage_issues': [{'code': 'never_counted', 'a_id': 1, 'detail': 'R15 · Shelf was never counted', 'key': 'k1'}],
+  'archive_sheets': [], 'usage_by_item': [], 'usage_by_course': [], 'peak_on_loan': [],
+};
+
+Refs fakeRefs() => Refs(
+  [{'id': 1, 'name': 'Tech Lab', 'code': 'R15', 'kind': 'room'}],
+  [{'id': 2, 'name': 'Ana Prova', 'kind': 'student'}],
+  [],
+  [{'id': 3, 'name': 'Camera', 'kind': 'portable'}],
+  [{'id': 4, 'item_id': 3, 'tag': 'TAG4', 'serial': 'SER4'}],
+  2,
+);
+
+/// Call once per test file, in setUpAll.
+Future<void> startFakeDb() async {
+  final messenger = TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/shared_preferences'), (_) async => <String, Object>{});
+  final tables = fakeTables();
+  await Supabase.initialize(
+    url: 'http://fake.local',
+    publishableKey: 'fake',
+    authOptions: const FlutterAuthClientOptions(persistSession: false, detectSessionInUri: false, autoRefreshToken: false),
+    httpClient: MockClient((request) async {
+      final path = request.url.pathSegments;
+      final rows = path.contains('rest') ? tables[path.last] ?? [] : null;
+      final status = request.url.queryParameters['status'];
+      final found = status == null || rows == null ? rows : [for (final r in rows) if (!status.startsWith('eq.') || r['status'] == status.substring(3)) r];
+      final one = request.headers['accept']?.contains('pgrst.object') ?? false;
+      return http.Response(jsonEncode(rows == null ? {'signedURL': '/none'} : one ? found!.first : found), 200,
+          headers: {'content-type': 'application/json; charset=utf-8'}, request: request);
+    }),
+  );
+}
