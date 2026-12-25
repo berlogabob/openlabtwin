@@ -2,6 +2,10 @@
 
 Git is the source of truth. Entries cover work committed in openlabtwin and videowall; decision links point to the records.
 
+## 2026-12-25 (Friday)
+
+- Godot twin ([0061](decisions/0061-the-godot-twin-is-its-own-repository-cells-are-child-nodes.md)): the 3D twin gets its own public repository, olt-twin (Godot 4.8, Git LFS, folders for Blender sources, exported models, scenes and data). A node is matched to a place by its name; a cell is a child named by the last part of its code (`ARM1` > `A2`). The skeleton finds an item's cell from a made-up `twin.json` and lists places with no node. Open: the node's `twin.json`, the owner's models, web export.
+
 ## 2026-12-15 (Tuesday)
 
 - TyLog Documents and templates ([0060](decisions/0060-documents-and-templates-folder.md)): each Typst project entry is a Document with an optional style, bibliography, template and deadline. Templates live in a core `templates/<name>/` folder (IADE in `templates/iade/`), and extensions can ship their own. The build passes the style and bibliography to the template, and a Final build names citations that have no entry. Review sheet with Resolve, Send review back and Make task are built (TypstSeq PRs 156, 163).
