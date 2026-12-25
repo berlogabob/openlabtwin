@@ -83,13 +83,13 @@ The budget is under 2,000 REST requests a day ([decision 0051](decisions/0051-fr
 
 | Loop | Interval | Requests a run | A day |
 |---|---|---|---|
-| `tv.py` | 5 min | 6 (5 reads, 1 heartbeat); 2 to 3 more only when the TV folder changed | about 1,730 |
+| `tv.py` | 5 min | 2 small ones (the newest `audit_log` id, 1 heartbeat); the 5 reads only when that id changed, and once an hour; 2 to 3 more when the TV folder changed | about 700 |
 | `publish.sh` | 30 min | not counted yet | |
 | `ideas_ai.py`, `archive_ocr.py` | hourly | not counted yet | |
 | Wall server (videowall `server/app.py`) | 10 s poll, 30 s heartbeat | 1 or more a poll | 8,640 polls and 2,880 heartbeats while it runs |
 | Office Wall screen, open and in front | 10 s | 2, plus 3 once a minute | 15 a minute; nothing in the background |
 
-The wall server and `tv.py` alone are over the budget. Open: one database function that answers "what changed since" in a single request for both.
+The wall server alone is over the budget. Next: the same change stamp there (the newest `audit_log` id, one tiny request a poll, full reads only on change), in the videowall repository.
 
 ## The TV computer (Raspberry Pi)
 

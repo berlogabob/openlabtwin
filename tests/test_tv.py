@@ -210,3 +210,21 @@ pub, files = tv.public_tv({"ideas": [], "slides": [
 assert pub["slides"][0]["renditions"] == {"480": "r480"} and [s["src"] for s in pub["slides"][1:]] == ["media/s.jpg"], pub
 assert files == ["media/s.jpg", "r480"]
 print("ok public copy")
+
+# rows are read again only when the audit log moved, or after an hour
+import tempfile  # noqa: E402
+
+with tempfile.TemporaryDirectory() as d:
+    cache, reads, newest = Path(d) / "db-rows.json", [], [{"id": 7}]
+    ask = lambda db, method, table, params: newest if (method, table, params["limit"]) == ("GET", "audit_log", "1") else 1 / 0
+    read = lambda db: reads.append(1) or {"slides": [len(reads)]}
+    assert tv.feed(None, cache, 1000, read=read, ask=ask) == {"slides": [1]}, "first run reads"
+    assert tv.feed(None, cache, 1300, read=read, ask=ask) == {"slides": [1]} and len(reads) == 1, "nothing changed: from the file"
+    newest[0] = {"id": 8}
+    assert tv.feed(None, cache, 1600, read=read, ask=ask) == {"slides": [2]}, "a change anywhere: read again"
+    assert tv.feed(None, cache, 1600 + 3600, read=read, ask=ask) == {"slides": [3]}, "after an hour: read anyway"
+    newest.clear()
+    assert tv.feed(None, cache, 5300, read=read, ask=ask) == {"slides": [4]}, "an empty audit log is stamp 0"
+    assert tv.feed(None, cache, 5400, read=read, ask=lambda *a: 1 / 0) == {"slides": [5]}, "no stamp: read as before"
+print("ok rows on change")
+
