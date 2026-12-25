@@ -31,8 +31,8 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 
 | Id | Task |
 |---|---|
-| OLT.30 | Places down to cells: done in the database (types, structural flag, sort order, `add_cells`, `stock_under`) and on the office place page (Add cells, the places inside, what they hold). Left: choosing a type in the place dialog, `places.yaml` and `seed_places.py` down to cells, the rule that structural places take no stock. |
-| OLT.31 | Stocktake as one database step: done in the database and the office (`count_place`, `by_staff` set by the database, `places.count_every`). Left: a field for the count plan on the place page, a list of places due for a count, and unexpected units moved by the same step instead of by "Found here". |
+| OLT.30 | Places down to cells: done in the database (types, structural flag, sort order, `add_cells`, `stock_under`) and on the office place page (Add cells, the places inside, what they hold). Left: `places.yaml` and `seed_places.py` down to cells, the rule that structural places take no stock. |
+| OLT.31 | Stocktake as one database step: done in the database and the office (`count_place`, `by_staff` set by the database, `places.count_every`). Left: a list of places due for a count, and unexpected units moved by the same step instead of by "Found here". |
 | OLT.32 | Loans: reserve, approve, hand over, take back; a hand-over record; return date, reminder, late borrowers paused. |
 | OLT.33 | Move a box, and everything in it, with one scan. |
 | OLT.34 | Office: typed Place, Item, Unit and StockLine; stock logic out of the widgets; tests for bookings, the place page and the Wall screen. |

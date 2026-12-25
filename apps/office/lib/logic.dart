@@ -410,6 +410,9 @@ List<(Map<String, dynamic>, int)> placeTree(List<Map<String, dynamic>> places) {
   return out;
 }
 
+/// What a place can be (places.type), from the biggest to the smallest.
+const placeTypes = ['zone', 'room', 'cabinet', 'door', 'rack', 'shelf', 'cell', 'box'];
+
 /// The places directly inside a place: by their sort order (cells in reading order), then by code and name.
 List<Map<String, dynamic>> placesInside(List<Map<String, dynamic>> places, Object? id) {
   String key(Map<String, dynamic> p) => '${p['code'] ?? '~'} ${p['name']}';
