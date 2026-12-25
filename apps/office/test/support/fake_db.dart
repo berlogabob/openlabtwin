@@ -9,7 +9,10 @@ import 'package:office/archive_screen.dart';
 import 'package:office/data.dart';
 import 'package:office/item_page.dart';
 import 'package:office/logic.dart';
+import 'package:office/movements_report_screen.dart';
 import 'package:office/places.dart';
+import 'package:office/report_screen.dart';
+import 'package:office/scan_screen.dart';
 import 'package:office/storage_tools.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -59,7 +62,14 @@ Map<String, List<Rec>> fakeTables() => {
   'on_loan': [{'person_id': 2, 'item_id': 3, 'qty': 2}],
   'asset_place': [{'person_id': 2, 'asset_id': 4, 'at': '2030-01-08T10:00:00Z'}],
   'storage_issues': [{'code': 'never_counted', 'a_id': 1, 'detail': 'R15 · Shelf was never counted', 'key': 'k1'}],
-  'archive_sheets': [], 'usage_by_item': [], 'usage_by_course': [], 'peak_on_loan': [],
+  'archive_sheets': [], 
+  'usage_by_item': [
+    {'name': 'Camera', 'units': 42, 'source': 'archive'},
+    {'name': 'Camera', 'units': 9, 'source': 'live'},
+    {'name': 'Tripod', 'units': 17, 'source': 'archive'},
+  ],
+  'usage_by_course': [{'course': 'Project Factory', 'name': 'Camera', 'units': 20}],
+  'peak_on_loan': [{'name': 'Camera', 'peak': 6, 'owned': 5}, {'name': 'Tripod', 'peak': 1, 'owned': 4}],
 };
 
 Activity fakeBooking() => Activity(id: 2, start: DateTime(2030, 1, 8, 10), end: DateTime(2030, 1, 8, 12), title: 'VR class', kind: 'class', status: 'requested', placeIds: [1]);
@@ -85,16 +95,18 @@ PlacePage fakePlacePage() {
   ));
 }
 
+Refs _cameraRefs() => Refs(
+  [{'id': 10, 'name': 'Rack 1', 'code': 'R15-L', 'kind': 'storage', 'type': 'rack'}],
+  [{'id': 2, 'name': 'Ana Prova'}],
+  [],
+  [{'id': 3, 'name': 'Camera', 'kind': 'portable'}],
+  [{'id': 4, 'item_id': 3, 'tag': 'TL-0004', 'serial': 'SER4', 'condition': 'ok'}],
+  2,
+);
+
 /// A camera: two on the rack, one with a person.
 ItemPage fakeItemPage() {
-  final refs = Refs(
-    [{'id': 10, 'name': 'Rack 1', 'code': 'R15-L', 'kind': 'storage', 'type': 'rack'}],
-    [{'id': 2, 'name': 'Ana Prova'}],
-    [],
-    [{'id': 3, 'name': 'Camera', 'kind': 'portable'}],
-    [{'id': 4, 'item_id': 3, 'tag': 'TL-0004', 'serial': 'SER4', 'condition': 'ok'}],
-    2,
-  );
+  final refs = _cameraRefs();
   return ItemPage(refs: refs, item: refs.items.first, loader: () async => (
     [{'item_id': 3, 'place_id': 10, 'qty': 2}],
     [{'item_id': 3, 'person_id': 2, 'qty': 1}],
@@ -114,6 +126,42 @@ ArchiveScreen fakeArchive() => ArchiveScreen(
   collections: () async => [
     {'collection': 'Loan forms 2019', 'sheets': 38, 'reviewed': 30, 'lines': 112, 'first_on': '2019-03-01', 'last_on': '2023-06-30'},
   ],
+);
+
+SheetPage fakeSheet() => SheetPage(refs: fakeRefs(), sheet: {
+  'id': 1, 'file_name': 'form-012.jpg', 'status': 'extracted', 'raw_text': 'Ana Prova, Camera',
+  'extracted': {'name': 'Ana Prova', 'course': 'Project Factory', 'out_on': '2019-03-01', 'back_on': '2019-03-08', 'lines': ['Camera']},
+});
+
+/// One tagged camera on its rack, with a hand out and a return behind it.
+AssetPage fakeUnitPage() {
+  final refs = _cameraRefs();
+  return AssetPage(
+    refs: refs,
+    asset: refs.assets.first,
+    loadPlaces: () async => [{'asset_id': 4, 'place_id': 10}],
+    loadHistory: () async => [
+      {'kind': 'return', 'item_id': 3, 'qty': 1, 'to_place': 10, 'person_id': 2, 'at': at(12)},
+      {'kind': 'issue', 'item_id': 3, 'qty': 1, 'from_place': 10, 'person_id': 2, 'at': at(10)},
+    ],
+  );
+}
+
+MovementsReportScreen fakeMovementsReport() => MovementsReportScreen(
+  refs: _cameraRefs(),
+  loader: (_, _) async => (
+    [{'id': 1, 'at': at(10), 'kind': 'issue', 'item_id': 3, 'qty': 1, 'from_place': 10, 'person_id': 2, 'course': 'Project Factory'}],
+    <Rec>[],
+  ),
+);
+
+ReportScreen fakeRequestsReport() => ReportScreen(
+  refs: _cameraRefs(),
+  loader: (from, _) async => (
+    [{'id': 2, 'title': 'Camera for class', 'kind': 'equipment', 'status': 'approved', 'starts_at': '${from}T10:00:00Z', 'requester_id': 2, 'requester_display': null}],
+    [{'activity_id': 2, 'item_id': 3, 'qty': 1}],
+    [{'activity_id': 2, 'kind': 'issue', 'qty': 1, 'item_id': 3}],
+  ),
 );
 
 ArchiveReviewPage fakeSheetsToCheck() => ArchiveReviewPage(refs: fakeRefs(), loader: _fakeSheets);

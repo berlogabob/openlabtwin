@@ -25,4 +25,25 @@ void main() {
     expect(find.text('Add page'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('a mistake in a TV page keeps the form open with what was typed', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: ScreensPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open lab on Fridays'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Text'), 'Come in');
+    await tester.enterText(find.widgetWithText(TextField, 'Seconds on screen'), '0');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('Come in'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Seconds on screen'), '15');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit page'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

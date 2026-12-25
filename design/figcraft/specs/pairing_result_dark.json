@@ -1,0 +1,130 @@
+{
+ "name": "Pairing result · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/pairing_screen.dart PairingPage",
+ "slot": 39,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Pair boxes and consoles",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s8",
+   "w": "fill",
+   "c": [
+    {
+     "t": "text",
+     "v": "Matched: 1 · Move: 1 · Empty boxes: 1 · Consoles without a box: 0",
+     "style": "bodyMedium"
+    },
+    {
+     "t": "row",
+     "pad": [
+      "s8",
+      0
+     ],
+     "c": [
+      {
+       "t": "text",
+       "v": "Move console into box",
+       "style": "titleSmall",
+       "color": "primary"
+      }
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "Put console CFI400 into box CFI200",
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "row",
+     "pad": [
+      "s8",
+      0
+     ],
+     "c": [
+      {
+       "t": "text",
+       "v": "Matched",
+       "style": "titleSmall",
+       "color": "primary"
+      }
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "CFI100",
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "row",
+     "pad": [
+      "s8",
+      0
+     ],
+     "c": [
+      {
+       "t": "text",
+       "v": "Empty boxes left",
+       "style": "titleSmall",
+       "color": "primary"
+      }
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "CFI300",
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "button",
+       "kind": "filled",
+       "v": "Download CSV"
+      },
+      {
+       "t": "button",
+       "kind": "outlined",
+       "v": "Print stickers"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "button",
+       "kind": "text",
+       "v": "Back to consoles"
+      },
+      {
+       "t": "button",
+       "kind": "text",
+       "v": "Start over"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

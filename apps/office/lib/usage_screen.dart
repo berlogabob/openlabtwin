@@ -28,18 +28,19 @@ class _UsageScreenState extends State<UsageScreen> {
             final loaded = snap.data;
             if (loaded == null) return const Center(child: CircularProgressIndicator());
             final (items, courses, peaks) = loaded;
-            return ListView(padding: const EdgeInsets.all(kSpace16), children: [
-              _title('Used most'),
-              for (final r in topItems(items)) ListTile(title: Text(r.name), trailing: Text('${r.units}'), subtitle: Text('archive ${r.archive} · live ${r.live}')),
-              _title('Ran out: buy more?'),
-              for (final r in buyList(peaks)) ListTile(title: Text(r['name'] as String), subtitle: Text('peak out at once: ${r['peak']}'), trailing: Text('owned ${r['owned']}')),
-              _title('By course'),
+            return PageBody(child: ListView(padding: const EdgeInsets.only(bottom: kSpace16), children: [
+              const SectionTitle('Used most'),
+              if (items.isEmpty) const ListTile(title: Text('No loans yet.')),
+              for (final r in topItems(items)) ListTile(title: Text(r.name), trailing: Text('${r.units}'), subtitle: Text('Archive ${r.archive} · live ${r.live}')),
+              const SectionTitle('Ran out: buy more?'),
+              if (buyList(peaks).isEmpty) const ListTile(title: Text('Nothing ran out.')),
+              for (final r in buyList(peaks)) ListTile(title: Text(r['name'] as String), subtitle: Text('Most out at once: ${r['peak']}'), trailing: Text('Owned ${r['owned']}')),
+              const SectionTitle('By course'),
+              if (courses.isEmpty) const ListTile(title: Text('No loans for a course yet.')),
               for (final r in ([...courses]..sort((a, b) => (b['units'] as num).compareTo(a['units'] as num))).take(20))
                 ListTile(title: Text('${r['course']} · ${r['name']}'), trailing: Text('${r['units']}')),
-            ]);
+            ]));
           },
         ),
       );
-
-  Widget _title(String text) => Padding(padding: const EdgeInsets.only(top: kSpace12, bottom: kSpace4), child: Text(text, style: Theme.of(context).textTheme.titleLarge));
 }

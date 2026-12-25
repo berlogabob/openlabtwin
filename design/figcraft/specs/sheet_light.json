@@ -1,0 +1,161 @@
+{
+ "name": "One archive sheet · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/archive_screen.dart SheetPage",
+ "slot": 46,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "form-012.jpg",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s12",
+   "w": "fill",
+   "c": [
+    {
+     "t": "row",
+     "gap": "s8",
+     "w": "fill",
+     "cross": "center",
+     "c": [
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "label": "Student",
+         "v": "Ana Prova",
+         "trail": "close",
+         "radius": "extraSmall"
+        }
+       ]
+      },
+      {
+       "t": "button",
+       "kind": "text",
+       "v": "New student"
+      }
+     ]
+    },
+    {
+     "t": "input",
+     "label": "Course",
+     "v": "Project Factory",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Out on",
+     "v": "Fri 1 Mar 2019",
+     "trail": "close",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Back on",
+     "v": "Fri 8 Mar 2019",
+     "trail": "close",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "card",
+     "c": [
+      {
+       "t": "row",
+       "gap": "s8",
+       "w": "fill",
+       "cross": "center",
+       "c": [
+        {
+         "t": "col",
+         "w": "fill",
+         "c": [
+          {
+           "t": "input",
+           "label": "Item text",
+           "v": "Camera",
+           "radius": "extraSmall"
+          }
+         ]
+        },
+        {
+         "t": "col",
+         "w": 72,
+         "c": [
+          {
+           "t": "input",
+           "label": "Qty",
+           "v": "1",
+           "radius": "extraSmall"
+          }
+         ]
+        },
+        {
+         "t": "iconbtn",
+         "v": "delete"
+        }
+       ]
+      },
+      {
+       "t": "input",
+       "label": "Item",
+       "v": "No item (keep the text)",
+       "trail": "arrow_drop_down",
+       "radius": "extraSmall"
+      }
+     ]
+    },
+    {
+     "t": "button",
+     "kind": "outlined",
+     "v": "Add line",
+     "icon": "add",
+     "w": "fill"
+    },
+    {
+     "t": "tile",
+     "title": "Transcription",
+     "trail": [
+      "expand_more"
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "row",
+   "bg": "surfaceContainer",
+   "pad": [
+    "s12",
+    "s16"
+   ],
+   "gap": "s8",
+   "main": "max",
+   "w": "fill",
+   "c": [
+    {
+     "t": "button",
+     "kind": "outlined",
+     "v": "Reject"
+    },
+    {
+     "t": "button",
+     "kind": "filled",
+     "v": "Approve"
+    }
+   ]
+  }
+ ]
+}

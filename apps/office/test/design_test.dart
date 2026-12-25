@@ -8,17 +8,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:office/bookings.dart';
-import 'package:office/hours.dart';
-import 'package:office/ideas_screen.dart';
-import 'package:office/main.dart';
-import 'package:office/storage_home.dart';
-import 'package:office/storage_tools.dart';
 import 'package:office/ui.dart';
-import 'package:office/wall_screen.dart';
 
 import '../tool/palette.dart';
 import 'support/fake_db.dart';
+import 'support/screens.dart';
 
 final shots = Platform.environment['SHOTS'];
 
@@ -56,25 +50,7 @@ void main() {
     expect(tokens['palette'], palette(seeds), reason: 'run dart run tool/palette.dart, then scripts/design_tokens.py');
   });
 
-  final screens = <String, Widget Function()>{
-    'login': LoginPage.new,
-    'bookings': () => BookingsPage(refs: fakeRefs()),
-    'booking': () => BookingForm(refs: fakeRefs(), activity: fakeBooking()),
-    'home': () => OfficeHome(refs: fakeRefs()),
-    'item': fakeItemPage,
-    'place': fakePlacePage,
-    'archive': fakeArchive,
-    'collection': fakeCollection,
-    'sheets': fakeSheetsToCheck,
-    'late': fakeLatePage,
-    'tools': () => StorageTools(refs: fakeRefs()),
-    'storage': () => StorageHome(refs: fakeRefs()),
-    'ideas': IdeasScreen.new,
-    'hours': () => HoursPage(refs: fakeRefs()),
-    'tv': ScreensPage.new,
-    'wall': WallScreen.new,
-  };
-  for (final MapEntry(key: name, value: screen) in screens.entries) {
+  for (final MapEntry(key: name, value: (screen, steps)) in screens.entries) {
     for (final (device, size, mode) in [
       ('phone', const Size(720, 1600), Brightness.light),
       ('phone', const Size(720, 1600), Brightness.dark),
@@ -86,16 +62,14 @@ void main() {
         addTearDown(tester.view.reset);
         final key = GlobalKey();
         debugDisableShadows = shots == null; // a picture with the real shadows, not black rings
-        await tester.runAsync(() async {
-          await tester.pumpWidget(RepaintBoundary(
+        await openScreen(
+          tester,
+          RepaintBoundary(
             key: key,
             child: MaterialApp(debugShowCheckedModeBanner: false, theme: officeTheme(mode), home: screen()),
-          ));
-          for (var i = 0; i < 5; i++) {
-            await Future<void>.delayed(const Duration(milliseconds: 20));
-            await tester.pump(const Duration(milliseconds: 300));
-          }
-        });
+          ),
+          steps,
+        );
         // the wall's preview picture is the one thing the made-up database can't serve
         expect(tester.takeException(), anyOf(isNull, isA<NetworkImageLoadException>()));
         expect(find.byType(CircularProgressIndicator), findsNothing);

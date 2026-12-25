@@ -37,9 +37,9 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Course'), '');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Kind'));
+    await tester.tap(find.text('Kind').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('return').last);
+    await tester.tap(find.text('Taken back').last);
     await tester.pumpAndSettle();
     expect(find.text(day), findsNWidgets(1));
 

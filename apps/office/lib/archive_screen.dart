@@ -267,12 +267,6 @@ class _SheetPageState extends State<SheetPage> {
           for (var i = 0; i < lines.length; i++) _line(i),
           OutlinedButton.icon(onPressed: () => setState(() => lines.add({'item_text': '', 'qty': 1})), icon: const Icon(Icons.add), label: const Text('Add line')),
           ExpansionTile(title: const Text('Transcription'), children: [ListTile(title: Text(widget.sheet['raw_text'] as String? ?? ''))]),
-          const SizedBox(height: kSpace12),
-          Row(children: [
-            OutlinedButton(onPressed: saving ? null : () => _save(false), child: const Text('Reject')),
-            const Spacer(),
-            FilledButton(onPressed: saving ? null : () => _save(true), child: const Text('Approve')),
-          ]),
         ],
       );
 
@@ -331,6 +325,10 @@ class _SheetPageState extends State<SheetPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(widget.sheet['file_name'] as String)),
+        bottomNavigationBar: ActionBar(children: [
+          OutlinedButton(onPressed: saving ? null : () => _save(false), child: const Text('Reject')),
+          FilledButton(onPressed: saving ? null : () => _save(true), child: const Text('Approve')),
+        ]),
         body: LayoutBuilder(builder: (context, box) {
           final form = _form(context);
           final picture = FutureBuilder<String?>(future: image, builder: (context, snap) => snap.data == null ? const Center(child: Text('No image')) : InteractiveViewer(child: Image.network(snap.data!, fit: BoxFit.contain)));

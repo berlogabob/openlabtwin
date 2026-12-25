@@ -33,6 +33,7 @@ class _HoursPageState extends State<HoursPage> {
           title: const Text('Add consultation hours'),
           content: Column(mainAxisSize: MainAxisSize.min, spacing: kSpace12, children: [
             DropdownButtonFormField<int>(
+              style: Theme.of(context).textTheme.bodyLarge,
               initialValue: weekday,
               decoration: const InputDecoration(labelText: 'Day'),
               isExpanded: true,
@@ -54,6 +55,7 @@ class _HoursPageState extends State<HoursPage> {
               ),
             ]),
             DropdownButtonFormField<int>(
+              style: Theme.of(context).textTheme.bodyLarge,
               initialValue: slot,
               decoration: const InputDecoration(labelText: 'Slot length'),
               isExpanded: true,
@@ -61,6 +63,7 @@ class _HoursPageState extends State<HoursPage> {
               onChanged: (v) => set(() => slot = v!),
             ),
             DropdownButtonFormField<int?>(
+              style: Theme.of(context).textTheme.bodyLarge,
               initialValue: placeId,
               decoration: const InputDecoration(labelText: 'Room'),
               isExpanded: true,

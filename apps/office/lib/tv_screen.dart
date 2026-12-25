@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
+import 'inventory.dart' show say;
 import 'logic.dart';
 import 'ui.dart';
 
@@ -109,220 +110,7 @@ class _TvScreenState extends State<TvScreen> {
     var fullscreen = s.fullscreen, takeover = s.takeover;
     final every = TextEditingController(text: s.every?.toString() ?? '');
     int? activityId = events.any((e) => e['id'] == s.activityId) ? s.activityId : null;
-    Future<String?> pickTime(String? t) async {
-      final v = await showTimePicker(
-        context: context,
-        initialTime: t == null
-            ? const TimeOfDay(hour: 17, minute: 0)
-            : TimeOfDay(hour: int.parse(t.substring(0, 2)), minute: int.parse(t.substring(3))),
-      );
-      return v == null ? null : '${v.hour.toString().padLeft(2, '0')}:${v.minute.toString().padLeft(2, '0')}';
-    }
-
-    Future<DateTime?> pick(DateTime? d) => showDatePicker(
-      context: context,
-      initialDate: d ?? DateTime.now(),
-      firstDate: DateTime(2026),
-      lastDate: DateTime(2030),
-    );
-    final action = await showDialog<String>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, set) => AlertDialog(
-          title: Text(s.id == null ? 'Add page' : 'Edit page'),
-          content: SingleChildScrollView(
-            child: Column(
-              spacing: kSpace12,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  isExpanded: true,
-                  initialValue: kind,
-                  decoration: const InputDecoration(labelText: 'Kind'),
-                  items: [for (final e in slideKinds.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
-                  onChanged: (v) => set(() => kind = v!),
-                ),
-                if (kind == 'events' || kind == 'ideas')
-                  Padding(
-                    padding: const EdgeInsets.only(top: kSpace8),
-                    child: Text(
-                      kind == 'events' ? 'Plays each approved event of the next 14 days here, one page each.' : "Plays 3 random approved ideas here, in the AI's version, with no names. A new pick every loop.",
-                    ),
-                  )
-                else
-                  TextField(
-                    controller: title,
-                    decoration: InputDecoration(
-                      labelText: kind == 'bio'
-                          ? 'Name'
-                          : kind == 'media'
-                          ? 'Caption (optional)'
-                          : 'Title',
-                    ),
-                  ),
-                if (kind == 'bio' || kind == 'text')
-                  TextField(
-                    controller: body,
-                    minLines: 2,
-                    maxLines: 6,
-                    decoration: InputDecoration(labelText: kind == 'bio' ? 'Role and short bio' : 'Text'),
-                  ),
-                if (kind == 'media' || kind == 'bio')
-                  DropdownButtonFormField<String?>(
-                    key: ValueKey(kind),
-                    initialValue: media.any((m) => m['name'] == mediaName) ? mediaName : null,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: kind == 'bio' ? 'Photo (optional)' : 'File from the TV folder',
-                    ),
-                    items: [
-                      if (kind == 'bio') const DropdownMenuItem<String?>(value: null, child: Text('No photo')),
-                      for (final m in media)
-                        if (kind == 'media' || m['kind'] == 'photo')
-                          DropdownMenuItem<String?>(
-                            value: m['name'] as String,
-                            child: Text(mediaLabel(m), overflow: TextOverflow.ellipsis),
-                          ),
-                    ],
-                    onChanged: (v) => set(() => mediaName = v),
-                  ),
-                if (kind == 'qr')
-                  TextField(
-                    controller: url,
-                    decoration: const InputDecoration(labelText: 'Link (https://…)'),
-                  ),
-                if (_video(kind, mediaName))
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('Play the whole video (${_length(mediaName)})'),
-                    subtitle: whole ? null : const Text('Off: cut it after the seconds below'),
-                    value: whole,
-                    onChanged: (v) => set(() => whole = v),
-                  ),
-                if (!_video(kind, mediaName) || !whole)
-                  TextField(
-                    controller: seconds,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: kind == 'events' || kind == 'ideas' ? 'Seconds per page' : 'Seconds on screen',
-                    ),
-                  ),
-                DropdownButtonFormField<int?>(
-                  initialValue: activityId,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Play during a schedule event (optional)'),
-                  items: [
-                    const DropdownMenuItem<int?>(value: null, child: Text('No: use the dates and times below')),
-                    for (final e in events)
-                      DropdownMenuItem<int?>(
-                        value: e['id'] as int,
-                        child: Text(_eventLabel(e['id'] as int), overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                  onChanged: (v) => set(() => activityId = v),
-                ),
-                if (activityId != null)
-                  const Padding(
-                    padding: EdgeInsets.only(top: kSpace8),
-                    child: Text(
-                      'Plays exactly in the event\'s time slot; if the event moves or is cancelled, the page follows.',
-                    ),
-                  )
-                else
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(height: kSpace8),
-                      Wrap(
-                        spacing: kSpace8,
-                        runSpacing: kSpace8,
-                        children: [
-                          OutlinedButton(
-                            onPressed: () async {
-                              final d = await pick(from);
-                              if (d != null) set(() => from = d);
-                            },
-                            child: Text(from == null ? 'From: now' : 'From ${isoDate(from!)}'),
-                          ),
-                          OutlinedButton(
-                            onPressed: () async {
-                              final d = await pick(to);
-                              if (d != null) set(() => to = d);
-                            },
-                            child: Text(to == null ? 'Until: no end' : 'Until ${isoDate(to!)}'),
-                          ),
-                          if (from != null || to != null)
-                            TextButton(onPressed: () => set(() => from = to = null), child: const Text('Clear dates')),
-                        ],
-                      ),
-                      const SizedBox(height: kSpace8),
-                      Wrap(
-                        spacing: kSpace8,
-                        runSpacing: kSpace8,
-                        children: [
-                          OutlinedButton(
-                            onPressed: () async {
-                              final t = await pickTime(fromTime);
-                              if (t != null) set(() => fromTime = t);
-                            },
-                            child: Text(fromTime == null ? 'Time from: any' : 'From $fromTime'),
-                          ),
-                          OutlinedButton(
-                            onPressed: () async {
-                              final t = await pickTime(toTime);
-                              if (t != null) set(() => toTime = t);
-                            },
-                            child: Text(toTime == null ? 'Time until: any' : 'Until $toTime'),
-                          ),
-                          if (fromTime != null || toTime != null)
-                            TextButton(
-                              onPressed: () => set(() => fromTime = toTime = null),
-                              child: const Text('Clear times'),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Full screen'),
-                  subtitle: const Text('The page fills the TV; the schedule hides while it plays'),
-                  value: fullscreen,
-                  onChanged: (v) => set(() => fullscreen = v),
-                ),
-                TextField(
-                  controller: every,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Announcement: show every … seconds',
-                    helperText: 'Empty: plays in the loop. 30: interrupts every 30 s for the seconds above',
-                  ),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Takeover'),
-                  subtitle: const Text('During its dates and times the TV plays only takeover pages, in a loop'),
-                  value: takeover,
-                  onChanged: (v) => set(() => takeover = v),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            if (s.id != null)
-              TextButton(onPressed: () => Navigator.pop(context, 'delete'), child: const Text('Delete')),
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, 'save'), child: const Text('Save')),
-          ],
-        ),
-      ),
-    );
-    if (action == 'delete') {
-      if (!mounted || !await confirm(context, 'Delete this page?', action: 'Delete', detail: 'The switch in the list hides it instead.')) return;
-      return _run(() => deleteTvSlide(s.id!));
-    }
-    if (action != 'save') return;
-    final slide = TvSlide(
+    TvSlide entry() => TvSlide(
       id: s.id,
       kind: kind,
       title: kind == 'events' || kind == 'ideas' ? slideKinds[kind]! : title.text,
@@ -341,12 +129,157 @@ class _TvScreenState extends State<TvScreen> {
       every: int.tryParse(every.text.trim()),
       activityId: activityId,
     );
-    final problem = slide.problem();
-    if (problem != null) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(problem)));
-      return;
-    }
-    await _run(() => saveTvSlide(slide));
+    final action = await Navigator.of(context).push<String>(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, set) => FormPage(
+          title: s.id == null ? 'Add page' : 'Edit page',
+          onDelete: s.id == null
+              ? null
+              : () async {
+                  if (await confirm(context, 'Delete this page?', action: 'Delete', detail: 'The switch in the list hides it instead.') && context.mounted) Navigator.pop(context, 'delete');
+                },
+          // a mistake keeps the form open, with what was typed
+          onSave: () {
+            final problem = entry().problem();
+            problem == null ? Navigator.pop(context, 'save') : say(context, problem);
+          },
+          children: [
+            DropdownButtonFormField<String>(
+              style: Theme.of(context).textTheme.bodyLarge,
+              isExpanded: true,
+              initialValue: kind,
+              decoration: const InputDecoration(labelText: 'Kind'),
+              items: [for (final e in slideKinds.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+              onChanged: (v) => set(() => kind = v!),
+            ),
+            if (kind == 'events' || kind == 'ideas')
+              Padding(
+                padding: const EdgeInsets.only(top: kSpace8),
+                child: Text(
+                  kind == 'events' ? 'Plays each approved event of the next 14 days here, one page each.' : "Plays 3 random approved ideas here, in the AI's version, with no names. A new pick every loop.",
+                ),
+              )
+            else
+              TextField(
+                controller: title,
+                decoration: InputDecoration(
+                  labelText: kind == 'bio'
+                      ? 'Name'
+                      : kind == 'media'
+                      ? 'Caption (optional)'
+                      : 'Title',
+                ),
+              ),
+            if (kind == 'bio' || kind == 'text')
+              TextField(
+                controller: body,
+                minLines: 2,
+                maxLines: 6,
+                decoration: InputDecoration(labelText: kind == 'bio' ? 'Role and short bio' : 'Text'),
+              ),
+            if (kind == 'media' || kind == 'bio')
+              DropdownButtonFormField<String?>(
+                style: Theme.of(context).textTheme.bodyLarge,
+                key: ValueKey(kind),
+                initialValue: media.any((m) => m['name'] == mediaName) ? mediaName : null,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: kind == 'bio' ? 'Photo (optional)' : 'File from the TV folder',
+                ),
+                items: [
+                  if (kind == 'bio') const DropdownMenuItem<String?>(value: null, child: Text('No photo')),
+                  for (final m in media)
+                    if (kind == 'media' || m['kind'] == 'photo')
+                      DropdownMenuItem<String?>(
+                        value: m['name'] as String,
+                        child: Text(mediaLabel(m), overflow: TextOverflow.ellipsis),
+                      ),
+                ],
+                onChanged: (v) => set(() => mediaName = v),
+              ),
+            if (kind == 'qr')
+              TextField(
+                controller: url,
+                decoration: const InputDecoration(labelText: 'Link (https://…)'),
+              ),
+            if (_video(kind, mediaName))
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('Play the whole video (${_length(mediaName)})'),
+                subtitle: whole ? null : const Text('Off: cut it after the seconds below'),
+                value: whole,
+                onChanged: (v) => set(() => whole = v),
+              ),
+            if (!_video(kind, mediaName) || !whole)
+              TextField(
+                controller: seconds,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: kind == 'events' || kind == 'ideas' ? 'Seconds per page' : 'Seconds on screen',
+                ),
+              ),
+            DropdownButtonFormField<int?>(
+              style: Theme.of(context).textTheme.bodyLarge,
+              initialValue: activityId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Play during a schedule event (optional)'),
+              items: [
+                const DropdownMenuItem<int?>(value: null, child: Text('No: use the dates and times below')),
+                for (final e in events)
+                  DropdownMenuItem<int?>(
+                    value: e['id'] as int,
+                    child: Text(_eventLabel(e['id'] as int), overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (v) => set(() => activityId = v),
+            ),
+            if (activityId != null)
+              const Padding(
+                padding: EdgeInsets.only(top: kSpace8),
+                child: Text(
+                  'Plays exactly in the event\'s time slot; if the event moves or is cancelled, the page follows.',
+                ),
+              )
+            else
+              PlayWindowFields(
+                value: (from: from, to: to, fromTime: fromTime, toTime: toTime),
+                onChanged: (w) => set(() {
+                  from = w.from;
+                  to = w.to;
+                  fromTime = w.fromTime;
+                  toTime = w.toTime;
+                }),
+              ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Full screen'),
+              subtitle: const Text('The page fills the TV; the schedule hides while it plays'),
+              value: fullscreen,
+              onChanged: (v) => set(() => fullscreen = v),
+            ),
+            TextField(
+              controller: every,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Announcement: show every … seconds',
+                helperText: 'Empty: plays in the loop. 30: interrupts every 30 s for the seconds above',
+                helperMaxLines: 3,
+              ),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Takeover'),
+              subtitle: const Text('During its dates and times the TV plays only takeover pages, in a loop'),
+              value: takeover,
+              onChanged: (v) => set(() => takeover = v),
+            ),
+          ],
+        ),
+      ),
+    ));
+    if (action == 'delete') return _run(() => deleteTvSlide(s.id!));
+    if (action == 'save') await _run(() => saveTvSlide(entry()));
   }
 
   @override
@@ -356,6 +289,7 @@ class _TvScreenState extends State<TvScreen> {
     final reload = IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _load);
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null, // the office keeps several pages alive, each with its own button
         onPressed: list == null ? null : () => _edit(TvSlide(position: list.length)),
         icon: const Icon(Icons.add),
         label: const Text('Add page'),

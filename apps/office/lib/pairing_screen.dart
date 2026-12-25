@@ -28,7 +28,7 @@ class _PairingPageState extends State<PairingPage> {
     final result = matchPairs(boxes, consoles);
     return Scaffold(
       appBar: AppBar(title: const Text('Pair boxes and consoles')),
-      body: ListView(
+      body: PageBody(child: ListView(
         padding: const EdgeInsets.all(kSpace16),
         children: [
           if (step < 2) ...[
@@ -41,13 +41,15 @@ class _PairingPageState extends State<PairingPage> {
               camera: widget.camera,
               onCode: (code) => setState(() => scans.add(code)),
             ),
+            const SizedBox(height: kSpace8),
             Text('${unique.length} scanned'),
             for (final serial in unique)
               ListTile(
                 title: Text(serial),
-                trailing: const Icon(Icons.close),
-                onTap: () => setState(
-                  () => scans.removeWhere((s) => normaliseSerial(s) == serial),
+                trailing: IconButton(
+                  tooltip: 'Remove',
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(() => scans.removeWhere((s) => normaliseSerial(s) == serial)),
                 ),
               ),
             FilledButton(
@@ -58,24 +60,21 @@ class _PairingPageState extends State<PairingPage> {
             Text(
               'Matched: ${result.matched.length} · Move: ${result.assignments.length} · Empty boxes: ${result.leftoverBoxes.length} · Consoles without a box: ${result.leftoverConsoles.length}',
             ),
-            const ListTile(title: Text('Matched')),
-            for (final serial in result.matched) ListTile(title: Text(serial)),
-            const ListTile(title: Text('Move console into box')),
-            for (final (box, console) in result.assignments)
-              ListTile(title: Text('Put console $console into box $box')),
-            const ListTile(title: Text('Empty boxes left')),
-            for (final serial in result.leftoverBoxes)
-              ListTile(title: Text(serial)),
-            const ListTile(title: Text('Consoles without a box')),
-            for (final serial in result.leftoverConsoles)
-              ListTile(title: Text(serial)),
-            const ListTile(title: Text('Scanned twice')),
-            for (final serial in result.duplicateBoxes)
-              ListTile(title: Text('Box $serial')),
-            for (final serial in result.duplicateConsoles)
-              ListTile(title: Text('Console $serial')),
+            for (final (title, rows) in [
+              ('Move console into box', [for (final (box, console) in result.assignments) 'Put console $console into box $box']),
+              ('Matched', result.matched),
+              ('Empty boxes left', result.leftoverBoxes),
+              ('Consoles without a box', result.leftoverConsoles),
+              ('Scanned twice', [for (final s in result.duplicateBoxes) 'Box $s', for (final s in result.duplicateConsoles) 'Console $s']),
+            ])
+              if (rows.isNotEmpty) ...[
+                SectionTitle(title, indent: 0),
+                for (final row in rows) ListTile(title: Text(row)),
+              ],
+            const SizedBox(height: kSpace16),
             Wrap(
               spacing: kSpace8,
+              runSpacing: kSpace8,
               children: [
                 FilledButton(
                   onPressed: () => downloadText(
@@ -85,7 +84,7 @@ class _PairingPageState extends State<PairingPage> {
                   ),
                   child: const Text('Download CSV'),
                 ),
-                FilledButton(
+                OutlinedButton(
                   onPressed: () {
                     downloadText(
                       'sticker.html',
@@ -116,7 +115,7 @@ class _PairingPageState extends State<PairingPage> {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 }

@@ -19,6 +19,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Camera for class'), findsOneWidget);
     expect(find.text('Ana Silva'), findsOneWidget);
-    expect(find.text('1 requests, 1 outstanding'), findsOneWidget);
+    expect(find.text('1 request, 1 outstanding'), findsOneWidget);
   });
 }

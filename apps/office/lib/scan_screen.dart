@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'bookings.dart';
 import 'data.dart';
 import 'item_page.dart';
+import 'logic.dart';
 import 'places.dart';
 import 'scan_logic.dart';
 import 'scan_widget.dart';
@@ -83,57 +84,44 @@ class _ScanPageState extends State<ScanPage> {
         value != null && value.toString().toLowerCase().contains(query);
     return Scaffold(
       appBar: AppBar(title: const Text('Scan')),
-      body: ListView(
-        padding: const EdgeInsets.all(kSpace16),
-        children: [
-          CodeCapture(onCode: _code, camera: widget.camera),
-          if (unknown != null)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(kSpace16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Not in the catalogue: $unknown'),
-                    const Text(
-                      'To add it: open the place it is in and use More options → Tag an item, typing this code.',
-                    ),
-                    TextField(
-                      controller: search,
-                      decoration: const InputDecoration(
-                        labelText: 'Search items and places',
-                      ),
-                      onChanged: (_) => setState(() {}),
-                    ),
-                    if (query.isNotEmpty) ...[
-                      for (final item in widget.refs.items.where(
-                        (i) => matches(i['name']),
-                      ))
-                        ListTile(
-                          title: Text(item['name'] as String),
-                          subtitle: const Text('Item'),
-                        ),
-                      for (final place in widget.refs.places.where(
-                        (p) => matches(p['name']) || matches(p['code']),
-                      ))
-                        ListTile(
-                          title: Text(
-                            widget.refs.placeName(place['id'] as int),
-                          ),
-                          subtitle: const Text('Place'),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  PlacePage(refs: widget.refs, place: place),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ],
-                ),
+      body: PageBody(
+        child: ListView(
+          padding: const EdgeInsets.all(kSpace16),
+          children: [
+            CodeCapture(onCode: _code, camera: widget.camera),
+            if (unknown != null) ...[
+              const SizedBox(height: kSpace16),
+              StatusLine('Not in the catalogue: $unknown', tone: Tone.warn),
+              const Text('To add it: open the place it is in and use More options, Tag an item, typing this code.'),
+              const SizedBox(height: kSpace16),
+              TextField(
+                controller: search,
+                decoration: const InputDecoration(labelText: 'Search items and places'),
+                onChanged: (_) => setState(() {}),
               ),
-            ),
-        ],
+              if (query.isNotEmpty) ...[
+                for (final item in widget.refs.items.where((i) => matches(i['name'])))
+                  ListTile(
+                    title: Text(item['name'] as String),
+                    subtitle: const Text('Item'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => ItemPage(refs: widget.refs, item: item)),
+                    ),
+                  ),
+                for (final place in widget.refs.places.where((p) => matches(p['name']) || matches(p['code'])))
+                  ListTile(
+                    title: Text(widget.refs.placeName(place['id'] as int)),
+                    subtitle: const Text('Place'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => PlacePage(refs: widget.refs, place: place)),
+                    ),
+                  ),
+              ],
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -196,18 +184,14 @@ class _AssetPageState extends State<AssetPage> {
               .where((p) => p['id'] == location?['place_id'])
               .firstOrNull;
           final personId = location?['person_id'] as int?;
-          return ListView(
+          return PageBody(child: ListView(
             padding: const EdgeInsets.all(kSpace16),
             children: [
               Text('Tag: ${asset['tag'] ?? '—'}'),
               Text('Item: ${refs.itemNames[asset['item_id']] ?? '?'}'),
               Text('Serial: ${asset['serial'] ?? '—'}'),
-              Text('Condition: ${asset['condition'] ?? '—'}'),
-              const SizedBox(height: kSpace16),
-              Text(
-                'Where it is now',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text('Condition: ${capital('${asset['condition'] ?? '—'}')}'),
+              const SectionTitle('Where it is now', indent: 0),
               if (place != null)
                 ListTile(
                   title: Text(refs.placeName(place['id'] as int)),
@@ -223,6 +207,7 @@ class _AssetPageState extends State<AssetPage> {
                       ? 'Nowhere recorded'
                       : 'Held by ${person(personId)}',
                 ),
+              const SizedBox(height: kSpace8),
               Wrap(
                 spacing: kSpace8,
                 children: [
@@ -230,8 +215,8 @@ class _AssetPageState extends State<AssetPage> {
                       in personId != null
                           ? ['Take back']
                           : (place != null ? ['Hand out', 'Move'] : <String>[]))
-                    FilledButton(
-                      onPressed: () async {
+                    () {
+                      Future<void> go() async {
                         final item = refs.items
                             .where((i) => i['id'] == asset['item_id'])
                             .firstOrNull;
@@ -250,13 +235,16 @@ class _AssetPageState extends State<AssetPage> {
                             data = _load();
                           });
                         }
-                      },
-                      child: Text(action),
-                    ),
+                      }
+
+                      // one filled button; the other choice is quieter
+                      return action == 'Move'
+                          ? OutlinedButton(onPressed: go, child: Text(action))
+                          : FilledButton(onPressed: go, child: Text(action));
+                    }(),
                 ],
               ),
-              const SizedBox(height: kSpace16),
-              Text('History', style: Theme.of(context).textTheme.titleMedium),
+              const SectionTitle('History', indent: 0),
               FutureBuilder<List<Rec>>(
                 future: photos,
                 builder: (context, snap) {
@@ -269,10 +257,10 @@ class _AssetPageState extends State<AssetPage> {
               for (final row in history)
                 ListTile(
                   title: Text(movementWords(row, refs)),
-                  subtitle: Text('${row['at'] ?? ''}'),
+                  subtitle: Text(whenWords(row['at'] as String?)),
                 ),
             ],
-          );
+          ));
         },
       ),
     );

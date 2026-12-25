@@ -46,6 +46,7 @@ class _BookingsPageState extends State<BookingsPage> {
             floatingActionButton: loaded == null
                 ? null
                 : FloatingActionButton.extended(
+                    heroTag: null, // the office keeps several pages alive, each with its own button
                     onPressed: () => _open(loaded.$1, null), icon: const Icon(Icons.add), label: const Text('New booking')),
             body: snap.hasError
                 ? Center(child: Text('Could not load: ${snap.error}'))
@@ -261,6 +262,7 @@ class _BookingFormState extends State<BookingForm> {
             TextField(controller: name, decoration: const InputDecoration(labelText: 'Name')),
             TextField(controller: email, decoration: const InputDecoration(labelText: 'Email (private)')),
             DropdownButtonFormField<String>(
+              style: Theme.of(context).textTheme.bodyLarge,
               initialValue: kind,
               decoration: const InputDecoration(labelText: 'Kind'),
               isExpanded: true,
@@ -308,6 +310,7 @@ class _BookingFormState extends State<BookingForm> {
             ),
             TextField(controller: newName, decoration: const InputDecoration(labelText: 'New item name')),
             DropdownButtonFormField<String>(
+              style: Theme.of(context).textTheme.bodyLarge,
               initialValue: newKind,
               decoration: const InputDecoration(labelText: 'Kind of the new item'),
               isExpanded: true,
@@ -416,26 +419,13 @@ class _BookingFormState extends State<BookingForm> {
         if (busy) const Padding(padding: EdgeInsets.all(kSpace16), child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator())),
       ]),
       // always in reach, however long the form is
-      bottomNavigationBar: Material(
-        color: Theme.of(context).colorScheme.surfaceContainer,
-        child: SafeArea(
-          top: false,
-          child: Align(
-            heightFactor: 1,
-            child: Container(
-            constraints: const BoxConstraints(maxWidth: 840),
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: kSpace16, vertical: kSpace12),
-            child: Wrap(alignment: WrapAlignment.end, spacing: kSpace8, runSpacing: kSpace8, children: [
-              if (a.id != null && (a.status == 'requested' || a.status == 'proposed')) TextButton(onPressed: busy ? null : () => _save('rejected'), child: const Text('Reject')),
-              if (a.status == 'approved') TextButton(onPressed: busy ? null : () => _save('cancelled'), child: const Text('Cancel booking')),
-              if (a.status == 'approved') TextButton(onPressed: busy ? null : () => _save('done'), child: const Text('Mark done')),
-              if (a.status != 'approved') FilledButton.tonal(onPressed: busy ? null : () => _save('approved'), child: const Text('Approve')),
-              FilledButton(onPressed: busy ? null : () => _save(), child: const Text('Save')),
-            ]),
-          )),
-        ),
-      ),
+      bottomNavigationBar: ActionBar(children: [
+        if (a.id != null && (a.status == 'requested' || a.status == 'proposed')) TextButton(onPressed: busy ? null : () => _save('rejected'), child: const Text('Reject')),
+        if (a.status == 'approved') TextButton(onPressed: busy ? null : () => _save('cancelled'), child: const Text('Cancel booking')),
+        if (a.status == 'approved') TextButton(onPressed: busy ? null : () => _save('done'), child: const Text('Mark done')),
+        if (a.status != 'approved') FilledButton.tonal(onPressed: busy ? null : () => _save('approved'), child: const Text('Approve')),
+        FilledButton(onPressed: busy ? null : () => _save(), child: const Text('Save')),
+      ]),
       body: PageBody(child: ListView(padding: const EdgeInsets.all(kSpace16), children: [
         Row(children: [
           Text('Status', style: Theme.of(context).textTheme.bodyMedium),
@@ -456,6 +446,7 @@ class _BookingFormState extends State<BookingForm> {
         ),
         const SizedBox(height: kSpace12),
         DropdownButtonFormField<String>(
+          style: Theme.of(context).textTheme.bodyLarge,
           isExpanded: true,
           initialValue: a.kind,
           decoration: const InputDecoration(labelText: 'Kind'),

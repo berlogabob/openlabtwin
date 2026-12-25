@@ -7,7 +7,7 @@ What's next, in rough order. Done work moves to the status table in [ARCHITECTUR
 The tokens, the office theme and the shared parts are in ([0062](decisions/0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md)). Left:
 
 1. The designer's findings on the TV and Video wall screens (long forms in a dialog, small buttons) go into Screens (OLT.44).
-2. Every main office screen has a FigCraft frame in `design/figcraft/specs/` (`apps/office/test/frames_test.dart` names them). Without one: scanning, pairing, usage, the loans report, one archive sheet, and the TV and wall entry forms, which are long forms in dialogs and should become pages first.
+2. Every office screen has a FigCraft frame in `design/figcraft/specs/`, light and dark (`apps/office/test/support/screens.dart` names them). Without one: small dialogs (Record movement, Add cells, New student, Emergency message, Night sleep) and the camera's own picture.
 3. With the next frames, build `openlabtwin-screens.figcraft` again on the Mac (`rebuild-queue.txt` lists what is behind).
 
 ## Direction: storage first, twin as a view
