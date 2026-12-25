@@ -72,9 +72,11 @@
             "t": "text",
             "v": "Changing it breaks printed labels and the Godot link.",
             "style": "bodySmall",
-            "color": "onSurfaceVariant"
+            "color": "onSurfaceVariant",
+            "w": "fill"
            }
-          ]
+          ],
+          "w": "fill"
          }
         ]
        },
@@ -113,9 +115,11 @@
             "t": "text",
             "v": "Empty: no count plan.",
             "style": "bodySmall",
-            "color": "onSurfaceVariant"
+            "color": "onSurfaceVariant",
+            "w": "fill"
            }
-          ]
+          ],
+          "w": "fill"
          }
         ]
        },

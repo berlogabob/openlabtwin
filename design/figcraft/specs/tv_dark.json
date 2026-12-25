@@ -1,0 +1,116 @@
+{
+ "name": "Screens: TV · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/tv_screen.dart TvScreen",
+ "slot": 23,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Screens"
+  },
+  {
+   "t": "tabs",
+   "items": [
+    "TV",
+    "Video wall"
+   ],
+   "sel": 0
+  }
+ ],
+ "body": [
+  {
+   "t": "row",
+   "name": "StatusLine",
+   "gap": "s16",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "cross": "center",
+   "c": [
+    {
+     "t": "icon",
+     "v": "check_circle",
+     "color": "success"
+    },
+    {
+     "t": "text",
+     "v": "TV playlist built · built 14:00 · 12 files",
+     "style": "bodyMedium",
+     "w": "fill",
+     "color": "onSurface",
+     "live": true
+    },
+    {
+     "t": "iconbtn",
+     "v": "refresh"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "The TV plays these pages in this order, then starts again. Drag to reorder, tap to edit, the switch hides a page.\nTV: http://192.168.1.131/tv/?room=…&room=…   ·   Files: smb://192.168.1.131/tv (lab network)",
+     "style": "bodyMedium",
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "gap": "s16",
+   "cross": "center",
+   "c": [
+    {
+     "t": "switch",
+     "on": true
+    },
+    {
+     "t": "col",
+     "w": "fill",
+     "c": [
+      {
+       "t": "text",
+       "v": "Open lab on Fridays",
+       "style": "bodyLarge"
+      },
+      {
+       "t": "text",
+       "v": "Text · 10 s",
+       "style": "bodyMedium",
+       "color": "onSurfaceVariant"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Screens"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 208,
+   "y": 648,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "Add page"
+   }
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "name": "Sheets to check · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/archive_screen.dart ArchiveReviewPage",
+ "slot": 30,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Sheets to check",
+   "leading": "arrow_back",
+   "actions": [
+    "refresh"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "1 waiting for the reader · 0 with errors",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "form-012.jpg",
+   "sub": "2019-03-01 · Ana Prova · 2 lines",
+   "lead": "description",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ]
+}

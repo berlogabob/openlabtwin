@@ -1,0 +1,60 @@
+{
+ "name": "Paper archive · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/archive_screen.dart ArchiveScreen",
+ "slot": 26,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Paper archive",
+   "leading": "arrow_back",
+   "actions": [
+    "refresh"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "1 sheet to check",
+   "sub": "Sheets the reader has read, waiting for a person",
+   "lead": "fact_check",
+   "trail": [
+    "chevron_right"
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Collections",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Loan forms 2019",
+   "sub": "38 sheets, 30 checked · 112 lines · 2019 to 2023",
+   "lead": "folder",
+   "trail": [
+    "chevron_right"
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ]
+}

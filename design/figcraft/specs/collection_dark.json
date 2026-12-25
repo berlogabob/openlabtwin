@@ -1,0 +1,63 @@
+{
+ "name": "Archive collection · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/archive_screen.dart CollectionPage",
+ "slot": 29,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Loan forms 2019",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "w": "fill",
+   "c": [
+    {
+     "t": "input",
+     "hint": "Search by item, course, year or person",
+     "icon": "search",
+     "radius": "extraSmall"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    "s12",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "2 lines"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "2 × Camera",
+   "sub": "1 Mar 2019 · Project Factory · Ana Prova",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "1 × HDMI cable",
+   "sub": "20 May 2021",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ]
+}

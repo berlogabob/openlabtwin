@@ -10,7 +10,7 @@ tool=${XDG_CACHE_HOME:-$HOME/.cache}/figcraft-build/$version
 if [ ! -f "$tool/build.py" ]; then
   mkdir -p "$tool"
   for f in icons.txt fc_commands.json build.py; do
-    curl -fsSL --retry 3 -o "$tool/$f.part" "https://raw.githubusercontent.com/anthorum/anthorum/$version/design/figcraft/$f"
+    curl -fsSL --retry 6 -o "$tool/$f.part" "https://raw.githubusercontent.com/anthorum/anthorum/$version/design/figcraft/$f"
     mv "$tool/$f.part" "$tool/$f"
   done
 fi

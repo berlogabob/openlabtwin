@@ -353,18 +353,15 @@ class _TvScreenState extends State<TvScreen> {
   Widget build(BuildContext context) {
     final list = slides;
     final warnings = tvWarnings(list ?? []);
+    final reload = IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _load);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('TV'),
-        actions: [IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _load)],
-      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: list == null ? null : () => _edit(TvSlide(position: list.length)),
         icon: const Icon(Icons.add),
         label: const Text('Add page'),
       ),
       body: error != null
-          ? Center(child: Text(error!))
+          ? Align(alignment: Alignment.topCenter, child: StatusLine(error!, tone: Tone.bad, trailing: reload))
           : list == null
           ? const Center(child: CircularProgressIndicator())
           : PageBody(child: Column(
@@ -373,7 +370,7 @@ class _TvScreenState extends State<TvScreen> {
                 Builder(
                   builder: (context) {
                     final st = tvStatusLine(status, DateTime.now());
-                    return StatusLine(st.text, tone: st.ok ? Tone.good : Tone.bad);
+                    return StatusLine(st.text, tone: st.ok ? Tone.good : Tone.bad, trailing: reload);
                   },
                 ),
                 const Padding(
