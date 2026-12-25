@@ -47,7 +47,7 @@ class _SharedParts extends StatelessWidget {
 }
 
 void main() {
-  setUpAll(startFakeDb);
+  setUpAll(() => startFakeDb(pictures: false));
 
   // frame -> the screen, and what to tap first (a tab, a menu entry)
   final frames = <String, (Widget Function(), List<String>)>{
@@ -62,6 +62,11 @@ void main() {
     'place_move': (fakePlacePage, ['More options', 'Move to another place']),
     'storage': (() => OfficeHome(refs: fakeRefs()), ['Storage']),
     'tools': (() => StorageTools(refs: fakeRefs()), const []),
+    'tv': (() => OfficeHome(refs: fakeRefs()), ['Screens']),
+    'wall': (() => OfficeHome(refs: fakeRefs()), ['Screens', 'Video wall']),
+    'archive': (fakeArchive, const []),
+    'collection': (fakeCollection, const []),
+    'sheets': (fakeSheetsToCheck, const []),
     'late': (fakeLatePage, const []),
     'more': (() => OfficeHome(refs: fakeRefs()), ['More']),
     'hours': (() => HoursPage(refs: fakeRefs()), const []),

@@ -14,7 +14,6 @@ import 'package:office/ideas_screen.dart';
 import 'package:office/main.dart';
 import 'package:office/storage_home.dart';
 import 'package:office/storage_tools.dart';
-import 'package:office/tv_screen.dart';
 import 'package:office/ui.dart';
 import 'package:office/wall_screen.dart';
 
@@ -64,12 +63,15 @@ void main() {
     'home': () => OfficeHome(refs: fakeRefs()),
     'item': fakeItemPage,
     'place': fakePlacePage,
+    'archive': fakeArchive,
+    'collection': fakeCollection,
+    'sheets': fakeSheetsToCheck,
     'late': fakeLatePage,
     'tools': () => StorageTools(refs: fakeRefs()),
     'storage': () => StorageHome(refs: fakeRefs()),
     'ideas': IdeasScreen.new,
     'hours': () => HoursPage(refs: fakeRefs()),
-    'tv': TvScreen.new,
+    'tv': ScreensPage.new,
     'wall': WallScreen.new,
   };
   for (final MapEntry(key: name, value: screen) in screens.entries) {

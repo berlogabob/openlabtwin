@@ -239,7 +239,7 @@ class ScreensPage extends StatelessWidget {
         length: 2,
         child: Scaffold(
           appBar: AppBar(
-            toolbarHeight: 0,
+            title: const Text('Screens'),
             bottom: const TabBar(tabs: [Tab(text: 'TV'), Tab(text: 'Video wall')]),
           ),
           body: const TabBarView(

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:office/archive_screen.dart';
 import 'package:office/data.dart';
 import 'package:office/item_page.dart';
 import 'package:office/logic.dart';
@@ -101,6 +102,30 @@ ItemPage fakeItemPage() {
     [{'kind': 'issue', 'item_id': 3, 'qty': 1, 'from_place': 10, 'person_id': 2, 'at': at(10)}],
   ));
 }
+
+Future<List<Rec>> _fakeSheets() async => [
+  {'id': 1, 'file_name': 'form-012.jpg', 'status': 'extracted', 'error': null, 'photo_at': '2019-03-01T12:00:00Z', 'extracted': {'name': 'Ana Prova', 'lines': ['Camera', 'HDMI cable']}},
+  {'id': 2, 'file_name': 'form-013.jpg', 'status': 'new', 'error': null},
+];
+
+ArchiveScreen fakeArchive() => ArchiveScreen(
+  refs: fakeRefs(),
+  sheets: _fakeSheets,
+  collections: () async => [
+    {'collection': 'Loan forms 2019', 'sheets': 38, 'reviewed': 30, 'lines': 112, 'first_on': '2019-03-01', 'last_on': '2023-06-30'},
+  ],
+);
+
+ArchiveReviewPage fakeSheetsToCheck() => ArchiveReviewPage(refs: fakeRefs(), loader: _fakeSheets);
+
+CollectionPage fakeCollection() => CollectionPage(
+  refs: fakeRefs(),
+  collection: 'Loan forms 2019',
+  loader: () async => [
+    {'id': 1, 'item_id': 3, 'item_text': 'camera', 'qty': 2, 'out_on': '2019-03-01', 'course': 'Project Factory', 'person_id': 2},
+    {'id': 2, 'item_id': null, 'item_text': 'HDMI cable', 'qty': 1, 'out_on': '2021-05-20', 'course': null, 'person_id': null},
+  ],
+);
 
 /// Two late kits.
 LateLoansPage fakeLatePage() => LateLoansPage(

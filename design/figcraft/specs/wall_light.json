@@ -1,0 +1,258 @@
+{
+ "name": "Screens: Video wall · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/wall_screen.dart WallScreen",
+ "slot": 24,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Screens"
+  },
+  {
+   "t": "tabs",
+   "items": [
+    "TV",
+    "Video wall"
+   ],
+   "sel": 1
+  }
+ ],
+ "body": [
+  {
+   "t": "row",
+   "name": "StatusLine",
+   "gap": "s16",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "cross": "center",
+   "c": [
+    {
+     "t": "icon",
+     "v": "check_circle",
+     "color": "success"
+    },
+    {
+     "t": "text",
+     "v": "Showreel · 19/20 screens on",
+     "style": "bodyMedium",
+     "w": "fill",
+     "color": "onSurface"
+    },
+    {
+     "t": "iconbtn",
+     "v": "refresh"
+    }
+   ]
+  },
+  {
+   "t": "col",
+   "pad": [
+    0,
+    "s16",
+    "s16",
+    "s16"
+   ],
+   "gap": "s8",
+   "w": "fill",
+   "c": [
+    {
+     "t": "row",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "button",
+       "kind": "danger",
+       "v": "Blackout on: turn off"
+      },
+      {
+       "t": "button",
+       "kind": "tonal",
+       "v": "Stop"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "c": [
+      {
+       "t": "button",
+       "kind": "outlined",
+       "v": "Emergency message…"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "col",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "gap": "s12",
+   "w": "fill",
+   "c": [
+    {
+     "t": "input",
+     "label": "Mode",
+     "v": "Videowall: one picture over all screens",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "File",
+     "v": "All files (Mosaic)",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Fit",
+     "v": "Fit (whole picture, black bars)",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "row",
+     "main": "max",
+     "w": "fill",
+     "c": [
+      {
+       "t": "button",
+       "kind": "filled",
+       "v": "Show now"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "col",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "gap": "s4",
+   "w": "fill",
+   "c": [
+    {
+     "t": "text",
+     "v": "Power: all screens on clean power",
+     "style": "bodyMedium"
+    },
+    {
+     "t": "row",
+     "gap": "s4",
+     "c": [
+      {
+       "t": "col",
+       "w": 48,
+       "h": 48,
+       "bg": "successContainer",
+       "main": "center",
+       "cross": "center",
+       "c": [
+        {
+         "t": "text",
+         "v": "A1",
+         "style": "labelMedium",
+         "color": "onSuccessContainer",
+         "w": "hug"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": 48,
+       "h": 48,
+       "bg": "successContainer",
+       "main": "center",
+       "cross": "center",
+       "c": [
+        {
+         "t": "text",
+         "v": "B1",
+         "style": "labelMedium",
+         "color": "onSuccessContainer",
+         "w": "hug"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": 48,
+       "h": 48,
+       "bg": "successContainer",
+       "main": "center",
+       "cross": "center",
+       "c": [
+        {
+         "t": "text",
+         "v": "C1",
+         "style": "labelMedium",
+         "color": "onSuccessContainer",
+         "w": "hug"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": 48,
+       "h": 48,
+       "bg": "successContainer",
+       "main": "center",
+       "cross": "center",
+       "c": [
+        {
+         "t": "text",
+         "v": "D1",
+         "style": "labelMedium",
+         "color": "onSuccessContainer",
+         "w": "hug"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": 48,
+       "h": 48,
+       "bg": "successContainer",
+       "main": "center",
+       "cross": "center",
+       "c": [
+        {
+         "t": "text",
+         "v": "E1",
+         "style": "labelMedium",
+         "color": "onSuccessContainer",
+         "w": "hug"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Screens"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 208,
+   "y": 648,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "Add entry"
+   }
+  }
+ ]
+}

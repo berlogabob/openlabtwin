@@ -189,13 +189,13 @@ Students drop project ideas at https://berlogabob.github.io/openlabtwin/ideas/. 
 
 ## The video wall
 
-Office → **Screens** → **Video wall** (the TV is the tab beside it). The current picture appears above the screen grid. The top line says what the wall plays and how many screens are on. **Today** lists the next 12 hours of playback with start and end times. If the server has stopped reporting for over a minute, it shows a grey “Wall off or server down since …” line with the last screen count; grey squares show each screen's last seen time. The coloured squares are green when on, orange when on with a power or sync warning, and grey when off or the server is stale.
+Office → **Screens** → **Video wall** (the TV is the tab beside it). The current picture appears above the screen grid. The top line says what the wall plays and how many screens are on, with **Reload** beside it; **Blackout**, **Stop** and **Emergency message** are right under it. **Today** lists the next 12 hours of playback with start and end times. If the server has stopped reporting for over a minute, it shows a grey “Wall off or server down since …” line with the last screen count; grey squares show each screen's last seen time. The coloured squares are green when on, orange when on with a power or sync warning, and grey when off or the server is stale.
 
-Use **Upload** in the Files block (Mosaic or Videowall) to add a photo or video to the TV and wall folder. It should appear in the list within a minute.
+On the lab network, open the wall server's page and use **Upload** there to add a photo or video to the TV and wall folder. It should appear in the list within a minute.
 
 - **Identify all** shows each screen's code in big letters (10 s); **Test pattern** shows the alignment grid across the wall (60 s). Tap a screen square to do either on that screen only.
 - **Announcements** lists files named `announcement…`. They are not in the file picker and never play in a loop; press **Put on screen** to show one on the whole wall, **Back to schedule** to end it.
-- **Bezel gap** adjusts how many pixels are hidden behind the monitor frames, separately for X and Y. Show the Test pattern and use the ±2 or ±10 buttons until the diagonals and circle run straight across the frames. The displayed defaults come from the wall server. Estimate the starting gap as frame width in mm ÷ 0.264 (720N pixel pitch).
+- **Bezel gap** (open **Frame gap and test pattern**) adjusts how many pixels are hidden behind the monitor frames, separately for X and Y. Show the Test pattern and use the ±2 or ±10 buttons until the diagonals and circle run straight across the frames. The displayed defaults come from the wall server. Estimate the starting gap as frame width in mm ÷ 0.264 (720N pixel pitch).
 - Tap a screen square and choose **Restart client** to restart its player, or **Reboot Pi** to restart that computer. **Reboot all (30 s apart)** asks for confirmation, then reboots screens one at a time.
 - **Blackout** turns every screen black; press again to turn it off. **Stop** shows the logo (or black) until **Play**.
 - **Night sleep** sets the overnight window when the wall sends black plans and asks screens to turn their displays off. Edit its start and end times here; the display turns back on outside the window.

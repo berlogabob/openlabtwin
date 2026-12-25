@@ -12,7 +12,7 @@ typedef FrameText = ({String text, String? style, String? color});
 const _keys = {
   'text': ['v'], 'appbar': ['v', 'sub'], 'button': ['v'], 'chip': ['v'], 'pill': ['v'], 'fab': ['v'],
   'input': ['label', 'hint', 'v'], 'tile': ['title', 'sub'], 'segmented': ['items'], 'section': ['v'],
-  'dialog': ['title'],
+  'dialog': ['title'], 'tabs': ['items'],
 };
 
 List<FrameText> frameTexts(Map spec) {
@@ -20,8 +20,9 @@ List<FrameText> frameTexts(Map spec) {
   void walk(Object? node) {
     if (node is List) node.forEach(walk);
     if (node is! Map) return;
+    if (node['live'] == true) return; // a text with the time of day in it
     final type = node['t'];
-    if (type != null && !_keys.containsKey(type) && !const {'row', 'col', 'icon', 'divider', 'spacer', 'bottomnav', 'box', 'switch'}.contains(type)) {
+    if (type != null && !_keys.containsKey(type) && !const {'row', 'col', 'icon', 'divider', 'spacer', 'bottomnav', 'box', 'switch', 'iconbtn'}.contains(type)) {
       throw ArgumentError('test/support/frame.dart does not read "$type" yet');
     }
     for (final key in _keys[type] ?? const <String>[]) {

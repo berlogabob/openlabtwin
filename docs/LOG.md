@@ -32,6 +32,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 - FigCraft frames of Storage home, the item page, Late returns, Storage tools, Edit place and Move to another place, compared with the screens; the frame test can now open a menu entry, a dialog or a sheet first.
 - Screens (OLT.44, first part): the office tab **TV** is now **Screens**, with the TV and the Video wall as two tabs inside; the Video wall left the More list. Only the one in front asks the database. The schedule checks and their wording (dates, hours, event, takeover, announcement, "not showing today") are one piece of `logic.dart` used by both; a wall entry outside its dates now says "not showing today" as a TV page does. Nothing changed in the wall server.
 - Archive (OLT.46, first part): Storage, Tools, Archive now opens with the sheets to check and the list of digitised collections (sheets, checked, lines, years); a collection opens as its checked lines with a search by item, course, year or person. Views `archive_collections` and `archive_lines`, staff only, pgTAP test 21; until the migration is live the page says so and the check list works. `import_scans.py` sends only collections named with `--collection` and otherwise lists them and sends nothing.
+- Screens tab: one bar with the title and the two tabs; on the video wall Blackout, Stop and Emergency message are under the status line, the screen squares are 48 px, and the frame gap with the test pattern folds away. FigCraft frames of TV, Video wall and the three Archive pages.
 
 ## 2026-12-15 (Tuesday)
 
