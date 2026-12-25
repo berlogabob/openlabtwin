@@ -59,3 +59,4 @@ Dates are decision dates; records are numbered chronologically. Reversals add a 
 | [0061](0061-the-godot-twin-is-its-own-repository-cells-are-child-nodes.md) | 2026-12-25 | The Godot twin is its own repository; cells are child nodes named by the last part of their code | accepted |
 | [0062](0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md) | 2026-12-25 | One token file for every face: Material 3, with our red and paper | accepted |
 | [0063](0063-storage-first-twin-as-a-view.md) | 2026-12-25 | Storage first, twin as a view: one record, five faces | accepted |
+| [0064](0064-buttons-are-ink-red-is-for-the-brand-and-errors.md) | 2026-12-25 | Buttons are ink; red is for the brand and for errors | accepted |

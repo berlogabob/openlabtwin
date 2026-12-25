@@ -17,11 +17,11 @@
   {
    "t": "tile",
    "title": "VR class",
-   "sub": "2030-01-08 10:00–12:00 · Tech Lab · Ana Prova",
+   "sub": "Tue 8 Jan 2030, 10:00–12:00 · Tech Lab · Ana Prova",
    "trail": [
     {
      "t": "pill",
-     "v": "approved",
+     "v": "Approved",
      "bg": "successContainer",
      "color": "onSuccessContainer"
     }
@@ -34,11 +34,11 @@
   {
    "t": "tile",
    "title": "Consultation",
-   "sub": "2030-01-09 10:00–12:00 · Tech Lab · Rui Exemplo",
+   "sub": "Wed 9 Jan 2030, 10:00–12:00 · Tech Lab · Rui Exemplo",
    "trail": [
     {
      "t": "pill",
-     "v": "requested",
+     "v": "Requested",
      "bg": "warningContainer",
      "color": "onWarningContainer"
     }
@@ -51,11 +51,11 @@
   {
    "t": "tile",
    "title": "Game jam",
-   "sub": "2030-01-10 10:00–12:00 · Tech Lab · Clube de Jogos",
+   "sub": "Thu 10 Jan 2030, 10:00–12:00 · Tech Lab · Clube de Jogos",
    "trail": [
     {
      "t": "pill",
-     "v": "proposed",
+     "v": "Proposed",
      "bg": "bookingContainer",
      "color": "onBookingContainer"
     }
@@ -68,11 +68,11 @@
   {
    "t": "tile",
    "title": "Camera workshop",
-   "sub": "2030-01-11 10:00–12:00 · Tech Lab · Ana Prova",
+   "sub": "Fri 11 Jan 2030, 10:00–12:00 · Tech Lab · Ana Prova",
    "trail": [
     {
      "t": "pill",
-     "v": "cancelled",
+     "v": "Cancelled",
      "bg": "surfaceContainerHighest",
      "color": "onSurfaceVariant"
     }

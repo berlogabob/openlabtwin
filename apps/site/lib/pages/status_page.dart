@@ -19,6 +19,7 @@ class StatusPage extends StatefulComponent {
 
 class StatusPageState extends State<StatusPage> {
   String? message, proposal;
+  String asked = '';
 
   @override
   void initState() {
@@ -30,14 +31,16 @@ class StatusPageState extends State<StatusPage> {
     final t = Uri.parse(web.window.location.href).queryParameters['t'] ?? '';
     try {
       final rows = t.isEmpty ? const [] : await rpc('consultation_status', {'p_token': t}) as List;
-      if (rows.isEmpty) return setState(() => message = 'No request found for this link.');
+      if (rows.isEmpty) return setState(() => message = notFound);
       final r = rows.first as Map<String, dynamic>;
       final start = DateTime.parse(r['starts_at'] as String).toLocal(), end = DateTime.parse(r['ends_at'] as String).toLocal();
       final ps = r['proposed_starts_at'] as String?, pe = r['proposed_ends_at'] as String?;
       setState(() {
-        message = '${statusLabels[r['status']] ?? r['status']} · ${dayName(iso(start))}, ${_time(start)}–${_time(end)}';
+        final when = '${dayName(iso(start))}, ${_time(start)}–${_time(end)}';
+        message = '${statusLabels[r['status']] ?? r['status']} · $when';
+        asked = 'You asked for $when.';
         proposal = r['status'] == 'proposed' && ps != null && pe != null
-            ? 'New time proposed: ${dayName(iso(DateTime.parse(ps).toLocal()))}, ${_time(DateTime.parse(ps).toLocal())}–${_time(DateTime.parse(pe).toLocal())}'
+            ? '${statusLabels['proposed']}: ${dayName(iso(DateTime.parse(ps).toLocal()))}, ${_time(DateTime.parse(ps).toLocal())}–${_time(DateTime.parse(pe).toLocal())}'
             : null;
       });
     } catch (e) {
@@ -59,11 +62,14 @@ class StatusPageState extends State<StatusPage> {
   Component build(BuildContext context) => div(classes: 'book', [
         header([h1([a(href: './', [.text('Your consultation')])])]),
         main_([
-          p(classes: 'status', [.text(message ?? 'Loading…')]),
+          p(classes: 'status', [.text(proposal ?? message ?? 'Loading…')]),
+          if (message == notFound) p([.text('Check that the link is complete, or '), a(href: 'book/', [.text('ask for a new time')]), .text('.')]),
           if (proposal != null) ...[
-            p([.text(proposal!)]),
-            button(type: ButtonType.button, onClick: () => _answer(true), [.text('Accept')]),
-            button(type: ButtonType.button, onClick: () => _answer(false), [.text('Decline')]),
+            p([.text(asked)]),
+            div(classes: 'actions', [
+              button(type: ButtonType.button, onClick: () => _answer(true), [.text('Accept the new time')]),
+              button(type: ButtonType.button, classes: 'quiet', onClick: () => _answer(false), [.text('Decline')]),
+            ]),
           ],
         ]),
       ]);

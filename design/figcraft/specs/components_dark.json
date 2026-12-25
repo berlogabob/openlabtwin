@@ -40,31 +40,31 @@
    "c": [
     {
      "t": "pill",
-     "v": "approved",
+     "v": "Approved",
      "bg": "successContainer",
      "color": "onSuccessContainer"
     },
     {
      "t": "pill",
-     "v": "requested",
+     "v": "Requested",
      "bg": "warningContainer",
      "color": "onWarningContainer"
     },
     {
      "t": "pill",
-     "v": "proposed",
+     "v": "Proposed",
      "bg": "bookingContainer",
      "color": "onBookingContainer"
     },
     {
      "t": "pill",
-     "v": "failed",
+     "v": "Failed",
      "bg": "errorContainer",
      "color": "onErrorContainer"
     },
     {
      "t": "pill",
-     "v": "cancelled",
+     "v": "Cancelled",
      "bg": "surfaceContainerHighest",
      "color": "onSurfaceVariant"
     }

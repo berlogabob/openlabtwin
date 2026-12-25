@@ -131,7 +131,7 @@ class BookPageState extends State<BookPage> {
           div(classes: 'form', [
             _field('Name (optional)', name, (v) => name = v),
             _field('Email (optional, else your number@iade.pt)', email, (v) => email = v, type: InputType.email),
-            _field(numberLabel, number, (v) => number = v),
+            _field('$numberLabel (required)', number, (v) => number = v),
             _field('What do you need? (optional)', need, (v) => need = v),
             // honeypot: hidden from people, bots fill it in
             label(classes: 'hp', attributes: {'aria-hidden': 'true'}, [

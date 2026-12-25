@@ -46,7 +46,10 @@ Color toneColor(BuildContext context, Tone tone) {
   };
 }
 
-/// A small label for a state: "approved", "requested".
+/// A database word as a label: "approved" is "Approved".
+String capital(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// A small label for a state: "Approved", "Requested".
 class StatusChip extends StatelessWidget {
   const StatusChip(this.label, {super.key, this.tone = Tone.neutral});
   final String label;
@@ -58,7 +61,7 @@ class StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: kSpace8, vertical: kSpace4),
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(kRadiusSmall)),
-      child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: foreground)),
+      child: Text(capital(label), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: foreground)),
     );
   }
 }
@@ -103,3 +106,56 @@ class StatusLine extends StatelessWidget {
         trailing: trailing,
       );
 }
+
+/// Keeps a page's rows and fields at a readable width on a wide screen.
+class PageBody extends StatelessWidget {
+  const PageBody({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 840), child: child),
+      );
+}
+
+/// A field whose value is picked, not typed: a date or a time.
+class PickField extends StatelessWidget {
+  const PickField({super.key, required this.label, required this.value, required this.icon, required this.onTap, this.onClear});
+  final String label, value;
+  final IconData icon;
+  final VoidCallback onTap;
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(kRadiusExtraSmall),
+          child: InputDecorator(
+            isEmpty: value.isEmpty,
+            decoration: InputDecoration(
+              labelText: label,
+              suffixIcon: value.isNotEmpty && onClear != null ? IconButton(tooltip: 'Clear', icon: const Icon(Icons.close), onPressed: onClear) : Icon(icon),
+            ),
+            child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyLarge),
+          ),
+        ),
+      );
+}
+
+/// Asks before something is removed for good.
+Future<bool> confirm(BuildContext context, String question, {required String action, String detail = ''}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(question),
+        content: detail.isEmpty ? null : Text(detail),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
+        ],
+      ),
+    ) ??
+    false;

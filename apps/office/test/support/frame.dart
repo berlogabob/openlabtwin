@@ -55,6 +55,12 @@ List<String> compareWithFrame(WidgetTester tester, String frame, Brightness mode
   final screen = [
     for (final e in tester.elementList(find.byType(RichText)))
       (span: (e.widget as RichText).text, at: (e.renderObject! as RenderBox).localToGlobal(Offset.zero)),
+    // what is typed in a field
+    for (final e in tester.elementList(find.byType(EditableText)))
+      (
+        span: TextSpan(text: (e.widget as EditableText).controller.text, style: (e.widget as EditableText).style) as InlineSpan,
+        at: (e.findRenderObject()! as RenderBox).localToGlobal(Offset.zero),
+      ),
   ]..sort((a, b) => (a.at.dy - b.at.dy).abs() > 4 ? a.at.dy.compareTo(b.at.dy) : a.at.dx.compareTo(b.at.dx));
   final problems = <String>[];
   final spec = readFrame(frame, mode);

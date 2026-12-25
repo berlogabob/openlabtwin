@@ -1,0 +1,152 @@
+{
+ "name": "Booking form · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/bookings.dart BookingForm",
+ "slot": 10,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "New booking",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s12",
+   "c": [
+    {
+     "t": "row",
+     "gap": "s8",
+     "cross": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Status",
+       "style": "bodyMedium"
+      },
+      {
+       "t": "pill",
+       "v": "Requested",
+       "bg": "warningContainer",
+       "color": "onWarningContainer"
+      }
+     ]
+    },
+    {
+     "t": "segmented",
+     "items": [
+      "Booking",
+      "Event"
+     ],
+     "sel": 0
+    },
+    {
+     "t": "input",
+     "label": "Title (public)",
+     "v": "VR class",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Kind",
+     "v": "Class",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "text",
+     "v": "Rooms",
+     "style": "titleSmall",
+     "color": "primary"
+    },
+    {
+     "t": "row",
+     "c": [
+      {
+       "t": "chip",
+       "v": "Tech Lab",
+       "sel": true
+      }
+     ]
+    },
+    {
+     "t": "input",
+     "hint": "Or off-site location (events)",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Day",
+     "v": "Tue 8 Jan 2030",
+     "trail": "event",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "c": [
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "label": "From",
+         "v": "10:00",
+         "trail": "schedule",
+         "radius": "extraSmall"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "label": "To",
+         "v": "12:00",
+         "trail": "schedule",
+         "radius": "extraSmall"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "row",
+   "bg": "surfaceContainer",
+   "pad": [
+    "s12",
+    "s16"
+   ],
+   "gap": "s8",
+   "main": "end",
+   "w": "fill",
+   "c": [
+    {
+     "t": "button",
+     "kind": "text",
+     "v": "Reject"
+    },
+    {
+     "t": "button",
+     "kind": "tonal",
+     "v": "Approve"
+    },
+    {
+     "t": "button",
+     "kind": "filled",
+     "v": "Save"
+    }
+   ]
+  }
+ ]
+}
