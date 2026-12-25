@@ -152,13 +152,15 @@ The old A4 sheets of what students took home become data for statistics, in thre
 
 1. **Photograph** each sheet flat, in good light, and drop the photos into the shared folder `smb://192.168.1.131/archive` (on the lab network; Finder → Go → Connect to Server on a Mac, or the Files app on a phone). The same photo twice is read once.
 2. **Wait** up to 15 minutes: the lab computer reads each sheet with the AI on the big PC (about 1–2 minutes a sheet) and fills in its fields.
-3. **Check**: Storage → **Tools** → **Archive** lists the sheets to check. Open one: the photo on one side (pinch or scroll to zoom), the fields on the other. Fix what the AI got wrong:
+3. **Check**: Storage → **Tools** → **Archive** → **Sheets to check** lists them. Open one: the photo on one side (pinch or scroll to zoom), the fields on the other. Fix what the AI got wrong:
    - **Student:** picked by student number or name when they're already known; otherwise **New student**.
    - **Course**, **Out on**, **Back on** (tap to pick the day).
    - **Lines:** the item as written, the quantity, and the lab item it is (suggested when the name is close). Leave "No item (keep the text)" when it matches nothing: the text is kept, and you can match it later.
    - **Approve** saves the loans; **Reject** keeps the sheet out of the statistics.
 
 The AI's version is never used without your check. Historic loans don't change today's stock.
+
+**Collections.** Storage → **Tools** → **Archive** lists the digitised collections under the sheets to check: each with its sheets, how many are checked, its loan lines and the years they cover. Open one to read its checked lines (what, how many, the day it went out, the course, the person) and search them by item, course, year or person. Only signed-in staff see this; the page pictures stay on the machine that holds the archive.
 
 **Usage** (chart icon on the Storage tab) shows what was used most (archive and today's loans), what ran out (the most out at once reached what the lab owns: a candidate to buy more of), and use by course.
 

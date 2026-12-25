@@ -47,7 +47,7 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 | OLT.43 | Design review by screen and flow, fed into OLT.42 and the wave 1 screens. |
 | OLT.44 | Screens: one set of schedule rules for the TV and the wall, each screen a device in a room, health alerts, hourly proof of play, draft and publish. Done: the office has one **Screens** tab (TV and Video wall side by side) and one set of schedule checks and wording in `logic.dart` for both. Left: screens as devices in rooms, health alerts, proof of play, draft and publish. The wall's own open items stay in videowall `docs/ROADMAP.md`. |
 | OLT.45 | The wall shows twin data, for example where a booked kit is stored. |
-| OLT.46 | Archive: the digitised collections in the office (list, sheets as reviewed text, search by item, course and year). |
+| OLT.46 | Archive: the digitised collections in the office. Done: the list of collections with their numbers, a collection as checked lines with a search by item, course, year or person (views `archive_collections`, `archive_lines`); `import_scans.py` sends only the collections named to it. Left: reader accuracy per collection; the sheet itself as text from a line. |
 | OLT.47 | Loan history on the item page, the place page and, as counts, in the twin. |
 | OLT.48 | The page picture of a scan by a lab-network link from the machine that holds the vault; no picture in Supabase or GitHub. |
 | OLT.49 | Public totals from the archive (a page or a TV slide), behind a switch, off by default. |

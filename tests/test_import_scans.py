@@ -44,6 +44,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert s.reviewed_scans(vault) == []
 
     scan("forms2", "20261214-190004-00ee", status="reviewed", fields=fields)
-    out = subprocess.run([sys.executable, str(Path(s.__file__)), str(vault), "--dry-run"], capture_output=True, text=True, check=True).stdout
-    assert "1 reviewed scans to send" in out and "forms2/20261214-190004-00ee: Ana Example, 2 lines" in out, out
+    scan("private", "20261214-190005-00ff", status="reviewed", fields=fields)
+    run = lambda *more: subprocess.run([sys.executable, str(Path(s.__file__)), str(vault), *more], capture_output=True, text=True)  # noqa: E731
+    out = run("--dry-run").stdout
+    assert "Nothing sent" in out and "forms2: 1" in out and "private: 1" in out and "Ana Example" not in out, out
+    out = run("--collection", "forms2", "--dry-run").stdout
+    assert "1 reviewed scans to send" in out and "forms2/20261214-190004-00ee: Ana Example, 2 lines" in out and "private/" not in out, out
+    bad = run("--collection", "nope", "--dry-run")
+    assert bad.returncode != 0 and "No reviewed scans in: nope" in bad.stderr, bad
 print("ok")

@@ -323,6 +323,17 @@ Future<List<Rec>> archiveSheets() => db
     .select('id,file_name,image_path,photo_at,raw_text,extracted,status,error,created_at')
     .order('id');
 
+/// The digitised collections: sheets, checked sheets, loan lines and the dates they cover.
+Future<List<Rec>> archiveCollections() => db.from('archive_collections').select().order('collection');
+
+/// The checked lines of one collection, oldest first.
+Future<List<Rec>> archiveLines(String collection) => db
+    .from('archive_lines')
+    .select('id,sheet_id,item_id,item_text,qty,out_on,back_on,course,person_id')
+    .eq('collection', collection)
+    .order('out_on')
+    .order('id');
+
 Future<String> archiveImageUrl(String path) => db.storage.from('archive').createSignedUrl(path, 3600);
 
 Future<List<Rec>> matchItem(String text) async => [for (final r in await db.rpc('match_item', params: {'p_text': text}) as List) r as Rec];

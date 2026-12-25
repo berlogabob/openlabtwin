@@ -328,6 +328,27 @@ void main() {
     expect(scheduleWords(active: false, now: DateTime(2030, 1, 8)), ['not showing today']);
   });
 
+  test('the archive in words and its search', () {
+    expect(collectionLine({'sheets': 38, 'reviewed': 30, 'lines': 112, 'first_on': '2019-03-01', 'last_on': '2023-06-30'}),
+        '38 sheets, 30 checked · 112 lines · 2019 to 2023');
+    expect(collectionLine({'sheets': 2, 'reviewed': 0, 'lines': 0, 'first_on': null, 'last_on': null}), '2 sheets, 0 checked · 0 lines');
+    final lines = [
+      {'id': 1, 'item_id': 3, 'item_text': 'tripe', 'qty': 2, 'out_on': '2019-03-01', 'course': 'Project Factory', 'person_id': 7},
+      {'id': 2, 'item_id': null, 'item_text': 'HDMI cable', 'qty': 1.5, 'out_on': null, 'course': null, 'person_id': null},
+    ];
+    final items = {3: 'Tripod'}, people = {7: 'Ana Prova'};
+    final w = archiveLineWords(lines[0], items, people);
+    expect(w.title, '2 × Tripod');
+    expect(w.detail, '1 Mar 2019 · Project Factory · Ana Prova');
+    expect(archiveLineWords(lines[1], items, people).title, '1.5 × HDMI cable');
+    expect(archiveLineWords(lines[1], items, people).detail, 'no date');
+    expect(searchArchive(lines, '', items, people).length, 2);
+    expect(searchArchive(lines, 'tripod 2019', items, people).single['id'], 1);
+    expect(searchArchive(lines, 'ana factory', items, people).single['id'], 1);
+    expect(searchArchive(lines, 'hdmi', items, people).single['id'], 2);
+    expect(searchArchive(lines, 'tripod 2020', items, people), isEmpty);
+  });
+
   test('a stored moment in words', () {
     expect(whenWords('2026-01-08T10:05:10', now: DateTime(2026, 3, 1)), 'Thu 8 Jan 10:05');
     expect(whenWords(null), '');

@@ -9,7 +9,11 @@ under 0054, is updated and approved instead of duplicated. The scan is then mark
 Lines: the person is found by student number in `people`; an item by `match_item` when its best score is at least
 MATCH (otherwise the line keeps only its written text, as in the office review).
 
-Usage: uv run python scripts/import_scans.py VAULT [--dry-run]
+Only the collections named with --collection are sent; without one the script lists the loan-form collections that
+have reviewed scans and sends nothing. A collection that must stay off the cloud is kept there by not naming it.
+
+Usage: uv run python scripts/import_scans.py VAULT --collection NAME [--collection NAME ...] [--dry-run]
+       uv run python scripts/import_scans.py VAULT          # list the collections, send nothing
 Settings (.env): SUPABASE_URL, SUPABASE_SERVICE_KEY. Run it on the PC that holds the Archive vault.
 """
 import hashlib
@@ -86,11 +90,27 @@ def mark_sent(vault, collection, folder, record, sheet_id):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    argv, wanted, args = sys.argv[1:], [], []
+    while argv:
+        a = argv.pop(0)
+        if a == "--collection" and argv:
+            wanted.append(argv.pop(0))
+        elif not a.startswith("--"):
+            args.append(a)
     if len(args) != 1 or "--help" in sys.argv:
         sys.exit(__doc__)
     vault, dry = Path(args[0]), "--dry-run" in sys.argv
     scans = reviewed_scans(vault)
+    names = sorted({c for c, _, _ in scans})
+    if not wanted:
+        print("Nothing sent. Name the collections to send with --collection. Reviewed scans wait in:")
+        for name in names:
+            print(f"  {name}: {sum(c == name for c, _, _ in scans)}")
+        return
+    unknown = [w for w in wanted if w not in names]
+    if unknown:
+        sys.exit(f"No reviewed scans in: {', '.join(unknown)}. Collections with reviewed scans: {', '.join(names) or 'none'}")
+    scans = [x for x in scans if x[0] in wanted]
     print(f"{len(scans)} reviewed scans to send")
     db = None
     if not dry:

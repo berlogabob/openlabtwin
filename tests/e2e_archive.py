@@ -52,13 +52,14 @@ try:
         pg.get_by_text("Lab bookings").first.wait_for(timeout=30000)
         pg.get_by_role("button", name="Inventory").click()
         pg.get_by_role("button", name="Archive").click()
+        pg.get_by_text("to check").first.click()  # the archive's front page lists the collections; the sheets are one tap in
         pg.locator("[aria-label^='e2e_sheet.jpg']").or_(pg.get_by_text("e2e_sheet.jpg")).first.click()
         pg.get_by_role("button", name="Approve").wait_for(timeout=30000)
         pg.wait_for_timeout(3000)  # the item suggestions arrive
         # the student (matched by number) and the item (suggested for its line) are prefilled in pickers, whose text Flutter
         # doesn't expose to the test: approving without touching them proves both (checked in the saved loans below)
         pg.get_by_role("button", name="Approve").click()
-        pg.get_by_text("Paper archive").first.wait_for(timeout=30000)  # back on the Archive list
+        pg.get_by_text("Sheets to check").first.wait_for(timeout=30000)  # back on the list of sheets
         pg.wait_for_timeout(2000)
         loans = api("GET", f"/rest/v1/archive_loans?select=person_id,course,item_id,item_text,qty,out_on,back_on&sheet_id=eq.{sheet}&order=id")
         print(loans)
