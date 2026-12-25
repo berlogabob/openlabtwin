@@ -410,14 +410,6 @@ List<(Map<String, dynamic>, int)> placeTree(List<Map<String, dynamic>> places) {
   return out;
 }
 
-/// Stocktake: one 'adjust' row per counted item whose count differs from what the place should hold.
-/// expected and counted map item id -> quantity (untagged only; tagged items are ticked one by one).
-List<Map<String, dynamic>> countAdjustments(Map<int, num> expected, Map<int, num> counted, int placeId, {int? byStaff}) => [
-      for (final e in counted.entries)
-        if (e.value != (expected[e.key] ?? 0))
-          movementRow(kind: 'adjust', itemId: e.key, qty: e.value - (expected[e.key] ?? 0), to: placeId, byStaff: byStaff, note: 'stocktake')
-    ];
-
 /// Tagging one unit here: the tag's receive, plus an untagged −1 only when an untagged one was recorded here.
 /// Otherwise the unit was never recorded, and the receive alone adds it.
 List<Map<String, dynamic>> tagRows(int itemId, int assetId, int placeId, num untaggedHere, {int? byStaff}) => [
