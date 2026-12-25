@@ -61,6 +61,7 @@ Future<Rec?> editPlace(
                   helperText: place?['code'] == null
                       ? null
                       : 'Changing it breaks printed labels and the Godot link.',
+                  helperMaxLines: 2,
                 ),
               ),
               DropdownButtonFormField<String?>(
@@ -210,13 +211,7 @@ class _PlacesPageState extends State<PlacesPage> {
                   right: kSpace16,
                 ),
                 title: Text(refs.placeName(p['id'] as int)),
-                subtitle: Text(
-                  [
-                    p['tier'] ?? p['kind'],
-                    '${rows.where((s) => s['place_id'] == p['id'] && s['qty'] != 0).length} items',
-                    _day(p['counted_at']),
-                  ].join(' · '),
-                ),
+                subtitle: Text(placeListLine(p, rows.where((s) => s['place_id'] == p['id'] && s['qty'] != 0).length)),
                 onTap: () async {
                   await Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -702,7 +697,7 @@ class _PlacePageState extends State<PlacePage> {
                   padding: const EdgeInsets.all(kSpace16),
                   child: FilledButton(
                     onPressed: () => _startCount(untagged),
-                    child: Text('Count this ${place['type'] ?? 'shelf'}'),
+                    child: Text('Count this ${place['type'] ?? 'place'}'),
                   ),
                 ),
               ListTile(
@@ -909,9 +904,38 @@ class PlaceLinkPage extends StatelessWidget {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
       final p = refs.placeByCode(code.toUpperCase());
-      return p == null ? const BookingsPage() : PlacePage(refs: refs, place: p);
+      return p == null ? UnknownCodePage(what: 'place', code: code.toUpperCase()) : PlacePage(refs: refs, place: p);
     },
   );
+}
+
+/// What a link with a code nobody knows opens: it says so, and offers the way into the office.
+class UnknownCodePage extends StatelessWidget {
+  const UnknownCodePage({super.key, required this.what, required this.code});
+  final String what, code; // what: 'place' or 'tagged unit'
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Not found')),
+        body: PageBody(
+          child: ListView(
+            padding: const EdgeInsets.all(kSpace16),
+            children: [
+              StatusLine('No $what has the code $code.', tone: Tone.warn),
+              const SizedBox(height: kSpace8),
+              const Text('The label may be old, or the link was typed by hand. Nothing was changed.'),
+              const SizedBox(height: kSpace16),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const BookingsPage())),
+                  child: const Text('Open the office'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 Future<void> changeCondition(BuildContext context, Rec asset, {

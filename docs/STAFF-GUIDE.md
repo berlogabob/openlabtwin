@@ -72,7 +72,7 @@ Things are in the **Storage** tab. Everyday work is on an item's, unit's or plac
 3. For a tagged unit here but not listed, enter its tag or serial in **Found a tagged item that is not listed? Its tag or serial** and tap **Found here**. Or use the scan button beside it to scan several items in a row. The unit is moved here and ticked.
 4. Tap **Save count**. Differences are recorded as adjust movements marked “stocktake”, and the place shows today's date. A tagged item you did not find stays in stock, marked missing, until a later count finds it. The whole count is saved in one step: either all of it is recorded or none. A tagged item you found keeps its condition (a broken one stays broken; one that was missing is ok again). When the place has a count plan, the message gives the date of the next count.
 
-If an untagged item is here but not on the list, cancel the count. Open **Tools** → **Record movement**, receive it into the place, then count again.
+If an untagged item is here but not on the list, cancel the count. Open **Tools** → **Record movement**, choose **Add stock** into the place, then count again.
 
 ### Consumables and photos
 
@@ -84,14 +84,14 @@ Add a reference photo from the item page. Tap a photo to enlarge it. On a place 
 
 Use **Record movement** for other corrections and arrivals:
 
-| Kind | Meaning |
+| What happened | Meaning |
 |---|---|
-| receive | new stock arrives into a place |
-| move | from one place to another (for example long-term → fast storage before a class) |
-| issue | from a place to a person |
-| return | from a person back into a place |
-| consume | used up (resistors, filament) |
-| adjust | correct a count (+ or −) after a stock check |
+| Add stock | new stock arrives into a place |
+| Move | from one place to another (for example long-term → fast storage before a class) |
+| Hand out | from a place to a person |
+| Take back | from a person back into a place |
+| Use up | used up (resistors, filament) |
+| Correct the count | correct a count (+ or −) after a stock check |
 
 Movements are never edited or deleted. Fix a mistake with an **adjust**, so the history stays true. It's also what the thesis measures.
 
@@ -118,7 +118,9 @@ On a place's screen:
 
 ### Needs attention
 
-**Storage** → **Needs attention** lists what to sort out: places never counted (or not for 6 months), stock below zero, broken or missing tagged items, and items that look like the same thing under two names ("Cabo HDMI" / "Cabos HDMI"). Tap a place issue to open the place. For a pair of names, **Merge** keeps the name you pick and moves everything to it; **Not the same** hides the pair. **Dismiss** hides any other issue.
+**Storage** → **Needs attention** lists what to sort out: places never counted (or not for 6 months), stock below zero, broken or missing tagged items, and items that look like the same thing under two names ("Cabo HDMI" / "Cabos HDMI"). Tap a place issue to open the place. For a pair of names, **Merge** keeps the name you pick and moves everything to it; **Not the same** hides the pair. **Dismiss** hides any other issue. After **Dismiss** or **Not the same** a line at the bottom offers **Undo** for a few seconds.
+
+A label link with a code the office does not know (an old label, a mistyped link) opens a page that says so, with a button into the office; nothing is changed.
 
 ### Printing labels
 
