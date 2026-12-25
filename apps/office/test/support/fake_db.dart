@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:office/data.dart';
+import 'package:office/item_page.dart';
 import 'package:office/logic.dart';
 import 'package:office/places.dart';
 import 'package:office/storage_tools.dart';
@@ -80,6 +81,24 @@ PlacePage fakePlacePage() {
   return PlacePage(refs: refs, place: rack, loader: () async => (
     [{'item_id': 3, 'place_id': 10, 'qty': 2}, {'item_id': 5, 'place_id': 11, 'qty': 6}],
     [{'asset_id': 4, 'place_id': 10}],
+  ));
+}
+
+/// A camera: two on the rack, one with a person.
+ItemPage fakeItemPage() {
+  final refs = Refs(
+    [{'id': 10, 'name': 'Rack 1', 'code': 'R15-L', 'kind': 'storage', 'type': 'rack'}],
+    [{'id': 2, 'name': 'Ana Prova'}],
+    [],
+    [{'id': 3, 'name': 'Camera', 'kind': 'portable'}],
+    [{'id': 4, 'item_id': 3, 'tag': 'TL-0004', 'serial': 'SER4', 'condition': 'ok'}],
+    2,
+  );
+  return ItemPage(refs: refs, item: refs.items.first, loader: () async => (
+    [{'item_id': 3, 'place_id': 10, 'qty': 2}],
+    [{'item_id': 3, 'person_id': 2, 'qty': 1}],
+    [{'asset_id': 4, 'person_id': 2, 'at': at(10)}],
+    [{'kind': 'issue', 'item_id': 3, 'qty': 1, 'from_place': 10, 'person_id': 2, 'at': at(10)}],
   ));
 }
 
