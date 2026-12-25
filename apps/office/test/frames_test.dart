@@ -59,6 +59,7 @@ void main() {
     'place': (fakePlacePage, const []),
     'place_edit': (fakePlacePage, ['More options', 'Edit place']),
     'place_move': (fakePlacePage, ['More options', 'Move to another place']),
+    'storage': (() => OfficeHome(refs: fakeRefs()), ['Storage']),
     'tools': (() => StorageTools(refs: fakeRefs()), const []),
     'late': (fakeLatePage, const []),
     'more': (() => OfficeHome(refs: fakeRefs()), ['More']),
