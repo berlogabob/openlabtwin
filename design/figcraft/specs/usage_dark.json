@@ -1,0 +1,128 @@
+{
+ "name": "Usage · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/usage_screen.dart UsageScreen",
+ "slot": 41,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Usage",
+   "leading": "arrow_back",
+   "actions": [
+    "assignment",
+    "refresh"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Used most",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Camera",
+   "sub": "Archive 42 · live 9",
+   "trail": [
+    {
+     "t": "text",
+     "v": "51",
+     "style": "labelSmall"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Tripod",
+   "sub": "Archive 17 · live 0",
+   "trail": [
+    {
+     "t": "text",
+     "v": "17",
+     "style": "labelSmall"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Ran out: buy more?",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Camera",
+   "sub": "Most out at once: 6",
+   "trail": [
+    {
+     "t": "text",
+     "v": "Owned 5",
+     "style": "labelSmall"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "By course",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Project Factory · Camera",
+   "trail": [
+    {
+     "t": "text",
+     "v": "20",
+     "style": "labelSmall"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ]
+}

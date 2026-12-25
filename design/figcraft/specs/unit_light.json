@@ -1,0 +1,116 @@
+{
+ "name": "Tagged unit · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/scan_screen.dart AssetPage",
+ "slot": 34,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "TL-0004",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s4",
+   "w": "fill",
+   "c": [
+    {
+     "t": "text",
+     "v": "Tag: TL-0004",
+     "style": "bodyMedium"
+    },
+    {
+     "t": "text",
+     "v": "Item: Camera",
+     "style": "bodyMedium"
+    },
+    {
+     "t": "text",
+     "v": "Serial: SER4",
+     "style": "bodyMedium"
+    },
+    {
+     "t": "text",
+     "v": "Condition: Ok",
+     "style": "bodyMedium"
+    },
+    {
+     "t": "row",
+     "pad": [
+      "s8",
+      0
+     ],
+     "c": [
+      {
+       "t": "text",
+       "v": "Where it is now",
+       "style": "titleSmall",
+       "color": "primary"
+      }
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "R15-L · Rack 1",
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s8",
+     "c": [
+      {
+       "t": "button",
+       "kind": "filled",
+       "v": "Hand out"
+      },
+      {
+       "t": "button",
+       "kind": "outlined",
+       "v": "Move"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "pad": [
+      "s8",
+      0
+     ],
+     "c": [
+      {
+       "t": "text",
+       "v": "History",
+       "style": "titleSmall",
+       "color": "primary"
+      }
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "Taken back from Ana Prova to R15-L · Rack 1",
+     "sub": "Tue 8 Jan 2030 12:00",
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "Handed out to Ana Prova from R15-L · Rack 1",
+     "sub": "Tue 8 Jan 2030 10:00",
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    }
+   ]
+  }
+ ]
+}

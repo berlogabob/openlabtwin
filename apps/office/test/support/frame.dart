@@ -22,7 +22,7 @@ List<FrameText> frameTexts(Map spec) {
     if (node is! Map) return;
     if (node['live'] == true) return; // a text with the time of day in it
     final type = node['t'];
-    if (type != null && !_keys.containsKey(type) && !const {'row', 'col', 'icon', 'divider', 'spacer', 'bottomnav', 'box', 'switch', 'iconbtn'}.contains(type)) {
+    if (type != null && !_keys.containsKey(type) && !const {'row', 'col', 'icon', 'divider', 'spacer', 'bottomnav', 'box', 'switch', 'iconbtn', 'card'}.contains(type)) {
       throw ArgumentError('test/support/frame.dart does not read "$type" yet');
     }
     for (final key in _keys[type] ?? const <String>[]) {

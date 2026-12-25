@@ -64,6 +64,7 @@ Future<Rec?> editPlace(
                 ),
               ),
               DropdownButtonFormField<String?>(
+                style: Theme.of(context).textTheme.bodyLarge,
                 initialValue: type,
                 decoration: const InputDecoration(labelText: 'Type'),
                 isExpanded: true,
@@ -76,6 +77,7 @@ Future<Rec?> editPlace(
               ),
               if (!isRoom)
                 DropdownButtonFormField<String>(
+                  style: Theme.of(context).textTheme.bodyLarge,
                   initialValue: tier,
                   decoration: const InputDecoration(labelText: 'Storage'),
                   isExpanded: true,
@@ -178,6 +180,7 @@ class _PlacesPageState extends State<PlacesPage> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Places')),
     floatingActionButton: FloatingActionButton.extended(
+      heroTag: null, // the office keeps several pages alive, each with its own button
       onPressed: () async {
         if (await editPlace(context, refs) != null) {
           setState(() {

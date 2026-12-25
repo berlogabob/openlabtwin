@@ -1,0 +1,104 @@
+{
+ "name": "Pair boxes and consoles · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/pairing_screen.dart PairingPage",
+ "slot": 37,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Pair boxes and consoles",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s8",
+   "w": "fill",
+   "c": [
+    {
+     "t": "text",
+     "v": "Scan all boxes",
+     "style": "titleLarge"
+    },
+    {
+     "t": "col",
+     "name": "Camera",
+     "w": "fill",
+     "h": 260,
+     "radius": "medium",
+     "main": "center",
+     "cross": "center",
+     "pad": "s16",
+     "c": [
+      {
+       "t": "text",
+       "v": "No camera available: type the code below.",
+       "style": "bodyMedium",
+       "w": "hug"
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "main": "center",
+     "w": "fill",
+     "c": [
+      {
+       "t": "button",
+       "kind": "text",
+       "v": "Camera off"
+      }
+     ]
+    },
+    {
+     "t": "input",
+     "hint": "Type or scan with a USB scanner",
+     "trail": "close",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "text",
+     "v": "2 scanned",
+     "style": "bodyMedium"
+    },
+    {
+     "t": "tile",
+     "title": "CFI100",
+     "trail": [
+      {
+       "t": "iconbtn",
+       "v": "close"
+      }
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "tile",
+     "title": "CFI200",
+     "trail": [
+      {
+       "t": "iconbtn",
+       "v": "close"
+      }
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
+     "t": "button",
+     "kind": "filled",
+     "v": "Done with boxes",
+     "w": "fill"
+    }
+   ]
+  }
+ ]
+}

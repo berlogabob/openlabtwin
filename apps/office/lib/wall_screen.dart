@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
+import 'inventory.dart' show say;
 import 'logic.dart';
 import 'ui.dart';
 import 'tv_screen.dart' show mmss, tvFolder;
@@ -174,218 +175,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
     DateTime? from = s.startsOn, to = s.endsOn;
     String? fromTime = s.fromTime, toTime = s.toTime;
     int? activityId = events.any((e) => e['id'] == s.activityId) ? s.activityId : null;
-    Future<String?> pickTime(String? t) async {
-      final v = await showTimePicker(
-        context: context,
-        initialTime: t == null
-            ? const TimeOfDay(hour: 17, minute: 0)
-            : TimeOfDay(hour: int.parse(t.substring(0, 2)), minute: int.parse(t.substring(3))),
-      );
-      return v == null ? null : '${v.hour.toString().padLeft(2, '0')}:${v.minute.toString().padLeft(2, '0')}';
-    }
-
-    Future<DateTime?> pick(DateTime? d) =>
-        showDatePicker(context: context, initialDate: d ?? DateTime.now(), firstDate: DateTime(2026), lastDate: DateTime(2030));
-    final action = await showDialog<String>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, set) => AlertDialog(
-          title: Text(s.id == null ? 'Add to the wall playlist' : 'Edit wall entry'),
-          content: SingleChildScrollView(
-            child: Column(
-              spacing: kSpace12,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  isExpanded: true,
-                  initialValue: mode,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                  decoration: const InputDecoration(labelText: 'Mode'),
-                  items: [for (final e in wallModes.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
-                  onChanged: (v) => set(() {
-                    mode = v!;
-                    if (mode == 'videowall' && names.length > 1) names = [names.first];
-                  }),
-                ),
-                if (mode == 'videowall')
-                  DropdownButtonFormField<String?>(
-                    initialValue: names.isNotEmpty && _file(names.first) != null ? names.first : null,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'File from the TV folder'),
-                    items: [
-                      for (final m in media.where((m) => !_announcement(m)))
-                        DropdownMenuItem<String?>(
-                          value: m['name'] as String,
-                          child: Text(
-                            '${m['name']}${m['seconds'] == null ? '' : ' (${mmss(m['seconds'] as num)})'}',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: (v) => set(() => names = v == null ? [] : [v]),
-                  )
-                else ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: kSpace8),
-                    child: const Text('Files (none ticked: every file in the folder)'),
-                  ),
-                  for (final m in media.where((m) => !_announcement(m)))
-                    CheckboxListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(m['name'] as String, overflow: TextOverflow.ellipsis),
-                      value: names.contains(m['name']),
-                      onChanged: (v) => set(() => v == true ? names.add(m['name'] as String) : names.remove(m['name'])),
-                    ),
-                  TextField(
-                    controller: cycle,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Next file every … seconds (empty: no cycling)'),
-                  ),
-                ],
-                DropdownButtonFormField<String>(
-                  isExpanded: true,
-                  initialValue: fit,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                  decoration: const InputDecoration(labelText: 'Fit'),
-                  items: [for (final e in wallFits.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
-                  onChanged: (v) => set(() => fit = v!),
-                ),
-                TextField(
-                    controller: seconds,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Seconds on the wall',
-                      helperText: 'Empty: a video plays to its end; a still 10 s; a mosaic 30 s',
-                    ),
-                  ),
-                if (mode == 'videowall') ...[
-                  TextField(
-                    controller: title,
-                    decoration: const InputDecoration(labelText: 'Title'),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Draw the title on the wall'),
-                    value: showTitle,
-                    onChanged: (v) => set(() => showTitle = v),
-                  ),
-                  TextField(
-                    controller: credits,
-                    decoration: const InputDecoration(labelText: 'Credits (small, bottom right)'),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Logo (top right)'),
-                    value: logo,
-                    onChanged: (v) => set(() => logo = v),
-                  ),
-                  TextField(
-                    controller: matte,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Matte: black frame in px (0 to 400)'),
-                  ),
-                ],
-                SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Show as a preset button'),
-                    value: preset,
-                    onChanged: (v) => set(() => preset = v),
-                  ),
-                  DropdownButtonFormField<int?>(
-                    initialValue: activityId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Play during a schedule event (optional)'),
-                    items: [
-                      const DropdownMenuItem<int?>(value: null, child: Text('No: use the dates and times below')),
-                      for (final e in events)
-                        DropdownMenuItem<int?>(
-                          value: e['id'] as int,
-                          child: Text(_eventLabel(e['id'] as int), overflow: TextOverflow.ellipsis),
-                        ),
-                    ],
-                    onChanged: (v) => set(() => activityId = v),
-                  ),
-                  if (activityId == null) ...[
-                    const SizedBox(height: kSpace8),
-                    Wrap(
-                      spacing: kSpace8,
-                      runSpacing: kSpace8,
-                      children: [
-                        OutlinedButton(
-                          onPressed: () async {
-                            final d = await pick(from);
-                            if (d != null) set(() => from = d);
-                          },
-                          child: Text(from == null ? 'From: now' : 'From ${isoDate(from!)}'),
-                        ),
-                        OutlinedButton(
-                          onPressed: () async {
-                            final d = await pick(to);
-                            if (d != null) set(() => to = d);
-                          },
-                          child: Text(to == null ? 'Until: no end' : 'Until ${isoDate(to!)}'),
-                        ),
-                        if (from != null || to != null)
-                          TextButton(onPressed: () => set(() => from = to = null), child: const Text('Clear dates')),
-                      ],
-                    ),
-                    const SizedBox(height: kSpace8),
-                    Wrap(
-                      spacing: kSpace8,
-                      runSpacing: kSpace8,
-                      children: [
-                        OutlinedButton(
-                          onPressed: () async {
-                            final t = await pickTime(fromTime);
-                            if (t != null) set(() => fromTime = t);
-                          },
-                          child: Text(fromTime == null ? 'Time from: any' : 'From $fromTime'),
-                        ),
-                        OutlinedButton(
-                          onPressed: () async {
-                            final t = await pickTime(toTime);
-                            if (t != null) set(() => toTime = t);
-                          },
-                          child: Text(toTime == null ? 'Time until: any' : 'Until $toTime'),
-                        ),
-                        if (fromTime != null || toTime != null)
-                          TextButton(onPressed: () => set(() => fromTime = toTime = null), child: const Text('Clear times')),
-                      ],
-                    ),
-                  ],
-                  TextField(
-                    controller: every,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Announcement: show every … seconds',
-                      helperText: 'Same timing as the TV: the same number interrupts both at the same second',
-                    ),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Takeover'),
-                    subtitle: const Text('During its dates and times the wall plays only takeover entries'),
-                    value: takeover,
-                    onChanged: (v) => set(() => takeover = v),
-                  ),
-              ],
-            ),
-          ),
-          actions: [
-            if (s.id != null) TextButton(onPressed: () => Navigator.pop(context, 'delete'), child: const Text('Delete')),
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(context, 'save'), child: const Text('Save')),
-          ],
-        ),
-      ),
-    );
-    if (action == 'delete') {
-      await _run(() => deleteWallSlide(s.id!));
-      return null;
-    }
-    if (action != 'save') return null;
-    final out = WallSlide(
+    WallSlide entry() => WallSlide(
       id: s.id,
       mode: mode,
       title: title.text,
@@ -408,12 +198,166 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
       activityId: activityId,
       preset: preset,
     );
-    final problem = out.problem();
-    if (problem != null) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(problem)));
-      return null;
-    }
-    return out;
+    final action = await Navigator.of(context).push<String>(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, set) => FormPage(
+          title: s.id == null ? 'Add to the wall playlist' : 'Edit wall entry',
+          onDelete: s.id == null
+              ? null
+              : () async {
+                  if (await confirm(context, 'Delete this entry?', action: 'Delete', detail: 'The switch in the list hides it instead.') && context.mounted) Navigator.pop(context, 'delete');
+                },
+          // a mistake keeps the form open, with what was typed
+          onSave: () {
+            final problem = entry().problem();
+            problem == null ? Navigator.pop(context, 'save') : say(context, problem);
+          },
+          children: [
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: mode,
+              style: Theme.of(context).textTheme.bodyLarge,
+              decoration: const InputDecoration(labelText: 'Mode'),
+              items: [for (final e in wallModes.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+              onChanged: (v) => set(() {
+                mode = v!;
+                if (mode == 'videowall' && names.length > 1) names = [names.first];
+              }),
+            ),
+            if (mode == 'videowall')
+              DropdownButtonFormField<String?>(
+                style: Theme.of(context).textTheme.bodyLarge,
+                initialValue: names.isNotEmpty && _file(names.first) != null ? names.first : null,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'File from the TV folder'),
+                items: [
+                  for (final m in media.where((m) => !_announcement(m)))
+                    DropdownMenuItem<String?>(
+                      value: m['name'] as String,
+                      child: Text(
+                        '${m['name']}${m['seconds'] == null ? '' : ' (${mmss(m['seconds'] as num)})'}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (v) => set(() => names = v == null ? [] : [v]),
+              )
+            else ...[
+              Padding(
+                padding: const EdgeInsets.only(top: kSpace8),
+                child: const Text('Files (none ticked: every file in the folder)'),
+              ),
+              for (final m in media.where((m) => !_announcement(m)))
+                CheckboxListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(m['name'] as String, overflow: TextOverflow.ellipsis),
+                  value: names.contains(m['name']),
+                  onChanged: (v) => set(() => v == true ? names.add(m['name'] as String) : names.remove(m['name'])),
+                ),
+              TextField(
+                controller: cycle,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Next file every … seconds (empty: no cycling)'),
+              ),
+            ],
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: fit,
+              style: Theme.of(context).textTheme.bodyLarge,
+              decoration: const InputDecoration(labelText: 'Fit'),
+              items: [for (final e in wallFits.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+              onChanged: (v) => set(() => fit = v!),
+            ),
+            TextField(
+                controller: seconds,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Seconds on the wall',
+                  helperText: 'Empty: a video plays to its end; a still 10 s; a mosaic 30 s',
+                  helperMaxLines: 3,
+                ),
+              ),
+            if (mode == 'videowall') ...[
+              TextField(
+                controller: title,
+                decoration: const InputDecoration(labelText: 'Title'),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Draw the title on the wall'),
+                value: showTitle,
+                onChanged: (v) => set(() => showTitle = v),
+              ),
+              TextField(
+                controller: credits,
+                decoration: const InputDecoration(labelText: 'Credits (small, bottom right)'),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Logo (top right)'),
+                value: logo,
+                onChanged: (v) => set(() => logo = v),
+              ),
+              TextField(
+                controller: matte,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Matte: black frame in px (0 to 400)'),
+              ),
+            ],
+            SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Show as a preset button'),
+                value: preset,
+                onChanged: (v) => set(() => preset = v),
+              ),
+              DropdownButtonFormField<int?>(
+                style: Theme.of(context).textTheme.bodyLarge,
+                initialValue: activityId,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Play during a schedule event (optional)'),
+                items: [
+                  const DropdownMenuItem<int?>(value: null, child: Text('No: use the dates and times below')),
+                  for (final e in events)
+                    DropdownMenuItem<int?>(
+                      value: e['id'] as int,
+                      child: Text(_eventLabel(e['id'] as int), overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (v) => set(() => activityId = v),
+              ),
+              if (activityId == null) PlayWindowFields(
+                value: (from: from, to: to, fromTime: fromTime, toTime: toTime),
+                onChanged: (w) => set(() {
+                  from = w.from;
+                  to = w.to;
+                  fromTime = w.fromTime;
+                  toTime = w.toTime;
+                }),
+              ),
+              TextField(
+                controller: every,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Announcement: show every … seconds',
+                  helperText: 'Same timing as the TV: the same number interrupts both at the same second',
+                  helperMaxLines: 3,
+                ),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Takeover'),
+                subtitle: const Text('During its dates and times the wall plays only takeover entries'),
+                value: takeover,
+                onChanged: (v) => set(() => takeover = v),
+              ),
+          ],
+        ),
+      ),
+    ));
+    if (action == 'delete') await _run(() => deleteWallSlide(s.id!));
+    return action == 'save' ? entry() : null;
   }
 
   Future<void> _edit(WallSlide s) async {
@@ -626,6 +570,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
     final reload = IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh), onPressed: _load);
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null, // the office keeps several pages alive, each with its own button
         onPressed: list == null ? null : () => _edit(WallSlide(position: list.length)),
         icon: const Icon(Icons.add),
         label: const Text('Add entry'),

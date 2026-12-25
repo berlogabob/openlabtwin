@@ -111,6 +111,9 @@ const List<String> movementColumns = [
   'student_number', 'person', 'course', 'staff', 'note',
 ];
 
+/// A column's heading on the screen: 'student_number' is "Student number".
+String columnName(String column) => '${column[0].toUpperCase()}${column.substring(1).replaceAll('_', ' ')}';
+
 String? courseOf(String? purpose) {
   if (purpose == null || purpose.isEmpty) return null;
   for (final line in purpose.split('\n')) {

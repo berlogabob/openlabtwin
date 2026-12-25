@@ -1,0 +1,219 @@
+{
+ "name": "Loans and movements report · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/movements_report_screen.dart",
+ "slot": 43,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Loans & movements report",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s12",
+   "w": "fill",
+   "c": [
+    {
+     "t": "row",
+     "gap": "s12",
+     "w": "fill",
+     "c": [
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "label": "From",
+         "v": "Tue 1 Jan",
+         "trail": "event",
+         "radius": "extraSmall",
+         "live": true
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "label": "To",
+         "v": "Tue 8 Jan",
+         "trail": "event",
+         "radius": "extraSmall",
+         "live": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "input",
+     "label": "Item",
+     "v": "All",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall",
+     "w": 200
+    },
+    {
+     "t": "input",
+     "hint": "Person",
+     "radius": "extraSmall",
+     "w": 200
+    },
+    {
+     "t": "input",
+     "label": "Place",
+     "v": "All",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall",
+     "w": 200
+    },
+    {
+     "t": "input",
+     "label": "Kind",
+     "v": "All",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall",
+     "w": 200
+    },
+    {
+     "t": "input",
+     "hint": "Course",
+     "radius": "extraSmall",
+     "w": 200
+    },
+    {
+     "t": "row",
+     "c": [
+      {
+       "t": "button",
+       "kind": "filled",
+       "v": "Download CSV",
+       "icon": "download"
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "1 movement",
+     "style": "bodyMedium"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "gap": "s8",
+   "c": [
+    {
+     "t": "col",
+     "w": 104,
+     "h": 56,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Date",
+       "style": "titleSmall",
+       "maxLines": 1
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "w": 112,
+     "h": 56,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Kind",
+       "style": "titleSmall",
+       "maxLines": 1
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "w": 96,
+     "h": 56,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Item",
+       "style": "titleSmall",
+       "maxLines": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "divider"
+  },
+  {
+   "t": "row",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "gap": "s8",
+   "c": [
+    {
+     "t": "col",
+     "w": 104,
+     "h": 48,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "2030-01-08",
+       "style": "bodyMedium",
+       "maxLines": 1,
+       "live": true
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "w": 112,
+     "h": 48,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Handed out",
+       "style": "bodyMedium",
+       "maxLines": 1
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "w": 96,
+     "h": 48,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Camera",
+       "style": "bodyMedium",
+       "maxLines": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,196 @@
+{
+ "name": "Equipment requests report · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/report_screen.dart ReportScreen",
+ "slot": 45,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Equipment requests report",
+   "leading": "arrow_back",
+   "actions": [
+    "refresh"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s8",
+   "w": "fill",
+   "c": [
+    {
+     "t": "row",
+     "gap": "s12",
+     "w": "fill",
+     "c": [
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "label": "From",
+         "v": "Tue 1 Jan",
+         "trail": "event",
+         "radius": "extraSmall",
+         "live": true
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "label": "To",
+         "v": "Tue 8 Jan",
+         "trail": "event",
+         "radius": "extraSmall",
+         "live": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "1 request, 1 outstanding",
+     "style": "bodyMedium"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "gap": "s8",
+   "c": [
+    {
+     "t": "col",
+     "w": 104,
+     "h": 56,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Date",
+       "style": "titleSmall",
+       "maxLines": 1
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "w": 112,
+     "h": 56,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Title",
+       "style": "titleSmall",
+       "maxLines": 1
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "w": 96,
+     "h": 56,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Requester",
+       "style": "titleSmall",
+       "maxLines": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "divider"
+  },
+  {
+   "t": "row",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "gap": "s8",
+   "c": [
+    {
+     "t": "col",
+     "w": 104,
+     "h": 48,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "2030-01-08",
+       "style": "bodyMedium",
+       "maxLines": 1,
+       "live": true
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "w": 112,
+     "h": 48,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Camera for class",
+       "style": "bodyMedium",
+       "maxLines": 1
+      }
+     ]
+    },
+    {
+     "t": "col",
+     "w": 96,
+     "h": 48,
+     "main": "center",
+     "c": [
+      {
+       "t": "text",
+       "v": "Ana Prova",
+       "style": "bodyMedium",
+       "maxLines": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "row",
+   "bg": "surfaceContainer",
+   "pad": [
+    "s12",
+    "s16"
+   ],
+   "gap": "s8",
+   "main": "max",
+   "w": "fill",
+   "c": [
+    {
+     "t": "button",
+     "kind": "filled",
+     "v": "Download CSV",
+     "icon": "download"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "name": "TV page form · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/tv_screen.dart, Edit page",
+ "slot": 49,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Edit page",
+   "leading": "close"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s12",
+   "w": "fill",
+   "c": [
+    {
+     "t": "input",
+     "label": "Kind",
+     "v": "Text",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Title",
+     "v": "Open lab on Fridays",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "hint": "Text",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Seconds on screen",
+     "v": "10",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Play during a schedule event (optional)",
+     "v": "No: use the dates and times below",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "w": "fill",
+     "c": [
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "hint": "From day",
+         "trail": "event",
+         "radius": "extraSmall"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "hint": "Until day",
+         "trail": "event",
+         "radius": "extraSmall"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "gap": "s12",
+     "w": "fill",
+     "c": [
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "hint": "From time",
+         "trail": "schedule",
+         "radius": "extraSmall"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": "fill",
+       "c": [
+        {
+         "t": "input",
+         "hint": "Until time",
+         "trail": "schedule",
+         "radius": "extraSmall"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "text",
+     "v": "Empty fields set no limit.",
+     "style": "bodyMedium"
+    },
+    {
+     "t": "tile",
+     "title": "Full screen",
+     "sub": "The page fills the TV; the schedule hides while it plays",
+     "trail": [
+      {
+       "t": "switch",
+       "on": false
+      }
+     ],
+     "pad": [
+      "s8",
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "row",
+   "bg": "surfaceContainer",
+   "pad": [
+    "s12",
+    "s16"
+   ],
+   "gap": "s8",
+   "main": "max",
+   "w": "fill",
+   "c": [
+    {
+     "t": "button",
+     "kind": "text",
+     "v": "Delete"
+    },
+    {
+     "t": "button",
+     "kind": "filled",
+     "v": "Save"
+    }
+   ]
+  }
+ ]
+}

@@ -2,6 +2,7 @@
 // come from tokens.g.dart (design/tokens/tokens.json); test/design_test.dart fails on a literal anywhere else.
 import 'package:material_ui/material_ui.dart';
 
+import 'logic.dart';
 import 'tokens.g.dart';
 
 export 'tokens.g.dart';
@@ -159,3 +160,132 @@ Future<bool> confirm(BuildContext context, String question, {required String act
       ),
     ) ??
     false;
+
+/// A long form as a page of its own: a close button and the title above, Delete and Save below.
+class FormPage extends StatelessWidget {
+  const FormPage({super.key, required this.title, required this.children, required this.onSave, this.onDelete});
+  final String title;
+  final List<Widget> children;
+  final VoidCallback onSave;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(leading: const CloseButton(), title: Text(title)),
+        body: PageBody(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(kSpace16),
+            child: Column(spacing: kSpace12, crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+          ),
+        ),
+        bottomNavigationBar: ActionBar(children: [
+          if (onDelete != null) TextButton(onPressed: onDelete, child: const Text('Delete')),
+          FilledButton(onPressed: onSave, child: const Text('Save')),
+        ]),
+      );
+}
+
+/// The buttons that end a form, always in reach at the bottom of the page.
+class ActionBar extends StatelessWidget {
+  const ActionBar({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        child: SafeArea(
+          top: false,
+          child: Align(
+            heightFactor: 1,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 840),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: kSpace16, vertical: kSpace12),
+              child: Wrap(alignment: WrapAlignment.end, spacing: kSpace8, runSpacing: kSpace8, children: children),
+            ),
+          ),
+        ),
+      );
+}
+
+typedef PlayWindow = ({DateTime? from, DateTime? to, String? fromTime, String? toTime});
+
+/// When a TV page or a wall entry plays: the days and the times of the day; an empty field sets no limit.
+class PlayWindowFields extends StatelessWidget {
+  const PlayWindowFields({super.key, required this.value, required this.onChanged});
+  final PlayWindow value;
+  final ValueChanged<PlayWindow> onChanged;
+
+  Widget _day(BuildContext context, String label, DateTime? day, ValueChanged<DateTime?> set) => Expanded(
+        child: PickField(
+          label: label,
+          value: day == null ? '' : dayLabel(day),
+          icon: Icons.event,
+          onClear: () => set(null),
+          onTap: () async {
+            final d = await showDatePicker(context: context, initialDate: day ?? DateTime.now(), firstDate: DateTime(2026), lastDate: DateTime(2035));
+            if (d != null) set(d);
+          },
+        ),
+      );
+
+  Widget _time(BuildContext context, String label, String? time, ValueChanged<String?> set) => Expanded(
+        child: PickField(
+          label: label,
+          value: time ?? '',
+          icon: Icons.schedule,
+          onClear: () => set(null),
+          onTap: () async {
+            final t = await showTimePicker(
+              context: context,
+              initialTime: time == null
+                  ? const TimeOfDay(hour: 17, minute: 0)
+                  : TimeOfDay(hour: int.parse(time.substring(0, 2)), minute: int.parse(time.substring(3, 5))),
+            );
+            if (t != null) set('${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}');
+          },
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final v = value;
+    return Column(spacing: kSpace12, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(spacing: kSpace12, children: [
+        _day(context, 'From day', v.from, (d) => onChanged((from: d, to: v.to, fromTime: v.fromTime, toTime: v.toTime))),
+        _day(context, 'Until day', v.to, (d) => onChanged((from: v.from, to: d, fromTime: v.fromTime, toTime: v.toTime))),
+      ]),
+      Row(spacing: kSpace12, children: [
+        _time(context, 'From time', v.fromTime, (t) => onChanged((from: v.from, to: v.to, fromTime: t, toTime: v.toTime))),
+        _time(context, 'Until time', v.toTime, (t) => onChanged((from: v.from, to: v.to, fromTime: v.fromTime, toTime: t))),
+      ]),
+      const Text('Empty fields set no limit.'),
+    ]);
+  }
+}
+
+/// The two days a report covers.
+class PeriodFields extends StatelessWidget {
+  const PeriodFields({super.key, required this.from, required this.to, required this.onChanged});
+  final DateTime from, to;
+  final void Function(DateTime from, DateTime to) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget day(String label, DateTime d, ValueChanged<DateTime> set) => Expanded(
+          child: PickField(
+            label: label,
+            value: dayLabel(d),
+            icon: Icons.event,
+            onTap: () async {
+              final picked = await showDatePicker(context: context, initialDate: d, firstDate: DateTime(2000), lastDate: DateTime(2100));
+              if (picked != null) set(picked);
+            },
+          ),
+        );
+    return Row(spacing: kSpace12, children: [
+      day('From', from, (d) => onChanged(d, to)),
+      day('To', to, (d) => onChanged(from, d)),
+    ]);
+  }
+}

@@ -1,0 +1,137 @@
+{
+ "name": "Video wall entry form · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/wall_screen.dart, Add entry",
+ "slot": 50,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Add to the wall playlist",
+   "leading": "close"
+  }
+ ],
+ "body": [
+  {
+   "t": "col",
+   "pad": "s16",
+   "gap": "s12",
+   "w": "fill",
+   "c": [
+    {
+     "t": "input",
+     "label": "Mode",
+     "v": "Videowall: one picture over all screens",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "hint": "File from the TV folder",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "input",
+     "label": "Fit",
+     "v": "Fit (whole picture, black bars)",
+     "trail": "arrow_drop_down",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "col",
+     "gap": "s4",
+     "w": "fill",
+     "c": [
+      {
+       "t": "input",
+       "hint": "Seconds on the wall",
+       "radius": "extraSmall"
+      },
+      {
+       "t": "row",
+       "pad": [
+        0,
+        "s16"
+       ],
+       "w": "fill",
+       "c": [
+        {
+         "t": "text",
+         "v": "Empty: a video plays to its end; a still 10 s; a mosaic 30 s",
+         "style": "bodySmall",
+         "color": "onSurfaceVariant",
+         "w": "fill"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "input",
+     "hint": "Title",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "tile",
+     "title": "Draw the title on the wall",
+     "trail": [
+      {
+       "t": "switch",
+       "on": false
+      }
+     ],
+     "pad": [
+      "s8",
+      0
+     ]
+    },
+    {
+     "t": "input",
+     "hint": "Credits (small, bottom right)",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "tile",
+     "title": "Logo (top right)",
+     "trail": [
+      {
+       "t": "switch",
+       "on": false
+      }
+     ],
+     "pad": [
+      "s8",
+      0
+     ]
+    },
+    {
+     "t": "input",
+     "label": "Matte: black frame in px (0 to 400)",
+     "v": "0",
+     "radius": "extraSmall"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "row",
+   "bg": "surfaceContainer",
+   "pad": [
+    "s12",
+    "s16"
+   ],
+   "gap": "s8",
+   "main": "max",
+   "w": "fill",
+   "c": [
+    {
+     "t": "button",
+     "kind": "filled",
+     "v": "Save"
+    }
+   ]
+  }
+ ]
+}
