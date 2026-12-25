@@ -16,6 +16,8 @@ jobs:
       - run: uv sync --locked
       - name: Python tests
         run: for t in tests/test_*.py; do uv run python "$t"; done
+      - name: FigCraft specs
+        run: bash design/figcraft/build.sh check && bash design/figcraft/build.sh audit --check
 
   tv-page:  # the showcase TV page in real Chrome (the runner has it), before the edge node pulls it
     runs-on: ubuntu-latest

@@ -135,9 +135,11 @@ class _TvScreenState extends State<TvScreen> {
           title: Text(s.id == null ? 'Add slide' : 'Edit slide'),
           content: SingleChildScrollView(
             child: Column(
+              spacing: kSpace12,
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: kind,
                   decoration: const InputDecoration(labelText: 'Kind'),
                   items: [for (final e in slideKinds.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],

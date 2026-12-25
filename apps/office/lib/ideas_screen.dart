@@ -149,7 +149,7 @@ class _IdeaPageState extends State<IdeaPage> {
         Text('${person['name']} · ${person['email'] ?? ''}${person['student_number'] == null ? '' : ' · ${person['student_number']}'}'),
         Text('Status: ${i['status']}${i['workshop'] == true ? ' · workshop bank' : ''}'),
         const SizedBox(height: kSpace12),
-        Text('What they wrote', style: Theme.of(context).textTheme.titleSmall),
+        const SectionTitle('What they wrote', indent: 0),
         SelectionArea(child: Text(i['body'] as String)),
         if (i['can_bring'] != null) Text('Can bring: ${i['can_bring']}'),
         if (i['looking_for'] != null) Text('Looking for: ${i['looking_for']}'),
@@ -157,8 +157,11 @@ class _IdeaPageState extends State<IdeaPage> {
         const Divider(height: 32),
         Text(i['ai_done_at'] == null ? 'The AI has not read it yet (the lab PC runs it every 15 minutes).' : 'AI version (${i['ai_model']}), editable',
             style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: kSpace12),
         TextField(controller: title, decoration: const InputDecoration(labelText: 'Title')),
+        const SizedBox(height: kSpace12),
         TextField(controller: summary, decoration: const InputDecoration(labelText: 'Summary'), maxLines: 3),
+        const SizedBox(height: kSpace12),
         TextField(controller: keywords, decoration: const InputDecoration(labelText: 'Keywords, comma-separated')),
         const SizedBox(height: kSpace12),
         Wrap(spacing: kSpace8, runSpacing: kSpace8, children: [
@@ -180,7 +183,7 @@ class _IdeaPageState extends State<IdeaPage> {
           OutlinedButton(onPressed: () => _set({'ai_done_at': null}, 'The AI reads it again on its next run.'), child: const Text('Reprocess')),
         ]),
         const Divider(height: 32),
-        Text('Matches (${matches.length})', style: Theme.of(context).textTheme.titleSmall),
+        SectionTitle('Matches (${matches.length})', indent: 0),
         if (matches.isEmpty) const Text('None yet. Matches are made between approved ideas on each AI run.'),
         for (final m in matches)
           Builder(builder: (context) {
@@ -194,7 +197,7 @@ class _IdeaPageState extends State<IdeaPage> {
           }),
         if (past.isNotEmpty) ...[
           const Divider(height: 32),
-          Text('Their other ideas (${past.length})', style: Theme.of(context).textTheme.titleSmall),
+          SectionTitle('Their other ideas (${past.length})', indent: 0),
           for (final x in past) Text('${(x['created_at'] as String).substring(0, 10)} · ${x['status']} · ${x['ai_title'] ?? x['body']}'),
         ],
       ]),

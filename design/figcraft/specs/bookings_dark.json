@@ -1,0 +1,103 @@
+{
+ "name": "Bookings · Dark",
+ "page": "Main pages",
+ "mode": "dark",
+ "source": "apps/office/lib/bookings.dart BookingsPage",
+ "slot": 3,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Lab bookings",
+   "actions": [
+    "refresh"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "VR class",
+   "sub": "2030-01-08 10:00–12:00 · Tech Lab · Ana Prova",
+   "trail": [
+    {
+     "t": "pill",
+     "v": "approved",
+     "bg": "successContainer",
+     "color": "onSuccessContainer"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Consultation",
+   "sub": "2030-01-09 10:00–12:00 · Tech Lab · Rui Exemplo",
+   "trail": [
+    {
+     "t": "pill",
+     "v": "requested",
+     "bg": "warningContainer",
+     "color": "onWarningContainer"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Game jam",
+   "sub": "2030-01-10 10:00–12:00 · Tech Lab · Clube de Jogos",
+   "trail": [
+    {
+     "t": "pill",
+     "v": "proposed",
+     "bg": "bookingContainer",
+     "color": "onBookingContainer"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Camera workshop",
+   "sub": "2030-01-11 10:00–12:00 · Tech Lab · Ana Prova",
+   "trail": [
+    {
+     "t": "pill",
+     "v": "cancelled",
+     "bg": "surfaceContainerHighest",
+     "color": "onSurfaceVariant"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "bottomnav",
+   "sel": "Bookings"
+  }
+ ],
+ "overlay": [
+  {
+   "x": 190,
+   "y": 640,
+   "node": {
+    "t": "fab",
+    "icon": "add",
+    "v": "New booking"
+   }
+  }
+ ]
+}

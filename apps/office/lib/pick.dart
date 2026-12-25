@@ -1,8 +1,6 @@
 // Searchable picker used for office lists that are too long for a plain dropdown.
 import 'package:material_ui/material_ui.dart';
 
-import 'ui.dart';
-
 class Pick<T> extends StatefulWidget {
   const Pick({super.key, required this.label, required this.value, required this.options, required this.onChanged, this.nullText});
 
@@ -34,13 +32,7 @@ class _PickState<T> extends State<Pick<T>> {
   }
 
   @override
-  // the outlined label floats above the border: the top gap keeps it off the field above
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: kSpace12, bottom: kSpace4),
-        child: _menu(),
-      );
-
-  Widget _menu() => DropdownMenu<T?>(
+  Widget build(BuildContext context) => DropdownMenu<T?>(
         controller: controller,
         label: Text(widget.label),
         enableFilter: true,

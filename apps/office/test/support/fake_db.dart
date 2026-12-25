@@ -8,8 +8,7 @@ import 'package:http/testing.dart';
 import 'package:office/data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-final _day = DateTime.now().add(const Duration(days: 30));
-String at(int hour, [int days = 0]) => DateTime(_day.year, _day.month, _day.day + days, hour).toUtc().toIso8601String();
+String at(int hour, [int days = 0]) => DateTime(2030, 1, 8 + days, hour).toUtc().toIso8601String();
 String _ago(int seconds) => DateTime.now().toUtc().subtract(Duration(seconds: seconds)).toIso8601String();
 
 Map<String, List<Rec>> fakeTables() => {

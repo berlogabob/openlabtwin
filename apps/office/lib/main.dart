@@ -123,9 +123,9 @@ class _LoginPageState extends State<LoginPage> {
     body: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(kSpace24),
           children: [
             Text(
               'Lab office',
@@ -156,13 +156,14 @@ class _LoginPageState extends State<LoginPage> {
 }
 
 class OfficeHome extends StatefulWidget {
-  const OfficeHome({super.key});
+  const OfficeHome({super.key, this.refs});
+  final Refs? refs; // for tests; loaded when null
   @override
   State<OfficeHome> createState() => _OfficeHomeState();
 }
 
 class _OfficeHomeState extends State<OfficeHome> {
-  late final Future<Refs> refs = loadRefs();
+  late final Future<Refs> refs = widget.refs == null ? loadRefs() : Future.value(widget.refs);
   int selected = 0;
   @override
   Widget build(BuildContext context) => FutureBuilder<Refs>(
@@ -185,35 +186,7 @@ class _OfficeHomeState extends State<OfficeHome> {
             StorageHome(refs: r),
             selected == 2 ? const IdeasScreen() : const SizedBox.shrink(),
             selected == 3 ? const TvScreen() : const SizedBox.shrink(),
-            Scaffold(
-              appBar: AppBar(title: const Text('More')),
-              body: ListView(
-                children: [
-                  ListTile(
-                    title: const Text('Video wall'),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const WallScreen(),
-                      ),
-                    ),
-                  ),
-                  ListTile(
-                    title: const Text('Consultation hours'),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => HoursPage(refs: r),
-                      ),
-                    ),
-                  ),
-                  ListTile(
-                    title: const Text('Sign out'),
-                    onTap: () => db.auth.signOut(),
-                  ),
-                ],
-              ),
-            ),
+            MorePage(refs: r),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -239,4 +212,25 @@ class _OfficeHomeState extends State<OfficeHome> {
       );
     },
   );
+}
+
+class MorePage extends StatelessWidget {
+  const MorePage({super.key, required this.refs});
+  final Refs refs;
+
+  @override
+  Widget build(BuildContext context) {
+    void open(Widget page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+    return Scaffold(
+      appBar: AppBar(title: const Text('More')),
+      body: ListView(
+        children: [
+          ListTile(leading: const Icon(Icons.grid_view), title: const Text('Video wall'), onTap: () => open(const WallScreen())),
+          ListTile(leading: const Icon(Icons.schedule), title: const Text('Consultation hours'), onTap: () => open(HoursPage(refs: refs))),
+          const Divider(),
+          ListTile(leading: const Icon(Icons.logout), title: const Text('Sign out'), onTap: () => db.auth.signOut()),
+        ],
+      ),
+    );
+  }
 }

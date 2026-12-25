@@ -12,6 +12,7 @@ ThemeData officeTheme(Brightness brightness) {
     colorScheme: scheme,
     textTheme: labTextTheme,
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    inputDecorationTheme: const InputDecorationThemeData(border: OutlineInputBorder()),
     dividerTheme: DividerThemeData(color: scheme.outlineVariant),
     chipTheme: ChipThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRadiusSmall), side: BorderSide(color: scheme.outlineVariant)),
@@ -64,14 +65,15 @@ class StatusChip extends StatelessWidget {
 
 /// The heading of a group of rows.
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key});
+  const SectionTitle(this.text, {super.key, this.indent = kSpace16});
   final String text;
+  final double indent; // 0 in a form, whose list already has a margin
 
   @override
   Widget build(BuildContext context) => Semantics(
         header: true,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(kSpace16, kSpace16, kSpace16, kSpace8),
+          padding: EdgeInsets.fromLTRB(indent, kSpace16, indent, kSpace8),
           child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
         ),
       );
@@ -86,7 +88,7 @@ class StatusLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        dense: true,
+        titleTextStyle: Theme.of(context).textTheme.bodyMedium,
         leading: Icon(
           switch (tone) {
             Tone.good => Icons.check_circle,
@@ -97,7 +99,7 @@ class StatusLine extends StatelessWidget {
           },
           color: toneColor(context, tone),
         ),
-        title: Text(text, style: TextStyle(color: tone == Tone.good ? null : toneColor(context, tone))),
+        title: Text(text, style: TextStyle(color: tone == Tone.good ? Theme.of(context).colorScheme.onSurface : toneColor(context, tone))),
         trailing: trailing,
       );
 }

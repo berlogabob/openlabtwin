@@ -1,0 +1,292 @@
+{
+ "name": "Shared parts · Light",
+ "page": "Components",
+ "mode": "light",
+ "source": "apps/office/lib/ui.dart",
+ "slot": 0,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Shared parts"
+  }
+ ],
+ "body": [
+  {
+   "t": "row",
+   "name": "SectionTitle",
+   "pad": [
+    "s16",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "StatusChip",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "wrap": true,
+   "gap": "s8",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "pill",
+     "v": "approved",
+     "bg": "successContainer",
+     "color": "onSuccessContainer"
+    },
+    {
+     "t": "pill",
+     "v": "requested",
+     "bg": "warningContainer",
+     "color": "onWarningContainer"
+    },
+    {
+     "t": "pill",
+     "v": "proposed",
+     "bg": "bookingContainer",
+     "color": "onBookingContainer"
+    },
+    {
+     "t": "pill",
+     "v": "failed",
+     "bg": "errorContainer",
+     "color": "onErrorContainer"
+    },
+    {
+     "t": "pill",
+     "v": "cancelled",
+     "bg": "surfaceContainerHighest",
+     "color": "onSurfaceVariant"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "SectionTitle",
+   "pad": [
+    "s16",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "StatusLine",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "StatusLine",
+   "gap": "s16",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "cross": "center",
+   "c": [
+    {
+     "t": "icon",
+     "v": "check_circle",
+     "color": "success"
+    },
+    {
+     "t": "text",
+     "v": "Everything works",
+     "style": "bodyMedium",
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "StatusLine",
+   "gap": "s16",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "cross": "center",
+   "c": [
+    {
+     "t": "icon",
+     "v": "warning_amber",
+     "color": "warning"
+    },
+    {
+     "t": "text",
+     "v": "Needs a look",
+     "style": "bodyMedium",
+     "w": "fill",
+     "color": "warning"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "StatusLine",
+   "gap": "s16",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "cross": "center",
+   "c": [
+    {
+     "t": "icon",
+     "v": "error",
+     "color": "error"
+    },
+    {
+     "t": "text",
+     "v": "Something failed",
+     "style": "bodyMedium",
+     "w": "fill",
+     "color": "error"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "StatusLine",
+   "gap": "s16",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "cross": "center",
+   "c": [
+    {
+     "t": "icon",
+     "v": "info",
+     "color": "booking"
+    },
+    {
+     "t": "text",
+     "v": "For your information",
+     "style": "bodyMedium",
+     "w": "fill",
+     "color": "booking"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "StatusLine",
+   "gap": "s16",
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "cross": "center",
+   "c": [
+    {
+     "t": "icon",
+     "v": "cloud_off",
+     "color": "onSurfaceVariant"
+    },
+    {
+     "t": "text",
+     "v": "Not reachable",
+     "style": "bodyMedium",
+     "w": "fill",
+     "color": "onSurfaceVariant"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "SectionTitle",
+   "pad": [
+    "s16",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Buttons",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "wrap": true,
+   "gap": "s8",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "button",
+     "kind": "filled",
+     "v": "Save"
+    },
+    {
+     "t": "button",
+     "kind": "tonal",
+     "v": "Approve"
+    },
+    {
+     "t": "button",
+     "kind": "outlined",
+     "v": "Reject"
+    },
+    {
+     "t": "button",
+     "kind": "text",
+     "v": "Cancel"
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "name": "SectionTitle",
+   "pad": [
+    "s16",
+    "s16",
+    "s8",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "text",
+     "v": "Field",
+     "style": "titleSmall",
+     "color": "primary"
+    }
+   ]
+  },
+  {
+   "t": "col",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "input",
+     "hint": "Staff email",
+     "radius": "extraSmall"
+    }
+   ]
+  }
+ ]
+}

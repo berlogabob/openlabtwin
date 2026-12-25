@@ -1,0 +1,38 @@
+{
+ "name": "Sign in · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/main.dart LoginPage",
+ "slot": 0,
+ "body": [
+  {
+   "t": "spacer"
+  },
+  {
+   "t": "col",
+   "pad": "s24",
+   "gap": "s16",
+   "c": [
+    {
+     "t": "text",
+     "v": "Lab office",
+     "style": "headlineMedium"
+    },
+    {
+     "t": "input",
+     "hint": "Staff email",
+     "radius": "extraSmall"
+    },
+    {
+     "t": "button",
+     "kind": "filled",
+     "v": "Send sign-in link",
+     "w": "fill"
+    }
+   ]
+  },
+  {
+   "t": "spacer"
+  }
+ ]
+}

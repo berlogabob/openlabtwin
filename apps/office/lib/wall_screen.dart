@@ -191,9 +191,11 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
           title: Text(s.id == null ? 'Add to the wall playlist' : 'Edit wall entry'),
           content: SingleChildScrollView(
             child: Column(
+              spacing: kSpace12,
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: mode,
                   decoration: const InputDecoration(labelText: 'Mode'),
                   items: [for (final e in wallModes.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
@@ -239,6 +241,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                   ),
                 ],
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: fit,
                   decoration: const InputDecoration(labelText: 'Fit'),
                   items: [for (final e in wallFits.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
@@ -645,8 +648,9 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: kSpace16),
-                  child: Column(children: [
+                  child: Column(spacing: kSpace12, children: [
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: mode,
                       decoration: const InputDecoration(labelText: 'Mode'),
                       items: [for (final e in wallModes.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
@@ -663,6 +667,7 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
                       onChanged: (v) => setState(() => selectedFile = v),
                     ),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: fit,
                       decoration: const InputDecoration(labelText: 'Fit'),
                       items: [for (final e in wallFits.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],

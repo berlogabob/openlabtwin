@@ -40,6 +40,7 @@ Future<Rec?> editPlace(
         title: Text(place == null ? 'Add place' : 'Edit place'),
         content: SingleChildScrollView(
           child: Column(
+            spacing: kSpace12,
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
@@ -336,6 +337,7 @@ class _PlacePageState extends State<PlacePage> {
         builder: (context, set) => AlertDialog(
           title: const Text('Tag an item here'),
           content: Column(
+            spacing: kSpace12,
             mainAxisSize: MainAxisSize.min,
             children: [
               Pick<int?>(

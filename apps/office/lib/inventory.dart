@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data.dart';
 import 'logic.dart';
+import 'ui.dart';
 import 'pick.dart';
 
 void say(BuildContext context, String text) =>
@@ -44,6 +45,7 @@ Future<bool> recordMovement(
           title: const Text('Record movement'),
           content: SingleChildScrollView(
             child: Column(
+              spacing: kSpace12,
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButton<String>(
