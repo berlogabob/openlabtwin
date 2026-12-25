@@ -287,6 +287,22 @@ void main() {
     expect([for (final r in back) '${r['kind']}:${r['qty']}:${r['asset_id']}:${r['to_place']}'], ['return:1:2:9', 'return:1:null:9']);
   });
 
+  test('moving a place: the code from a scan, and where it cannot go', () {
+    expect(scannedPlaceCode(' arm1-a2 '), 'ARM1-A2');
+    expect(scannedPlaceCode('https://example.org/office/?place=B2-R1&x=1'), 'B2-R1');
+    expect(scannedPlaceCode('  '), null);
+    final places = <Map<String, dynamic>>[
+      {'id': 1, 'code': 'R1'},
+      {'id': 2, 'code': 'R1-S1', 'parent_id': 1},
+      {'id': 3, 'code': 'BOX', 'parent_id': 2},
+      {'id': 4, 'code': 'R2'},
+    ];
+    expect(moveProblem(places, 2, null), 'No place has that code.');
+    expect(moveProblem(places, 2, places[1]), 'That is this place.');
+    expect(moveProblem(places, 2, places[2]), 'That place is inside this one.');
+    expect(moveProblem(places, 3, places[3]), null);
+  });
+
   test('a late kit in words', () {
     expect(
       lateLine({'title': 'Take-home kit', 'n_out': 2, 'due': '2026-01-08T12:00:00'}, now: DateTime(2026, 3, 1)),

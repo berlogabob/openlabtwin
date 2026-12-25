@@ -539,6 +539,66 @@ class _PlacePageState extends State<PlacePage> {
     }
   }
 
+  /// A box, with everything in it, goes into another place: one scan of that place's label. Only the parent
+  /// changes; the stock stays on this place and its code stays, so its label and its node in the twin still fit.
+  Future<void> _move() async {
+    String? problem;
+    final target = await showModalBottomSheet<Rec>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, set) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(kSpace16),
+            child: Column(
+              spacing: kSpace8,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Scan or type the code of the place this goes into. '
+                  'Everything in it moves with it.',
+                ),
+                CodeCapture(
+                  onCode: (raw) {
+                    final code = scannedPlaceCode(raw);
+                    final to = code == null ? null : refs.placeByCode(code);
+                    final why = moveProblem(refs.places, id, to);
+                    if (why == null) {
+                      Navigator.pop(sheetContext, to);
+                    } else {
+                      set(() => problem = why);
+                    }
+                  },
+                ),
+                if (problem != null) StatusLine(problem!, tone: Tone.bad),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(sheetContext),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (target == null || !mounted) return;
+    try {
+      final saved = await savePlace({'parent_id': target['id']}, id);
+      refs.places
+        ..removeWhere((p) => p['id'] == id)
+        ..add(saved);
+      if (mounted) {
+        setState(() => place = saved);
+        say(context, 'Moved into ${refs.placeName(target['id'] as int)}.');
+      }
+    } catch (e) {
+      if (mounted) say(context, 'Could not move: $e');
+    }
+  }
+
   void _scanFound(List<Rec> where) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -592,6 +652,8 @@ class _PlacePageState extends State<PlacePage> {
                 if (mounted) setState(() {});
               } else if (value == 'cells') {
                 await _addCells();
+              } else if (value == 'move') {
+                await _move();
               } else {
                 await _tag();
               }
@@ -604,6 +666,11 @@ class _PlacePageState extends State<PlacePage> {
               ),
               if (place['code'] != null)
                 const PopupMenuItem(value: 'cells', child: Text('Add cells')),
+              if (place['kind'] != 'room')
+                const PopupMenuItem(
+                  value: 'move',
+                  child: Text('Move to another place'),
+                ),
               const PopupMenuItem(value: 'tag', child: Text('Tag an item')),
             ],
           ),

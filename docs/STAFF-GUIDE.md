@@ -110,6 +110,7 @@ On a place's screen:
 - **More options** → **Edit place** changes the name, code, tier or where it sits. Don't change a code once its label is printed: the label and the Godot twin both use it;
 - **More options** → **Add a place inside**, for example the racks and shelves on the -2 floor: `B2-R1`, then `B2-R1-S1`;
 - **More options** → **Edit place** also sets the **Type** (zone, room, cabinet, door, rack, shelf, cell, box; a zone or a room has no count) and **Count every (days)**: after a count the message gives the date of the next one;
+- **More options** → **Move to another place** on a box (or any place that is not a room): scan the label of the place it goes into, or type its code. Everything in the box moves with it, in one step. The box keeps its code and its label. It can't go into itself or into a place inside it;
 - **More options** → **Add cells** on a shelf or cabinet that has a code: type the columns and rows, and the cells are added as places (`B2-R1-S1-A1`, `B2-R1-S1-B1`: letter = column from the left, number = row from the top). Asking again adds only the missing ones. Print their labels as for any place;
 - a place with places inside lists them under **Inside**, each with the number of items it holds, and **In the places inside** sums what they hold, so a rack shows what is on its shelves. A room has no **Count** button: count its shelves;
 - **More options** → **Tag an item**: give one of the items here a tag. Leave the tag empty for the next `TL-` number, or type its old tag (`GS-031`). Then print its label.
