@@ -4,6 +4,8 @@ booking_dark.json	stale
 booking_light.json	stale
 late_dark.json	missing
 late_light.json	missing
+more_dark.json	stale
+more_light.json	stale
 place_dark.json	missing
 place_edit_dark.json	missing
 place_edit_light.json	missing

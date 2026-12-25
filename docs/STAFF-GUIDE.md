@@ -178,7 +178,7 @@ Students drop project ideas at https://berlogabob.github.io/openlabtwin/ideas/. 
 
 - **People on file.** A public form (Book me, ideas, equipment) never changes a person the lab already has: it only fills in a missing name or student number. Correct a name or number in the office. The idea box takes 60 ideas a day in all.
 - **The AI.** Every hour the lab PC reads new ideas with the local model (ornith). It writes an English title, a summary and keywords, and turns "I can bring" and "I'm looking for" into skill names. The student sees this on their link straight away. Nothing leaves the lab.
-- **The office.** The **Ideas** tab (bulb icon) opens the idea bank (New / Approved / Archived, with a keyword filter; the filter buttons show how many ideas each list has). The bar at the bottom (at the side on a computer) has Bookings, Storage, Ideas, TV, More (Video wall and Consultation hours are under More). An idea shows what the student wrote, the AI version (edit it and press **Save**), their other ideas, and its matches.
+- **The office.** The **Ideas** tab (bulb icon) opens the idea bank (New / Approved / Archived, with a keyword filter; the filter buttons show how many ideas each list has). The bar at the bottom (at the side on a computer) has Bookings, Storage, Ideas, Screens, More (Video wall and Consultation hours are under More). An idea shows what the student wrote, the AI version (edit it and press **Save**), their other ideas, and its matches.
   - **Approve** makes an idea matchable. Matches appear only between approved ideas, on the next AI run.
   - **Add to workshops** puts it in the workshop bank (the list shows a cap icon).
   - Under **⋮**: **Archive** retires an idea, **Let the AI read it again** does that on the next run.
@@ -187,7 +187,7 @@ Students drop project ideas at https://berlogabob.github.io/openlabtwin/ideas/. 
 
 ## The video wall
 
-Office → the grid button (Video wall). The current picture appears above the screen grid. The top line says what the wall plays and how many screens are on. **Today** lists the next 12 hours of playback with start and end times. If the server has stopped reporting for over a minute, it shows a grey “Wall off or server down since …” line with the last screen count; grey squares show each screen's last seen time. The coloured squares are green when on, orange when on with a power or sync warning, and grey when off or the server is stale.
+Office → **Screens** → **Video wall** (the TV is the tab beside it). The current picture appears above the screen grid. The top line says what the wall plays and how many screens are on. **Today** lists the next 12 hours of playback with start and end times. If the server has stopped reporting for over a minute, it shows a grey “Wall off or server down since …” line with the last screen count; grey squares show each screen's last seen time. The coloured squares are green when on, orange when on with a power or sync warning, and grey when off or the server is stale.
 
 Use **Upload** in the Files block (Mosaic or Videowall) to add a photo or video to the TV and wall folder. It should appear in the list within a minute.
 

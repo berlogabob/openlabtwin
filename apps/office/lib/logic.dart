@@ -251,6 +251,55 @@ List<String> equipmentClashes(Activity a, Set<int> mine, List<(Activity, Set<int
 }
 
 /// A TV carousel slide (tv_slides). The node applies the same date rule when it builds the playlist.
+/// The schedule rules every screen shares (the TV and the video wall): the first thing to fix, or null.
+String? scheduleProblem(
+  String screen, {
+  int? seconds,
+  int? every,
+  bool takeover = false,
+  int? activityId,
+  DateTime? startsOn,
+  DateTime? endsOn,
+  String? fromTime,
+  String? toTime,
+}) {
+  if (every != null && every <= (seconds ?? 0)) {
+    return 'Show every: the gap must be longer than the seconds (a whole video needs its seconds set).';
+  }
+  if (takeover && activityId == null && endsOn == null && toTime == null) {
+    return 'A takeover needs an end: set "Until" (a date or a time), or it takes over the $screen for good.';
+  }
+  if (fromTime != null && toTime != null && toTime.compareTo(fromTime) <= 0) return 'The end time is before the start time.';
+  if (startsOn != null && endsOn != null && endsOn.isBefore(startsOn)) return 'The end date is before the start date.';
+  return null;
+}
+
+/// The schedule of a page or entry in words, the same on every screen: its dates, hours, event, takeover and repeat.
+List<String> scheduleWords({
+  required bool active,
+  DateTime? startsOn,
+  DateTime? endsOn,
+  String? fromTime,
+  String? toTime,
+  String? event,
+  bool takeover = false,
+  int? every,
+  DateTime? now,
+}) => [
+      if (startsOn != null || endsOn != null) '${startsOn == null ? '…' : isoDate(startsOn)} – ${endsOn == null ? '…' : isoDate(endsOn)}',
+      if (fromTime != null || toTime != null) '${fromTime ?? '…'}–${toTime ?? '…'}',
+      if (event != null) 'during $event',
+      if (takeover) 'takeover',
+      if (every != null) 'announcement every $every s',
+      if (!scheduledOn(now ?? DateTime.now(), active: active, startsOn: startsOn, endsOn: endsOn)) 'not showing today',
+    ];
+
+/// Whether a page or entry is on that day: switched on, and inside its dates.
+bool scheduledOn(DateTime day, {required bool active, DateTime? startsOn, DateTime? endsOn}) {
+  final d = isoDate(day);
+  return active && (startsOn == null || isoDate(startsOn).compareTo(d) <= 0) && (endsOn == null || isoDate(endsOn).compareTo(d) >= 0);
+}
+
 class TvSlide {
   TvSlide({
     this.id,
@@ -323,12 +372,7 @@ class TvSlide {
         'activity_id': activityId,
       };
 
-  bool showsOn(DateTime day) {
-    final d = isoDate(day);
-    return active &&
-        (startsOn == null || isoDate(startsOn!).compareTo(d) <= 0) &&
-        (endsOn == null || isoDate(endsOn!).compareTo(d) >= 0);
-  }
+  bool showsOn(DateTime day) => scheduledOn(day, active: active, startsOn: startsOn, endsOn: endsOn);
 
   /// The first thing to fix before saving, or null.
   String? problem() {
@@ -340,19 +384,7 @@ class TvSlide {
       return 'The link must start with http:// or https://.';
     }
     if (seconds != null && seconds! < 1) return 'Seconds must be at least 1.';
-    if (every != null && every! <= (seconds ?? 0)) {
-      return 'Show every: the gap must be longer than the page\'s seconds (a whole video needs its seconds set).';
-    }
-    if (takeover && activityId == null && endsOn == null && toTime == null) {
-      return 'A takeover needs an end: set "Until" (a date or a time), or it takes over the TV for good.';
-    }
-    if (fromTime != null && toTime != null && toTime!.compareTo(fromTime!) <= 0) {
-      return 'The end time is before the start time.';
-    }
-    if (startsOn != null && endsOn != null && endsOn!.isBefore(startsOn!)) {
-      return 'The end date is before the start date.';
-    }
-    return null;
+    return scheduleProblem('TV', seconds: seconds, every: every, takeover: takeover, activityId: activityId, startsOn: startsOn, endsOn: endsOn, fromTime: fromTime, toTime: toTime);
   }
 }
 
@@ -774,19 +806,7 @@ class WallSlide {
     if (seconds != null && seconds! < 1) return 'Seconds must be at least 1.';
     if (cycleSeconds != null && cycleSeconds! < 1) return 'Cycle seconds must be at least 1.';
     if (matte < 0 || matte > 400) return 'Matte is 0 to 400 px.';
-    if (every != null && every! <= (seconds ?? 0)) {
-      return 'Show every: the gap must be longer than the seconds (a whole video needs its seconds set).';
-    }
-    if (takeover && activityId == null && endsOn == null && toTime == null) {
-      return 'A takeover needs an end: set "Until" (a date or a time), or it takes over the wall for good.';
-    }
-    if (fromTime != null && toTime != null && toTime!.compareTo(fromTime!) <= 0) {
-      return 'The end time is before the start time.';
-    }
-    if (startsOn != null && endsOn != null && endsOn!.isBefore(startsOn!)) {
-      return 'The end date is before the start date.';
-    }
-    return null;
+    return scheduleProblem('wall', seconds: seconds, every: every, takeover: takeover, activityId: activityId, startsOn: startsOn, endsOn: endsOn, fromTime: fromTime, toTime: toTime);
   }
 }
 

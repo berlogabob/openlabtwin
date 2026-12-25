@@ -77,14 +77,11 @@ class _TvScreenState extends State<TvScreen> {
     if (s.mediaName != null) s.mediaName!,
     if (s.mediaName != null && _file(s.mediaName) == null) 'FILE MISSING: skipped until it is back in the folder',
     s.seconds == null ? 'whole video' : '${s.seconds} s',
-    if (s.startsOn != null || s.endsOn != null)
-      '${s.startsOn == null ? '…' : isoDate(s.startsOn!)} – ${s.endsOn == null ? '…' : isoDate(s.endsOn!)}',
-    if (s.fromTime != null || s.toTime != null) '${s.fromTime ?? '…'}–${s.toTime ?? '…'}',
-    if (s.activityId != null) 'during ${_eventLabel(s.activityId)}',
     if (s.fullscreen) 'full screen',
-    if (s.takeover) 'takeover',
-    if (s.every != null) 'announcement every ${s.every} s',
-    if (!s.showsOn(DateTime.now())) 'not showing today',
+    ...scheduleWords(
+      active: s.active, startsOn: s.startsOn, endsOn: s.endsOn, fromTime: s.fromTime, toTime: s.toTime,
+      event: s.activityId == null ? null : _eventLabel(s.activityId), takeover: s.takeover, every: s.every,
+    ),
   ].join(' · ');
 
   Rec? _file(String? name) => media.where((m) => m['name'] == name).firstOrNull;

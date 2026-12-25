@@ -45,7 +45,7 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 | OLT.41 | The Godot twin (repository olt-twin, [0061](decisions/0061-the-godot-twin-is-its-own-repository-cells-are-child-nodes.md)): scene nodes named by place code, colour states, find an item. |
 | OLT.42 | Material Design 3 ([0062](decisions/0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md)): see "Next: Material Design 3" above. |
 | OLT.43 | Design review by screen and flow, fed into OLT.42 and the wave 1 screens. |
-| OLT.44 | Screens: one set of schedule rules for the TV and the wall, each screen a device in a room, health alerts, hourly proof of play, draft and publish. The wall's own open items stay in videowall `docs/ROADMAP.md`. |
+| OLT.44 | Screens: one set of schedule rules for the TV and the wall, each screen a device in a room, health alerts, hourly proof of play, draft and publish. Done: the office has one **Screens** tab (TV and Video wall side by side) and one set of schedule checks and wording in `logic.dart` for both. Left: screens as devices in rooms, health alerts, proof of play, draft and publish. The wall's own open items stay in videowall `docs/ROADMAP.md`. |
 | OLT.45 | The wall shows twin data, for example where a booked kit is stored. |
 | OLT.46 | Archive: the digitised collections in the office (list, sheets as reviewed text, search by item, course and year). |
 | OLT.47 | Loan history on the item page, the place page and, as counts, in the twin. |

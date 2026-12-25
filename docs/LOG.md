@@ -30,6 +30,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 - Request budget, second part: `tv.py` writes `tv_media` only when the TV folder changed (it remembers what it sent in `~/tv-out/media-sent.json`); the office Wall screen asks every 10 s only for the wall's state and status, for slides, files and events once a minute, and for nothing while its tab is in the background (it was 5 requests every 5 s). The counts per loop are in [edge-node.md](edge-node.md#requests-to-supabase): the wall server and `tv.py` together are still over the 2,000 a day of 0051.
 - Place page: a FigCraft frame compared with the screen, a readable width on a computer, dates as "Tue 8 Jan".
 - FigCraft frames of Storage home, Late returns, Storage tools, Edit place and Move to another place, compared with the screens; the frame test can now open a menu entry, a dialog or a sheet first.
+- Screens (OLT.44, first part): the office tab **TV** is now **Screens**, with the TV and the Video wall as two tabs inside; the Video wall left the More list. Only the one in front asks the database. The schedule checks and their wording (dates, hours, event, takeover, announcement, "not showing today") are one piece of `logic.dart` used by both; a wall entry outside its dates now says "not showing today" as a TV page does. Nothing changed in the wall server.
 
 ## 2026-12-15 (Tuesday)
 

@@ -156,12 +156,10 @@ class _WallScreenState extends State<WallScreen> with WidgetsBindingObserver {
     s.fit,
     s.seconds == null ? (s.mode == 'videowall' ? 'whole video' : '30 s') : '${s.seconds} s',
     if (s.cycleSeconds != null) 'next file every ${s.cycleSeconds} s',
-    if (s.startsOn != null || s.endsOn != null)
-      '${s.startsOn == null ? '…' : isoDate(s.startsOn!)} – ${s.endsOn == null ? '…' : isoDate(s.endsOn!)}',
-    if (s.fromTime != null || s.toTime != null) '${s.fromTime ?? '…'}–${s.toTime ?? '…'}',
-    if (s.activityId != null) 'during ${_eventLabel(s.activityId)}',
-    if (s.takeover) 'takeover',
-    if (s.every != null) 'announcement every ${s.every} s',
+    ...scheduleWords(
+      active: s.active, startsOn: s.startsOn, endsOn: s.endsOn, fromTime: s.fromTime, toTime: s.toTime,
+      event: s.activityId == null ? null : _eventLabel(s.activityId), takeover: s.takeover, every: s.every,
+    ),
     if (s.showTitle || s.credits.isNotEmpty || s.logo || s.matte > 0) 'composed',
     if (_render(s).isNotEmpty) _render(s),
   ].join(' · ');

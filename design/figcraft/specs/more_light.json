@@ -13,15 +13,6 @@
  "body": [
   {
    "t": "tile",
-   "title": "Video wall",
-   "lead": "grid_view",
-   "pad": [
-    "s8",
-    "s16"
-   ]
-  },
-  {
-   "t": "tile",
    "title": "Consultation hours",
    "lead": "schedule",
    "pad": [

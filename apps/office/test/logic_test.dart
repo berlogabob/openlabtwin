@@ -314,6 +314,20 @@ void main() {
     expect(r.total, 3);
   });
 
+  test('one set of schedule rules for the TV and the wall', () {
+    expect(scheduleProblem('wall', takeover: true), contains('takes over the wall for good'));
+    expect(scheduleProblem('TV', takeover: true, toTime: '12:00'), isNull);
+    expect(scheduleProblem('TV', every: 10, seconds: 10), contains('Show every'));
+    expect(scheduleProblem('TV', fromTime: '12:00', toTime: '11:00'), 'The end time is before the start time.');
+    expect(scheduleProblem('TV', startsOn: DateTime(2030, 1, 9), endsOn: DateTime(2030, 1, 8)), 'The end date is before the start date.');
+    expect(
+      scheduleWords(active: true, startsOn: DateTime(2030, 1, 9), fromTime: '09:00', event: 'Game jam', takeover: true, every: 600, now: DateTime(2030, 1, 8)),
+      ['2030-01-09 – …', '09:00–…', 'during Game jam', 'takeover', 'announcement every 600 s', 'not showing today'],
+    );
+    expect(scheduleWords(active: true, now: DateTime(2030, 1, 8)), isEmpty);
+    expect(scheduleWords(active: false, now: DateTime(2030, 1, 8)), ['not showing today']);
+  });
+
   test('a stored moment in words', () {
     expect(whenWords('2026-01-08T10:05:10', now: DateTime(2026, 3, 1)), 'Thu 8 Jan 10:05');
     expect(whenWords(null), '');
