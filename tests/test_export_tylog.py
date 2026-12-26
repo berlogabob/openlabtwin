@@ -1,6 +1,7 @@
 """Run: uv run python tests/test_export_tylog.py"""
 import copy
 import json
+import re
 import os
 from pathlib import Path
 import shutil
@@ -64,9 +65,9 @@ for suffix in ('[1]', '(1)', '#1', '№1', 'no. 1', 'nº 1', 'n1', 'unit 1'):
     assert 'item: "QUEST 3"' in generated and '"QUEST 3 [1]"' in generated
 assert export.split_unit('Quest 3') == ('Quest 3', None)
 assert export.typ_str('a\\b"c\nd') == '"a\\\\b\\"c\\nd"'
-assert notes['TL-0003'] == '''#import "/_system/tylog.typ" as tylog
+assert notes['TL-0003'] == '''#import "/_system/anthorum.typ" as anthorum
 
-#show: tylog.note.with(
+#show: anthorum.note.with(
   id: "TL-0003",
   title: "VR glasses unit 3 TL-0003",
   kind: "equipment",
@@ -80,9 +81,9 @@ assert notes['TL-0003'] == '''#import "/_system/tylog.typ" as tylog
 = VR glasses unit 3 TL-0003
 
 '''
-assert notes['SHELF'] == '''#import "/_system/tylog.typ" as tylog
+assert notes['SHELF'] == '''#import "/_system/anthorum.typ" as anthorum
 
-#show: tylog.note.with(
+#show: anthorum.note.with(
   id: "SHELF",
   title: "Shelf",
   kind: "place",
@@ -96,9 +97,9 @@ assert notes['SHELF'] == '''#import "/_system/tylog.typ" as tylog
 = Shelf
 
 '''
-assert notes['lab-person-7'] == '''#import "/_system/tylog.typ" as tylog
+assert notes['lab-person-7'] == '''#import "/_system/anthorum.typ" as anthorum
 
-#show: tylog.note.with(
+#show: anthorum.note.with(
   id: "lab-person-7",
   title: "José Silva",
   kind: "person",
@@ -181,12 +182,39 @@ with tempfile.TemporaryDirectory() as tmp:
     export.merge_kinds(kinds)
     assert kinds.read_bytes() == before
 
+    # The vault says which helper its notes call: a converted vault must never get the old name back.
+    helper = root / '_system/settings/helper.json'
+    assert export.helper_name(root) == 'tylog'  # no file: a vault from before 0.49.1
+    helper.write_text(json.dumps({'name': 'anthorum'}), encoding='utf-8')
+    assert export.helper_name(root) == 'anthorum'
+    old = export.build_notes(data, 'tylog')
+    assert old['SHELF'].startswith('#import "/_system/tylog.typ" as tylog\n\n#show: tylog.note.with(')
+    assert 'tylog' not in ''.join(export.build_notes(data, export.helper_name(root)).values())
+    converted = root / 'converted'
+    export.write_notes(converted, old)
+    assert export.write_notes(converted, notes)[1] == len(notes)  # notes with the old name are rewritten once
+    assert export.write_notes(converted, notes) == (0, 0, len(notes), [])
+    assert 'tylog' not in ''.join(p.read_text(encoding='utf-8') for p in converted.glob('*.typ'))
+    helper.write_text(json.dumps({'name': 'other'}), encoding='utf-8')
+    try:
+        export.helper_name(root)
+        raise AssertionError('an unknown helper name must be refused')
+    except ValueError:
+        pass
+    try:
+        export.build_notes(data, 'other')
+        raise AssertionError('an unknown helper must be refused')
+    except ValueError:
+        pass
+    helper.write_text(json.dumps({'name': 'anthorum'}), encoding='utf-8')
+
     repo = Path(os.environ.get('TYLOG_REPO', Path.home() / 'Documents/GitHub/TypstSeq')).expanduser()
     if shutil.which('typst') and repo.is_dir():
         system = root / '_system'
-        for name in ('tylog.typ', 'theme.typ'):
+        for name in ('anthorum.typ', 'tylog.typ', 'theme.typ'):
             shutil.copy(repo / 'typst/vault' / name, system / name)
-        package = system / 'packages/tylog/0.1.0'
+        version = re.search(r'tylog-package: (\S+)', (system / 'anthorum.typ').read_text(encoding='utf-8')).group(1)
+        package = system / 'packages/tylog' / version
         package.mkdir(parents=True)
         for name in ('lib.typ', 'typst.toml'):
             shutil.copy(repo / 'typst/tylog' / name, package / name)
