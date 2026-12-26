@@ -1,4 +1,7 @@
-"""Export the staff-only lab catalogue to a local TyLog vault.
+"""Export the staff-only lab catalogue to a local Anthorum vault (TyLog before the rename).
+
+Notes call the Typst helper the vault itself names in `_system/settings/helper.json`: `anthorum`, or `tylog` in a
+vault from before Anthorum 0.49.1 (no such file). A dry run without a vault shows the `anthorum` form.
 
 Usage: uv run python scripts/export_tylog.py [--data SNAPSHOT.json] [--vault DIR]
 Without --vault, report a dry run and write nothing.
@@ -50,16 +53,32 @@ def equipment_aliases(name, tag, siblings, ordinal=None, unit=None):
     return list(dict.fromkeys(alias for alias in aliases if alias and alias != title))
 
 
-def note(id, title, kind, aliases, properties):
+HELPERS = ('anthorum', 'tylog')
+
+
+def helper_name(vault):
+    """The Typst helper new text in this vault is written with (Anthorum docs/vault-format.md, `_system/` layout)."""
+    try:
+        name = json.loads((Path(vault) / '_system/settings/helper.json').read_text(encoding='utf-8')).get('name')
+    except (OSError, ValueError, AttributeError):
+        return 'tylog'  # no file: a vault from before 0.49.1
+    if name not in HELPERS:
+        raise ValueError(f'Unknown Typst helper in _system/settings/helper.json: {name!r}')
+    return name
+
+
+def note(id, title, kind, aliases, properties, helper='anthorum'):
     props = ', '.join(f'{key}: {tuple_str([value]) if key == "part_of" else typ_str(value)}'
                       for key, value in properties.items() if value)
-    return (f'#import "/_system/tylog.typ" as tylog\n\n#show: tylog.note.with(\n'
+    return (f'#import "/_system/{helper}.typ" as {helper}\n\n#show: {helper}.note.with(\n'
             f'  id: {typ_str(id)},\n  title: {typ_str(title)},\n  kind: {typ_str(kind)},\n'
             f'  date: none,\n  tags: {tuple_str([kind])},\n  aliases: {tuple_str(aliases)},\n'
             f'  project: none,\n  properties: ({props}),\n)\n\n= {title}\n\n')
 
 
-def build_notes(data):
+def build_notes(data, helper='anthorum'):
+    if helper not in HELPERS:
+        raise ValueError(f'Unknown Typst helper: {helper!r}')
     notes = {}
 
     def add(id, title, kind, aliases, properties):
@@ -67,7 +86,7 @@ def build_notes(data):
             raise ValueError(f'Invalid note id: {id!r}')
         if id in notes:
             raise ValueError(f'Duplicate note id: {id}')
-        notes[id] = note(id, title, kind, aliases, {**properties, 'source': 'openlabtwin'})
+        notes[id] = note(id, title, kind, aliases, {**properties, 'source': 'openlabtwin'}, helper)
 
     places = {p['id']: p for p in data['places']}
     for p in data['places']:
@@ -186,7 +205,7 @@ def main():
         data = {table: db.select(conn, table, {'select': cols, 'order': 'asset_id' if table == 'asset_place' else 'id'})
                 for table, cols in columns.items()}
     try:
-        notes = build_notes(data)
+        notes = build_notes(data, helper_name(args.vault) if args.vault else 'anthorum')
     except ValueError as exc:
         parser.error(str(exc))
     if args.vault:

@@ -2,6 +2,10 @@
 
 Git is the source of truth. Entries cover work committed in openlabtwin and videowall; decision links point to the records.
 
+## 2026-12-26 (Saturday)
+
+- `scripts/export_tylog.py` writes the catalogue notes with the Typst helper the vault names (`_system/settings/helper.json`): `anthorum` in a converted vault, `tylog` only in one from before Anthorum 0.49.1. Before, it always wrote the old name and would have turned converted notes back. Test: both names, a rewrite of old notes, an unknown name refused, and the notes compile with Typst.
+
 ## 2026-12-25 (Friday)
 
 - Tests (OLT.34): the booking form (hand-over record, late warning) and the Wall screen (Blackout and Stop stay when a refresh fails; a wall that never loaded says so) are now tested on made-up rows; the fake database can add tables and break the connection. Item page, from the design review: one main button (Hand out or Use) with Take back and Move outlined, history dates as "Tue 8 Jan 10:05" in local time, the kind with a capital, section titles, a readable width on a computer.
