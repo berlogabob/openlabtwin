@@ -66,6 +66,7 @@ Future<bool> everydayMovement(
       (action == 'Take back' && holders.length == 1 ? holders.single : null);
   final qty = TextEditingController(text: '1');
   final course = TextEditingController();
+  DateTime? due; // when a loan outside a booking should come back
   var saving = false;
   final result = await showDialog<bool>(
     context: context,
@@ -197,6 +198,23 @@ Future<bool> everydayMovement(
                       labelText: 'Course (optional)',
                     ),
                   ),
+                if (action == 'Hand out')
+                  PickField(
+                    label: 'Back by (optional)',
+                    value: due == null ? '' : dayLabel(due!),
+                    icon: Icons.event,
+                    onClear: () => set(() => due = null),
+                    onTap: () async {
+                      final now = DateTime.now();
+                      final day = await showDatePicker(
+                        context: dialog,
+                        firstDate: now,
+                        lastDate: now.add(const Duration(days: 730)),
+                        initialDate: due ?? now.add(const Duration(days: 7)),
+                      );
+                      if (day != null && dialog.mounted) set(() => due = day);
+                    },
+                  ),
                 if (asset == null)
                   TextField(
                     controller: qty,
@@ -238,13 +256,15 @@ Future<bool> everydayMovement(
                         if (action == 'Hand out' && course.text.trim().isNotEmpty) {
                           row['course'] = course.text.trim();
                         }
+                        if (action == 'Hand out' && due != null) row['due_on'] = isoDate(due!);
                         set(() => saving = true);
                         await (save ?? addMovements)([row]);
                         if (dialog.mounted) Navigator.pop(dialog, true);
                       } on ArgumentError catch (e) {
                         if (dialog.mounted) say(context, '${e.message}');
                       } on PostgrestException catch (e) {
-                        if (dialog.mounted) say(context, e.message);
+                        // PGRST204: the column is not in the database yet
+                        if (dialog.mounted) say(context, e.code == 'PGRST204' && due != null ? 'Back by is not switched on yet. Clear it to save.' : e.message);
                       } catch (e) {
                         if (dialog.mounted) say(context, 'Could not save: $e');
                       } finally {

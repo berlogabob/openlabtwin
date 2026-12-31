@@ -69,7 +69,7 @@ union all
 select 'wall:disk', 'wall', 'warning', 'The wall computer is almost full', disk_free_mb / 1024 || ' GB free', null, 1
 from wall where not silent and disk_free_mb < 5120
 union all
-select 'loans:late', 'storage', 'warning', 'Kits are late', null, min(due), count(*)::int
+select 'loans:late', 'storage', 'warning', 'Loans are late', null, min(due), count(*)::int
 from late_loans having count(*) > 0
 union all
 select 'stock:negative', 'storage', 'warning', 'Stock below zero', null, null, count(*)::int

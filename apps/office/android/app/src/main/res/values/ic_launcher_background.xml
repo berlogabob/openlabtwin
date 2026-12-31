@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- primary in lib/tokens.g.dart (light). -->
+    <color name="ic_launcher_background">#26261F</color>
+</resources>
