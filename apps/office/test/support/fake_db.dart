@@ -12,6 +12,8 @@ import 'package:office/item_page.dart';
 import 'package:office/loan_history.dart';
 import 'package:office/logic.dart';
 import 'package:office/movements_report_screen.dart';
+import 'package:office/phone_home.dart';
+import 'package:office/phone_watch.dart';
 import 'package:office/places.dart';
 import 'package:office/report_screen.dart';
 import 'package:office/scan_screen.dart';
@@ -218,6 +220,22 @@ LateLoansPage fakeLatePage() => LateLoansPage(
     {'person_id': 2, 'title': 'Take-home kit', 'n_out': 2, 'due': at(12, -1)},
     {'person_id': 6, 'title': 'Camera kit', 'n_out': 1, 'due': at(12, -4)},
   ],
+);
+
+/// The phone app with one alert of each level.
+PhoneHome fakePhone() => PhoneHome(
+  alerts: () async => [
+    for (final (key, area, level, title, detail, n) in [
+      ('wall:screens', 'wall', 'urgent', 'Wall screens are off', 'B3', 1),
+      ('loans:late', 'storage', 'warning', 'Loans are late', null, 2),
+      ('requests:waiting', 'requests', 'info', 'Requests wait for an answer', null, 3),
+    ])
+      Alert.fromRow({'key': key, 'area': area, 'level': level, 'title': title, 'detail': detail, 'since': null, 'n': n}),
+  ],
+  numbers: () async => (waiting: 3, today: 5, onLoan: 14, late: 2),
+  watch: () async => true,
+  checkedAt: () async => DateTime.now(),
+  open: (_) async => true,
 );
 
 Refs fakeRefs() => Refs(

@@ -101,6 +101,7 @@ The budget is under 30 MB of data sent a day ([decision 0065](decisions/0065-the
 | Office, open | when staff change tabs, at most every 5 min | 1 (view `alerts`, under 2 KB) | under 0.2 MB |
 | Phone app | 15 min in the background | 1 (view `alerts`) | about 100, 0.2 MB a phone |
 | Wall server (videowall `server/app.py`) | 10 s poll, 30 s heartbeat | 1 small one a poll (the newest `audit_log` id); the table reads when it moved | 8,640 polls and 2,880 heartbeats while it runs, about 12 MB |
+| Phone app (`lib/phone_watch.dart`), per phone | 15 min | 1 small one (the view `alerts`), and a new sign-in token about once an hour; opening the app adds the numbers (3 reads) | about 120, under 1 MB |
 | Office Wall screen, open and in front | 10 s | 2, plus 3 once a minute | 15 a minute; nothing in the background |
 
 Together about 13,000 small requests, near 20 MB a day, with the wall server running all day. The wall server asks only for the newest `audit_log` id since videowall PR 2. The gzip sizes are an estimate from the published `all.json` (0.49 MB, 0.06 MB packed). Check the megabytes on Supabase's usage page once a month and correct this table.

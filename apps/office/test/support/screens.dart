@@ -90,6 +90,7 @@ final screens = <String, (Widget Function(), List<String>)>{
   'sheet': (fakeSheet, const []),
   'tv_form': (() => OfficeHome(refs: fakeRefs()), ['Screens', 'Open lab on Fridays']),
   'wall_form': (() => OfficeHome(refs: fakeRefs()), ['Screens', 'Video wall', 'Add entry']),
+  'phone': (fakePhone, const []),
 };
 
 /// Shows a screen and does its first steps.

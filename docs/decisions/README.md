@@ -64,3 +64,4 @@ Dates are decision dates; records are numbered chronologically. Reversals add a 
 | [0066](0066-the-backup-copy-is-fetched-by-the-owners-mac-encrypted.md) | 2026-12-31 | The backup copy is fetched by the owner's Mac, encrypted | accepted |
 | [0067](0067-alerts-are-a-view-computed-when-read.md) | 2026-12-31 | Alerts are a view, computed when read | accepted |
 | [0068](0068-public-archive-totals-behind-a-switch.md) | 2026-12-31 | Public archive totals behind a switch, off | accepted |
+| [0069](0069-the-phone-app-checks-by-itself-no-push-service.md) | 2026-12-31 | The phone app checks by itself; no push service | accepted |

@@ -50,6 +50,12 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 | OLT.48 | The page picture of a scan by a lab-network link from the machine that holds the vault; no picture in Supabase or GitHub. |
 | OLT.49 | Public totals from the archive: built (`/archive/`, [0068](decisions/0068-public-archive-totals-behind-a-switch.md)) and switched off. Left: the owner's yes to publish; a TV slide from the same file. |
 
+## Next: the phone app
+
+Built ([0069](decisions/0069-the-phone-app-checks-by-itself-no-push-service.md)): alerts, numbers, background check. Left: a week on a real phone (how late do notifications arrive?), and only if that is too slow, ntfy on a server the phone reaches from outside.
+
+Idea, not planned: the same small dashboard as a Mac window written in [Blood](https://github.com/anomalyco/blood), as a trial, to compare size, memory and effort with the Flutter app ([transfuse](https://github.com/s-kris/transfuse) is an app made with it).
+
 ## Next: lab loans in natural language
 
 Tracker: [PLAN-loans.md](PLAN-loans.md): addressed storage cells (now OLT.30), PS4 pairing key and import, staff guide, and the catalogue export that feeds TyLog.
