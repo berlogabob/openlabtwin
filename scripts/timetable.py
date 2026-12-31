@@ -3,9 +3,12 @@
 Usage: SUPABASE_URL=... SUPABASE_SERVICE_KEY=... uv run python scripts/timetable.py
 """
 import hashlib
+import json
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from pathlib import Path
 
 from db import chunks, connect, request, select
 from timetable_parse import (BASE, TZ, all_lessons_unique, degree, find_pages, get, group_programmes, monday_of,
@@ -50,6 +53,26 @@ def check_scrape(n_existing, rows, known=None):
         sys.exit(f"{len(rows)} lessons scraped vs {n_existing} stored (more than 25% apart). Nothing was written. {REPAIR}")
 
 
+# Committed by both publishers; aggregates only, never teachers, groups or lesson hashes.
+MEMORY = Path(__file__).resolve().parent / "timetable-good.json"
+
+
+def scrape_summary(rows):
+    return {"days": dict(sorted(Counter(r["date"] for r in rows).items())),
+            "programmes": sorted({p for r in rows for p in r["programmes"]})}
+
+
+def check_with_memory(stored, rows, monday, memory):
+    try:
+        check_scrape(len(stored), rows, {p for r in stored for p in r["programmes"] or []})
+    except SystemExit:
+        n = sum(count for day, count in memory.get("days", {}).items() if day >= monday)
+        if not n:
+            raise  # no comparable good scrape yet (or the old term has ended)
+        check_scrape(n, rows, set(memory["programmes"]))
+        print("Scrape matches the previous good summary; repairing stored lessons.")
+
+
 def main():
     today = datetime.now(TZ).date()
     monday = monday_of(today).isoformat()
@@ -79,13 +102,15 @@ def main():
     stored = select(db, "lessons", {"select": "hash,programmes", "date": f"gte.{monday}", "order": "id"})
     existing = [r["hash"] for r in stored]
     if "--force" not in sys.argv:  # after a term change, or to repair a bad scrape
-        check_scrape(len(existing), rows, {p for r in stored for p in r["programmes"] or []})
+        check_with_memory(stored, rows, monday, json.loads(MEMORY.read_text(encoding="utf-8")))
     upserts, deletes = plan_sync(existing, rows)
     for c in chunks(upserts):
         request(db, "POST", "lessons", {"on_conflict": "hash"}, c,
                 {"Prefer": "resolution=merge-duplicates,return=minimal"})
     for c in chunks(deletes, 100):  # hashes go in the URL; 100 keeps it short
         request(db, "DELETE", "lessons", {"hash": "in.(" + ",".join(c) + ")"}, headers={"Prefer": "return=minimal"})
+    if "--force" not in sys.argv:
+        MEMORY.write_text(json.dumps(scrape_summary(rows), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Upserted: {len(upserts)}\nDeleted: {len(deletes)}")
 
 

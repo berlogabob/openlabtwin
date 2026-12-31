@@ -240,4 +240,4 @@ On the lab network, open the wall server's page and use **Upload** there to add 
 
 ## Semana 8 highlight
 
-Events whose public note starts with `Semana 8` get an orange tag on the TV (carousel, on their day) and an orange card in the day column. The day column lists every Semana 8 event of the day, in any room (its room on the second line); finished ones drop out. `uv run python scripts/semana8.py` loads or reloads the week's programme; delete the rows after 30 Oct.
+Events whose public note starts with `Semana 8` get an orange tag on the TV (carousel, on their day) and an orange card in the day column. The day column lists every Semana 8 event of the day, in any room (its room on the second line); finished ones drop out. The one-off October 2026 programme loader has been retired; maintain events through the schedule.

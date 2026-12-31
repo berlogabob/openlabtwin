@@ -96,7 +96,7 @@ The budget is under 30 MB of data sent a day ([decision 0065](decisions/0065-the
 | `tv.py` | 5 min | 2 small ones (the newest `audit_log` id, 1 heartbeat); the 5 reads only when that id changed, and once an hour; 2 to 3 more when the TV folder changed | about 700 |
 | `twin.py` | 5 min | 0 (it uses `tv.py`'s change id); 6 reads when the database changed | 6 a change |
 | `publish.sh` | 30 min | not counted yet | |
-| `ideas_ai.py`, `archive_ocr.py` | hourly | not counted yet | |
+| `ideas_ai.py` | hourly | not counted yet | |
 | Wall server (videowall `server/app.py`) | 10 s poll, 30 s heartbeat | 1 small one a poll (the newest `audit_log` id); the table reads when it moved | 8,640 polls and 2,880 heartbeats while it runs, about 12 MB |
 | Office Wall screen, open and in front | 10 s | 2, plus 3 once a minute | 15 a minute; nothing in the background |
 
@@ -120,7 +120,7 @@ The Supabase free plan keeps **no** backups. Every night `scripts/backup.py` sav
 
 ## Loan sheet archive
 
-Photos of the old A4 loan sheets go into `smb://192.168.1.131/archive` (live since 2026-09-27) (`~/archive/inbox`, same Samba user as the TV folder). Every hour `scripts/archive_ocr.py` takes new photos in (turned upright, shrunk to 2000 px, a private copy in the Supabase Storage bucket `archive`, the original moved to `~/archive/originals`, the copy kept in `~/archive/copies`) and asks the vision model on Studio (`ARCHIVE_MODEL`, default `unsloth/gemma-4-26B-A4B-it-qat-GGUF`, with thinking off) to transcribe each sheet and extract its fields. Up to 5 sheets per run; a failed one is retried after 6 hours; the log is `~/archive_ocr.log`. Staff then check each sheet in the office. To try one photo from any machine without writing anything: `set -a; . ./.env; set +a; uv run python scripts/archive_ocr.py --file photo.jpg`. iPhone photos (HEIC) are read too.
+Photos of the old A4 loan sheets go into `smb://192.168.1.131/archive` (live since 2026-09-27) (`~/archive/inbox`, same Samba user as the TV folder). The former hourly job is removed by the next `edge-setup.sh` run (decision 0055). For historical manual use, `scripts/archive_ocr.py` takes new photos in (turned upright, shrunk to 2000 px, a private copy in the Supabase Storage bucket `archive`, the original moved to `~/archive/originals`, the copy kept in `~/archive/copies`) and asks the vision model on Studio (`ARCHIVE_MODEL`, default `unsloth/gemma-4-26B-A4B-it-qat-GGUF`, with thinking off) to transcribe each sheet and extract its fields. Up to 5 sheets per run; a failed one is retried after 6 hours; the log is `~/archive_ocr.log`. Staff then check each sheet in the office. To try one photo from any machine without writing anything: `set -a; . ./.env; set +a; uv run python scripts/archive_ocr.py --file photo.jpg`. iPhone photos (HEIC) are read too.
 
 ## Mirror
 
@@ -145,3 +145,5 @@ Query it on the node with `psql openlabtwin`, for example `select * from stock` 
 - **Idea AI server:** `set -a; . ./.env; set +a; uv run python scripts/ideas_ai.py --check` runs one chat and one embedding against the configured servers (Studio for chat, the node's Ollama for embeddings) and writes nothing.
 - Approve a test booking in the office: within about 35 minutes it's on the schedule. Then cancel it.
 - If the node dies, publish by hand (Actions → Sync and deploy → Run workflow) until it's back.
+
+Log files are rotated daily with seven retained rotations after the next setup run; see [OPERATIONS](OPERATIONS.md#timetable-guard-memory-and-local-setup).

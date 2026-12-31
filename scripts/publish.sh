@@ -7,6 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 echo "== $(date -u +%FT%TZ) publish ${1:-}"
+git checkout -q -- scripts/timetable-good.json  # left over when a run stopped before its commit; it would block the pull
 git pull -q --rebase
 set -a; . ./.env; set +a
 if [ "${1:-}" = "--scrape" ]; then uv run python scripts/timetable.py; fi
@@ -29,7 +30,7 @@ public_tv() {
   git -C "$p" rev-parse HEAD > apps/site/web/data/tv-public.sha
 }
 public_tv || echo "tv-public push failed"
-git add apps/site/web/data apps/site/web/calendar
+git add apps/site/web/data apps/site/web/calendar scripts/timetable-good.json
 if git diff --cached --quiet; then echo "no changes"; exit 0; fi
 git commit -q -m "Publish schedule (edge node)"
 git push -q

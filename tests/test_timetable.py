@@ -2,6 +2,8 @@
 import sys
 from datetime import date, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
@@ -84,4 +86,47 @@ assert not refused_known(good, {"P"}) and not refused_known(good, set())
 assert not refused_known([{"programmes": ["P"]}] * 80 + [{"programmes": ["New"]}] * 20, {"P"}), "a new programme is fine"
 assert refused_known([{"programmes": ["P"]}] * 70 + [{"programmes": ["X"]}] * 30, {"P"})
 assert not refused_known([{"programmes": ["P"]}] * 70 + [{"programmes": []}] * 30, {"P"}), "lessons without a programme don't count"
+# A forced bad import must not prevent recovery on a fresh checkout with good memory.
+good_rows = [{"date": "2026-12-28", "programmes": ["P"]}] * 100
+memory = timetable.scrape_summary(good_rows)
+bad_stored = [{"programmes": ["Other"]}] * 300
+timetable.check_with_memory(bad_stored, good_rows, "2026-12-28", memory)
+for summary, candidate in [({}, good_rows), (memory, good_rows[:60]),
+                           (memory, [{"date": "2026-12-28", "programmes": ["Other"]}] * 100),
+                           ({"days": {"2026-12-21": 100}, "programmes": ["P"]}, good_rows)]:
+    try:
+        timetable.check_with_memory(bad_stored, candidate, "2026-12-28", summary)
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("unsafe or expired fallback accepted")
+# Monday rollover compares only remaining days, with no personal fields retained.
+assert timetable.scrape_summary(good_rows) == {"days": {"2026-12-28": 100}, "programmes": ["P"]}
+timetable.check_with_memory(bad_stored, good_rows, "2026-12-28",
+                            {"days": {"2026-12-21": 500, "2026-12-28": 100}, "programmes": ["P"]})
+# Main writes memory only after normal successful writes, and never during force.
+with TemporaryDirectory() as tmp:
+    memory_file = Path(tmp) / "good.json"
+    memory_file.write_text('{"days": {}, "programmes": []}\n')
+    original = memory_file.read_text()
+    with patch.object(timetable, "MEMORY", memory_file), patch.object(timetable, "get", return_value=""), \
+         patch.object(timetable, "find_pages", return_value=["page"]), \
+         patch.object(timetable, "parse_page", return_value=[base | {"date": "2099-01-01"}] * 10), \
+         patch.object(timetable, "group_programmes", return_value={}), \
+         patch.object(timetable, "to_rows", return_value=good_rows), \
+         patch.object(timetable, "connect"), patch.object(timetable, "select", return_value=[{"hash": "old", "programmes": ["Other"]}]), \
+         patch.object(timetable, "request"), patch.object(timetable, "plan_sync", return_value=(good_rows, [])), \
+         patch.object(sys, "argv", ["timetable.py", "--force"]):
+        timetable.main()
+        assert memory_file.read_text() == original, "force must preserve the good reference"
+    with patch.object(timetable, "MEMORY", memory_file), patch.object(timetable, "get", return_value=""), \
+         patch.object(timetable, "find_pages", return_value=["page"]), \
+         patch.object(timetable, "parse_page", return_value=[base | {"date": "2099-01-01"}] * 10), \
+         patch.object(timetable, "group_programmes", return_value={}), \
+         patch.object(timetable, "to_rows", return_value=good_rows), patch.object(timetable, "connect"), \
+         patch.object(timetable, "select", return_value=[{"hash": "old", "programmes": ["P"]}] * 100), \
+         patch.object(timetable, "request"), patch.object(timetable, "plan_sync", return_value=(good_rows, [])), \
+         patch.object(sys, "argv", ["timetable.py"]):
+        timetable.main()
+        assert timetable.json.loads(memory_file.read_text()) == memory, "a normal scrape becomes the good reference"
 print("ok")
