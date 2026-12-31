@@ -16,6 +16,37 @@ assert [(p["code"], p["name"], p["parent"]) for p in expanded] == [
     ("CAB-R-S1", "Cabinet, right door, shelf 1", "CAB-R"),
     ("CAB-R-S2", "Cabinet, right door, shelf 2", "CAB-R")]
 
+named = {"cabinets": [{"code": "CAB", "name": "Cabinet", "parent": "R15", "type": "cabinet", "structural": True,
+                       "sort": 3, "doors": ["L"], "shelves": [
+                           {"code": "L-S1", "name": "Cables", "sort": 1, "cells": [2, 2]},
+                           {"code": "L-S2"}, {"code": "S3", "type": "box"}]}]}
+built = seed_places.validate(seed_places.expand(named))
+by_code = {p["code"]: p for p in built}
+assert list(by_code) == ["CAB", "CAB-L", "CAB-L-S1", "CAB-L-S1-A1", "CAB-L-S1-B1", "CAB-L-S1-A2", "CAB-L-S1-B2",
+                         "CAB-L-S2", "CAB-S3"]
+assert (by_code["CAB"]["type"], by_code["CAB"]["structural"], by_code["CAB"]["sort"]) == ("cabinet", True, 3)
+cell = by_code["CAB-L-S1-A2"]
+assert (cell["name"], cell["parent"], cell["type"], cell["sort"]) == ("Cables, cell A2", "CAB-L-S1", "cell", 3)
+assert (by_code["CAB-L-S2"]["name"], by_code["CAB-L-S2"]["type"]) == ("Cabinet, left door, shelf 2", "shelf")
+assert (by_code["CAB-S3"]["parent"], by_code["CAB-S3"]["type"]) == ("CAB", "box")
+sql = seed_places.apply_sql(built)
+assert "parent_id,type,structural,sort)" in sql and "'cabinet',true,3 " in sql
+assert "(code,name,kind,tier,parent_id) select 'CAB-L'," in sql
+
+
+def refused(cabinet):
+    try:
+        seed_places.validate(seed_places.expand({"cabinets": [{"code": "CAB", "name": "Cabinet", "parent": "R15",
+                                                               **cabinet}]}))
+    except AssertionError:
+        return True
+    return False
+
+
+assert refused({"type": "drawer"}) and refused({"structural": "yes"}) and refused({"sort": "1"})
+assert refused({"shelves": [{"code": "R-S1"}]}), "a shelf behind a door the cabinet does not have"
+assert refused({"shelves": [{"code": "S1", "cells": [27, 1]}]}) and refused({"shelves": [{"code": "s1"}]})
+
 plan = seed_places.validate(seed_places.expand(seed_places.load_plan(Path(__file__).parent.parent / "docs/places.yaml")))
 codes, names = [p["code"] for p in plan], [p["name"] for p in plan]
 assert len(codes) == len(set(codes)) and len(names) == len(set(names))

@@ -68,6 +68,7 @@ final screens = <String, (Widget Function(), List<String>)>{
   'collection': (fakeCollection, const []),
   'sheets': (fakeSheetsToCheck, const []),
   'late': (fakeLatePage, const []),
+  'count_due': (fakeDuePage, const []),
   'needs_attention': (() => NeedsAttentionPage(refs: fakeRefs()), const []),
   'places': (() => PlacesPage(refs: fakeRefs()), const []),
   'person': (() => const PersonPage(

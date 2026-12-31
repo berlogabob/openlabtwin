@@ -2,6 +2,8 @@
 # `build.py audit --queue`; emptied by `build.py all --save` on the Mac.
 alerts_dark.json	missing
 alerts_light.json	missing
+count_due_dark.json	missing
+count_due_light.json	missing
 item_dark.json	stale
 item_light.json	stale
 loans_dark.json	missing
@@ -10,3 +12,5 @@ more_dark.json	stale
 more_light.json	stale
 place_dark.json	stale
 place_light.json	stale
+tools_dark.json	stale
+tools_light.json	stale
