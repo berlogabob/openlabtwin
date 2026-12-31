@@ -81,7 +81,7 @@ try:
         box.click(); pg.wait_for_timeout(400)
         pg.keyboard.type(q2["tag"], delay=60); pg.wait_for_timeout(300)
         pg.get_by_role("button", name="Found here").click()
-        pg.get_by_text("recorded as here (move)", exact=False).first.wait_for(timeout=20000)
+        pg.get_by_text("It moves here when you save the count", exact=False).first.wait_for(timeout=20000)
         pg.wait_for_timeout(1500)
         found_box = pg.get_by_role("checkbox", name=q2["tag"] + " · E2E Quest", exact=False)
         checks["found-here tag is ticked"] = found_box.get_attribute("aria-checked") == "true"

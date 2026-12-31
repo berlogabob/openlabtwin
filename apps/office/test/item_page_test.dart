@@ -4,10 +4,32 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:office/data.dart';
 import 'package:office/item_page.dart';
+import 'package:office/logic.dart';
 import 'package:office/scan_screen.dart';
 import 'package:office/places.dart';
 
 void main() {
+  testWidgets('a hand out can carry the day it should come back', (tester) async {
+    List<Rec>? saved;
+    final refs = Refs([{'id': 10, 'name': 'Rack', 'kind': 'storage'}], [{'id': 2, 'name': 'Ana Prova'}], [], [{'id': 3, 'name': 'Camera', 'kind': 'portable'}], [], 1);
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Builder(builder: (context) => TextButton(
+      onPressed: () => everydayMovement(context, refs, refs.items.first, 'Hand out',
+          location: {'place_id': 10, 'person_id': 2}, save: (rows) async => saved = rows),
+      child: const Text('go'),
+    )))));
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.event));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    final day = DateTime.now().add(const Duration(days: 7));
+    expect(saved!.single['due_on'], isoDate(day));
+    expect(saved!.single['kind'], 'issue');
+  });
+
   test('thumbnail path follows the photo path', () {
     expect(thumbPath('items/3/1-ab.jpg'), 'items/3/1-ab.thumb.jpg');
   });

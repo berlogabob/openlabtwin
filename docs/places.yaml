@@ -73,3 +73,22 @@ cabinets:
     tier: fast
     doors: [L, R]
     note: 2 doors, each with its own lock and key; open shelves too
+
+# Format of shelves and cells (an example only, not a real cabinet). Any entry, a place or a cabinet, may also set
+# type (zone, room, cabinet, door, rack, shelf, cell, box), structural (true: takes no stock) and sort (its order
+# inside its parent). The seed only creates places: it never changes one that exists.
+#
+#  - code: CAB
+#    name: Example cabinet
+#    parent: STORE
+#    type: cabinet
+#    structural: true
+#    sort: 1
+#    doors: [L, R]
+#    shelves:                       # or a number, for that many shelves behind each door: CAB-L-S1, CAB-L-S2
+#      - code: L-S1                 # CAB-L-S1, behind the left door; without doors, S1 (CAB-S1)
+#        name: Example shelf        # optional
+#        sort: 1
+#        cells: [3, 2]              # columns, rows: CAB-L-S1-A1 to CAB-L-S1-C2, as Add cells makes them
+#      - code: R-S1
+#        type: box

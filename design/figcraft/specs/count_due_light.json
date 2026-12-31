@@ -1,0 +1,40 @@
+{
+ "name": "Count due · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/storage_tools.dart PlacesDuePage",
+ "slot": 66,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Count due",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "R15-L-S1 · Shelf 1",
+   "sub": "never counted",
+   "trail": [
+    "chevron_right"
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "R15-L · Rack 1",
+   "sub": "due Fri 4 Jan 2030 · 4 days late",
+   "trail": [
+    "chevron_right"
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ]
+}
