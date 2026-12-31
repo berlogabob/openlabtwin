@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:office/alerts.dart';
 import 'package:office/archive_screen.dart';
 import 'package:office/data.dart';
 import 'package:office/item_page.dart';
+import 'package:office/loan_history.dart';
 import 'package:office/logic.dart';
 import 'package:office/movements_report_screen.dart';
 import 'package:office/places.dart';
@@ -176,6 +178,27 @@ CollectionPage fakeCollection() => CollectionPage(
   loader: () async => [
     {'id': 1, 'item_id': 3, 'item_text': 'camera', 'qty': 2, 'out_on': '2019-03-01', 'course': 'Project Factory', 'person_id': 2},
     {'id': 2, 'item_id': null, 'item_text': 'HDMI cable', 'qty': 1, 'out_on': '2021-05-20', 'course': null, 'person_id': null},
+  ],
+);
+
+/// One of each level.
+AlertsPage fakeAlerts() => AlertsPage(
+  onOpen: (_) {},
+  loader: () async => [
+    {'key': 'requests:waiting', 'area': 'requests', 'level': 'info', 'title': 'Requests wait for an answer', 'since': at(10), 'n': 3},
+    {'key': 'wall:screens', 'area': 'wall', 'level': 'warning', 'title': 'Wall screens are off', 'detail': 'B3, C1', 'n': 2},
+    {'key': 'node:silent', 'area': 'node', 'level': 'urgent', 'title': 'The lab computer does not answer', 'detail': 'TV, publishing and backups have stopped', 'since': at(9), 'n': 1},
+  ],
+);
+
+/// A camera lent now and on a paper form.
+LoanHistoryPage fakeLoans() => LoanHistoryPage(
+  refs: _cameraRefs(),
+  title: 'Camera',
+  itemId: 3,
+  loader: () async => [
+    {'source': 'live', 'item_id': 3, 'person_id': 2, 'qty': 1, 'out_on': '2030-01-08', 'course': 'Project Factory'},
+    {'source': 'archive', 'item_id': 3, 'person_id': null, 'qty': 2, 'out_on': '2019-03-01', 'back_on': '2019-03-08', 'item_text': 'camera'},
   ],
 );
 

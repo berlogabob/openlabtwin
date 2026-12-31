@@ -4,6 +4,26 @@ import 'package:office/data.dart';
 import 'package:office/logic.dart';
 
 void main() {
+  test('alerts: urgent first, a number only when there are several, open requests are not a fault', () {
+    final rows = [
+      {'level': 'info', 'title': 'Requests wait for an answer', 'n': 3},
+      {'level': 'warning', 'title': 'Kits are late', 'n': 1, 'detail': null, 'since': null},
+      {'level': 'urgent', 'title': 'The lab computer does not answer', 'n': 1},
+    ];
+    expect([for (final r in sortAlerts(rows)) alertTitle(r)], ['The lab computer does not answer', 'Kits are late', 'Requests wait for an answer (3)']);
+    expect(alertCount(rows), 2);
+    expect(alertLine(rows[1]), '');
+  });
+
+  test('loans: a live one without a return is still out, a paper form may just not say', () {
+    final now = DateTime(2026, 12, 31);
+    expect(loanLine({'source': 'live', 'out_on': '2026-12-01'}, now: now), 'Tue 1 Dec (still out)');
+    expect(loanLine({'source': 'archive', 'out_on': '2019-03-01'}, now: now), 'Fri 1 Mar 2019 · paper form');
+    expect(loanLine({'source': 'archive', 'out_on': null, 'course': 'A'}, now: now), 'No date · A · paper form');
+    expect(loanTotals([]), 'Never lent.');
+    expect(loanTotals([{'qty': 1}]), '1 loan, 1 unit');
+  });
+
   test('countByStatus counts new, approved and archived, zero when absent', () {
     expect(countByStatus([{'status': 'new'}, {'status': 'approved'}, {'status': 'new'}]), {'new': 2, 'approved': 1, 'archived': 0});
     expect(countByStatus([]), {'new': 0, 'approved': 0, 'archived': 0});
@@ -13,14 +33,6 @@ void main() {
     expect(dayLabel(DateTime(2027, 1, 8), now: DateTime(2027, 3)), 'Fri 8 Jan');
     expect(dayLabel(DateTime(2030, 1, 8), now: DateTime(2027, 3)), 'Tue 8 Jan 2030');
   });
-  test('gone items have no stock and no loan', () {
-    final stock = [{'item_id': 1, 'qty': 0}, {'item_id': 2, 'qty': 1}];
-    final loans = [{'item_id': 1, 'qty': 1}];
-    expect(isGone(1, stock, loans), isFalse);
-    expect(isGone(2, stock, loans), isFalse);
-    expect(isGone(3, stock, loans), isTrue);
-  });
-
   test('archive person matching prefers student number, then trimmed case-insensitive name', () {
     final people = [
       {'id': 1, 'name': 'Ana Silva', 'student_number': 'A-1'},

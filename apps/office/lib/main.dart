@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'alerts.dart';
 import 'bookings.dart';
 import 'data.dart';
 import 'places.dart';
@@ -10,6 +11,7 @@ import 'scan_screen.dart';
 import 'storage_home.dart';
 import 'hours.dart';
 import 'ideas_screen.dart';
+import 'logic.dart' show alertCount;
 import 'tv_screen.dart';
 import 'wall_screen.dart';
 import 'ui.dart';
@@ -73,7 +75,7 @@ class OfficeApp extends StatelessWidget {
           ? PlaceLinkPage(code: Uri.base.queryParameters['place']!)
           : Uri.base.queryParameters['asset'] != null
           ? AssetLinkPage(tag: Uri.base.queryParameters['asset']!)
-          : const OfficeHome(),
+          : OfficeHome(open: Uri.base.queryParameters['open']),
     ),
   );
 }
@@ -99,11 +101,11 @@ class _LoginPageState extends State<LoginPage> {
       await db.auth.signInWithOtp(
         email: email.text.trim().toLowerCase(),
         shouldCreateUser: false, // staff accounts are created by an admin; nobody signs up here
-        // Keep a scanned place or asset link through sign-in.
+        // Keep a scanned place or asset link, and a tapped alert, through sign-in.
         emailRedirectTo: Uri.base
             .replace(
               queryParameters: {
-                for (final key in ['place', 'asset'])
+                for (final key in ['place', 'asset', 'open'])
                   if (Uri.base.queryParameters[key] != null)
                     key: Uri.base.queryParameters[key]!,
               },
@@ -170,8 +172,9 @@ class _LoginPageState extends State<LoginPage> {
 }
 
 class OfficeHome extends StatefulWidget {
-  const OfficeHome({super.key, this.refs});
+  const OfficeHome({super.key, this.refs, this.open});
   final Refs? refs; // for tests; loaded when null
+  final String? open; // the area of an alert (office/?open=wall): the page to start on
   @override
   State<OfficeHome> createState() => _OfficeHomeState();
 }
@@ -179,6 +182,54 @@ class OfficeHome extends StatefulWidget {
 class _OfficeHomeState extends State<OfficeHome> {
   late final Future<Refs> refs = widget.refs == null ? loadRefs() : Future.value(widget.refs);
   int selected = 0;
+  bool wall = false; // Screens starts on the Video wall
+  int alerts = 0;
+  DateTime? checked;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.open == 'node') {
+      WidgetsBinding.instance.addPostFrameCallback((_) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AlertsPage(onOpen: _fromAlerts))));
+    } else if (widget.open != null) {
+      _go(widget.open!);
+    }
+    _check();
+  }
+
+  void _go(String area) {
+    selected = switch (area) { 'storage' => 1, 'tv' || 'wall' => 3, _ => 0 };
+    wall = area == 'wall';
+  }
+
+  void _fromAlerts(String area) {
+    Navigator.popUntil(context, (route) => route.isFirst);
+    setState(() => _go(area));
+  }
+
+  /// The number on the More tab: one small request, at most every 5 minutes and only when staff change tabs (decision 0065).
+  Future<void> _check() async {
+    if (checked != null && DateTime.now().difference(checked!) < const Duration(minutes: 5)) return;
+    checked = DateTime.now();
+    try {
+      final n = alertCount(await alertRows());
+      if (mounted) setState(() => alerts = n);
+    } catch (_) {
+      // the Alerts page says what is wrong; the tabs work without the number
+    }
+  }
+
+  void _select(int v) {
+    setState(() {
+      selected = v;
+      wall = false;
+    });
+    _check();
+  }
+
+  Widget _icon(IconData icon, String label) =>
+      Badge(isLabelVisible: label == 'More' && alerts > 0, label: Text('$alerts'), child: Icon(icon));
+
   @override
   Widget build(BuildContext context) => FutureBuilder<Refs>(
     future: refs,
@@ -199,8 +250,8 @@ class _OfficeHomeState extends State<OfficeHome> {
             BookingsPage(refs: r),
             StorageHome(refs: r),
             selected == 2 ? const IdeasScreen() : const SizedBox.shrink(),
-            selected == 3 ? const ScreensPage() : const SizedBox.shrink(),
-            MorePage(refs: r),
+            selected == 3 ? ScreensPage(key: ValueKey(wall), wall: wall) : const SizedBox.shrink(),
+            MorePage(refs: r, alerts: alerts, onOpen: _fromAlerts),
           ],
       );
       return Scaffold(
@@ -209,16 +260,16 @@ class _OfficeHomeState extends State<OfficeHome> {
             : Row(children: [
                 NavigationRail(
                   selectedIndex: selected,
-                  onDestinationSelected: (v) => setState(() => selected = v),
+                  onDestinationSelected: _select,
                   labelType: NavigationRailLabelType.all,
-                  destinations: [for (final (icon, label) in _tabs) NavigationRailDestination(icon: Icon(icon), label: Text(label))],
+                  destinations: [for (final (icon, label) in _tabs) NavigationRailDestination(icon: _icon(icon, label), label: Text(label))],
                 ),
                 Expanded(child: pages),
               ]),
         bottomNavigationBar: wide ? null : NavigationBar(
           selectedIndex: selected,
-          onDestinationSelected: (v) => setState(() => selected = v),
-          destinations: [for (final (icon, label) in _tabs) NavigationDestination(icon: Icon(icon), label: label)],
+          onDestinationSelected: _select,
+          destinations: [for (final (icon, label) in _tabs) NavigationDestination(icon: _icon(icon, label), label: label)],
         ),
       );
     },
@@ -236,11 +287,13 @@ const _tabs = [
 /// The lab's screens as one part: the TV and the video wall side by side, one tap apart. Only the one in front is
 /// built, so only that one asks the database.
 class ScreensPage extends StatelessWidget {
-  const ScreensPage({super.key});
+  const ScreensPage({super.key, this.wall = false});
+  final bool wall; // start on the Video wall
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
         length: 2,
+        initialIndex: wall ? 1 : 0,
         child: Scaffold(
           appBar: AppBar(
             title: const Text('Screens'),
@@ -255,8 +308,10 @@ class ScreensPage extends StatelessWidget {
 }
 
 class MorePage extends StatelessWidget {
-  const MorePage({super.key, required this.refs});
+  const MorePage({super.key, required this.refs, this.alerts = 0, this.onOpen});
   final Refs refs;
+  final int alerts;
+  final void Function(String area)? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -265,6 +320,12 @@ class MorePage extends StatelessWidget {
       appBar: AppBar(title: const Text('More')),
       body: PageBody(child: ListView(
         children: [
+          ListTile(
+            leading: const Icon(Icons.notifications_outlined),
+            title: const Text('Alerts'),
+            subtitle: Text(alerts == 0 ? 'What needs a look' : '$alerts need a look'),
+            onTap: () => open(AlertsPage(onOpen: onOpen)),
+          ),
           ListTile(leading: const Icon(Icons.schedule), title: const Text('Consultation hours'), onTap: () => open(HoursPage(refs: refs))),
           const Divider(),
           ListTile(leading: const Icon(Icons.logout), title: const Text('Sign out'), onTap: () => db.auth.signOut()),

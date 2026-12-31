@@ -1,12 +1,15 @@
-"""Export approved data to the public schedule JSON.
+"""Export approved data to the public schedule JSON (and, when switched on, the paper archive's totals).
 
 Usage: SUPABASE_URL=... SUPABASE_SERVICE_KEY=... uv run python scripts/export.py [out_dir]
+PUBLIC_ARCHIVE_TOTALS=1 also writes data/archive.json; without it the file is not written and an existing one is removed.
 
 Runs with the service key, which bypasses RLS: the explicit column lists and KEYS allowlist are what keep
 emails, purposes, equipment lists and stock out of the public site.
 """
 import json
+import os
 import sys
+from collections import Counter
 from datetime import datetime, time, timedelta
 from pathlib import Path
 
@@ -24,6 +27,12 @@ KEYS = frozenset({"date", "start", "end", "course", "groups", "teachers", "type"
 LESSON_COLS = "date,start_time,end_time,course,groups,teachers,type,rooms,programmes,degrees"
 ACTIVITY_COLS = ("id,title,layer,kind,place_ids,location_text,starts_at,ends_at,rrule,exdates,status,"
                  "requester_display,owner_staff_id,organization_id,public_note")
+# The paper archive: totals only. No person, course, sheet or written text is even selected.
+ARCHIVE_COLS = "item_id,qty,out_on"
+ARCHIVE_KEYS = frozenset({"loans", "units", "first_year", "last_year", "items", "years"})
+ARCHIVE_ROW_KEYS = {"items": frozenset({"name", "loans"}), "years": frozenset({"year", "loans"})}
+ARCHIVE_MIN = 5  # an item lent fewer times than this is left out: a rare loan can point at one person
+ARCHIVE_TOP = 20
 
 
 def lesson_record(r):
@@ -64,6 +73,45 @@ def assert_whitelist(records):
     for r in records:
         stray = set(r) - KEYS
         assert not stray, f"record {r.get('course')!r} {r.get('date')} has forbidden keys: {sorted(stray)}"
+
+
+def archive_totals(lines, items):
+    """Public totals of the checked loan lines. Items are named from the catalogue; a line matching none only adds to totals."""
+    names = {i["id"]: i["name"] for i in items}
+    per_item = Counter(r["item_id"] for r in lines if r["item_id"] in names)
+    top = sorted(((names[i], n) for i, n in per_item.items() if n >= ARCHIVE_MIN), key=lambda x: (-x[1], x[0]))
+    per_year = Counter(int(r["out_on"][:4]) for r in lines if r["out_on"])
+    units = sum(r["qty"] for r in lines)
+    data = {"loans": len(lines), "units": int(units) if units == int(units) else units,
+            "first_year": min(per_year, default=None), "last_year": max(per_year, default=None),
+            "items": [{"name": name, "loans": n} for name, n in top[:ARCHIVE_TOP]],
+            "years": [{"year": y, "loans": n} for y, n in sorted(per_year.items())]}
+    assert_archive(data)
+    return data
+
+
+def assert_archive(data):
+    stray = set(data) - ARCHIVE_KEYS
+    assert not stray, f"archive totals have forbidden keys: {sorted(stray)}"
+    for part, keys in ARCHIVE_ROW_KEYS.items():
+        for r in data[part]:
+            stray = set(r) - keys
+            assert not stray, f"archive {part} have forbidden keys: {sorted(stray)}"
+    assert all(r["loans"] >= ARCHIVE_MIN for r in data["items"]), "an item with too few loans would be published"
+
+
+def write_archive(db, out_dir):
+    """data/archive.json when PUBLIC_ARCHIVE_TOTALS is "1" and there are checked loans; otherwise there is no file."""
+    path = out_dir / "data/archive.json"
+    lines = []
+    if os.environ.get("PUBLIC_ARCHIVE_TOTALS") == "1":
+        lines = select(db, "archive_lines", {"select": ARCHIVE_COLS, "order": "id"})  # checked sheets only
+    if not lines:
+        path.unlink(missing_ok=True)
+        return
+    items = select(db, "items", {"select": "id,name", "order": "id"})
+    path.write_text(json.dumps(archive_totals(lines, items), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"Exported the totals of {len(lines)} archive loans to {path}")
 
 
 def private_kit(a):
@@ -114,6 +162,7 @@ def main():
     (out_dir / "data/all.json").write_text(render(records), encoding="utf-8")
     (out_dir / "calendar/lab.ics").write_text(render_ics(lab_items(records, lab_rooms), ICS_STAMP), encoding="utf-8",
                                               newline="")
+    write_archive(db, out_dir)
     print(f"Exported {len(records)} records "
           f"({sum(r['layer'] == 'lesson' for r in records)} lessons) to {out_dir / 'data/all.json'} and lab.ics")
 

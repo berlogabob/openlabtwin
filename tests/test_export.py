@@ -1,6 +1,8 @@
 """Run: uv run python tests/test_export.py"""
 import json
+import os
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -63,4 +65,54 @@ ics = export.render_ics(export.lab_items(out, {"Lab. e Estudo de Jogos - Tech La
 assert ics.count("BEGIN:VEVENT") == 2 and "SUMMARY:Club meeting" in ics, ics
 assert "Game Frameworks" not in ics and "Open day" not in ics, "only lab-room records"
 assert ics.startswith("BEGIN:VCALENDAR\r\n") and "\n" not in ics.replace("\r\n", "")
+# the paper archive's totals: off by default, totals only
+items = [{"id": 1, "name": "Camera"}, {"id": 2, "name": "Tripod"}, {"id": 3, "name": "Rare thing"}]
+line = {"item_id": 1, "qty": 2.0, "out_on": "2023-03-01", "person_id": 9, "item_text": "cam, for student 0000"}
+lines = ([line] * 6 + [line | {"item_id": 2, "out_on": "2024-05-02"}] * 5 + [line | {"item_id": 3}] * 4
+         + [line | {"item_id": None, "qty": 1.0, "out_on": None}])
+totals = export.archive_totals(lines, items)
+assert totals == {"loans": 16, "units": 31, "first_year": 2023, "last_year": 2024,
+                  "items": [{"name": "Camera", "loans": 6}, {"name": "Tripod", "loans": 5}],
+                  "years": [{"year": 2023, "loans": 10}, {"year": 2024, "loans": 5}]}, totals
+assert "student" not in json.dumps(totals) and "Rare" not in json.dumps(totals)
+many = [{"id": n, "name": f"Item {n:02}"} for n in range(25)]
+assert len(export.archive_totals([line | {"item_id": n} for n in range(25)] * 5, many)["items"]) == 20
+for bad in (totals | {"people": 1}, totals | {"items": [{"name": "Camera", "loans": 6, "person_id": 9}]},
+            totals | {"items": [{"name": "Rare thing", "loans": 4}]}):
+    try:
+        export.assert_archive(bad)
+    except AssertionError:
+        pass
+    else:
+        raise SystemExit(f"archive assertion let {bad} through")
+
+asked = []
+
+
+def fake_select(db, table, params):
+    asked.append((table, params["select"]))
+    return {"archive_lines": lines, "items": items}[table]
+
+
+export.select = fake_select
+with tempfile.TemporaryDirectory() as tmp:
+    out_dir = Path(tmp)
+    (out_dir / "data").mkdir()
+    path = out_dir / "data/archive.json"
+    for switch in (None, "", "0", "true"):
+        os.environ.pop("PUBLIC_ARCHIVE_TOTALS", None)
+        if switch is not None:
+            os.environ["PUBLIC_ARCHIVE_TOTALS"] = switch
+        path.write_text("old")
+        export.write_archive(None, out_dir)
+        assert not path.exists() and not asked, f"switch {switch!r} must remove the file and read nothing"
+    export.write_archive(None, out_dir)
+    assert not path.exists(), "off and no file: nothing to do"
+    os.environ["PUBLIC_ARCHIVE_TOTALS"] = "1"
+    export.write_archive(None, out_dir)
+    assert json.loads(path.read_text()) == totals
+    assert asked == [("archive_lines", "item_id,qty,out_on"), ("items", "id,name")], asked
+    lines = []
+    export.write_archive(None, out_dir)
+    assert not path.exists(), "no checked loans: no file"
 print("ok")

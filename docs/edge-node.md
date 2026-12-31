@@ -77,7 +77,7 @@ Step 9 of `edge-setup.sh` installs nginx, Samba and ffmpeg, and cron runs `scrip
 
 `scripts/twin.py` runs a minute after `tv.py` (cron `1-59/5`) and writes `~/twin-out/twin.json`; nginx serves it on the lab network as `http://192.168.1.131/twin/twin.json`. The Godot twin ([olt-twin](https://github.com/berlogabob/olt-twin)) reads it.
 
-- **Content:** `generated_at`, `stamp`, `places` (code, name, parent code, kind, type, counted_at; only places with a code), `stock` (place code, item id, item name, qty), `units` (tag, item, name, place code, condition, on_loan), `loans` (item, name, qty out). No people: a unit on loan has `place` null and `on_loan` true, loans are totals per item. `assert_shape` refuses any other key.
+- **Content:** `generated_at`, `stamp`, `places` (code, name, parent code, kind, type, counted_at; only places with a code), `stock` (place code, item id, item name, qty), `units` (tag, item, name, place code, condition, on_loan), `loans` (item, name, qty out), `history` (item, name, loans and units ever lent, last day). No people: a unit on loan has `place` null and `on_loan` true, loans are totals per item. `assert_shape` refuses any other key.
 - **A place without a code** (a box with no label) is not in the file; what it holds counts for the nearest place above that has a code.
 - **Only on change:** the file carries the newest `audit_log` id; while it is the same, nothing is read and the file stays. The id comes from `tv.py`'s cache (`~/tv-out/db-rows.json`, used while under 10 minutes old), so a run with no change costs no request; a change costs 6 reads.
 - **Checks:** `cat ~/twin.log` is empty when all is well; `head -c 300 ~/twin-out/twin.json`; `curl -s localhost/twin/twin.json | head -c 200`.
@@ -94,13 +94,16 @@ The budget is under 30 MB of data sent a day ([decision 0065](decisions/0065-the
 | Loop | Interval | Requests a run | A day |
 |---|---|---|---|
 | `tv.py` | 5 min | 2 small ones (the newest `audit_log` id, 1 heartbeat); the 5 reads only when that id changed, and once an hour; 2 to 3 more when the TV folder changed | about 700 |
-| `twin.py` | 5 min | 0 (it uses `tv.py`'s change id); 6 reads when the database changed | 6 a change |
-| `publish.sh` | 30 min | not counted yet | |
-| `ideas_ai.py`, `archive_ocr.py` | hourly | not counted yet | |
+| `twin.py` | 5 min | 0 (it uses `tv.py`'s change id); 7 reads when the database changed | 7 a change |
+| `publish.sh` | 30 min | 5 (all lessons from this week on, activities, places, organizations, staff names), 0.6 MB of JSON, about 0.07 MB since `db.py` asks for gzip (2026-12-31); 1 report | 288, about 4 MB (it was near 30 MB) |
+| `ideas_ai.py` | hourly | 2, 3 with approved ideas (their vectors: about 10 KB an idea and skill before gzip) | 72, under 1 MB while there are fewer than 10 approved ideas |
+| `backup.py` and its report | nightly | 25, about 4 MB of JSON, 0.5 MB with gzip (estimate) | 0.5 MB |
+| Office, open | when staff change tabs, at most every 5 min | 1 (view `alerts`, under 2 KB) | under 0.2 MB |
+| Phone app | 15 min in the background | 1 (view `alerts`) | about 100, 0.2 MB a phone |
 | Wall server (videowall `server/app.py`) | 10 s poll, 30 s heartbeat | 1 small one a poll (the newest `audit_log` id); the table reads when it moved | 8,640 polls and 2,880 heartbeats while it runs, about 12 MB |
 | Office Wall screen, open and in front | 10 s | 2, plus 3 once a minute | 15 a minute; nothing in the background |
 
-Together about 12,500 small requests, near 13 MB a day, with the wall server running all day. The wall server asks only for the newest `audit_log` id since videowall PR 2. Not counted yet: `publish.sh`, `ideas_ai.py`, `archive_ocr.py`. Check the megabytes on Supabase's usage page once a month and correct this table.
+Together about 13,000 small requests, near 20 MB a day, with the wall server running all day. The wall server asks only for the newest `audit_log` id since videowall PR 2. The gzip sizes are an estimate from the published `all.json` (0.49 MB, 0.06 MB packed). Check the megabytes on Supabase's usage page once a month and correct this table.
 
 ## The TV computer (Raspberry Pi)
 
@@ -116,11 +119,18 @@ The lab's TV Pi is a Raspberry Pi 3 Model B (1 GB), `techlab-tv` (`techlab-tv.lo
 
 ## Backups
 
-The Supabase free plan keeps **no** backups. Every night `scripts/backup.py` saves each table as JSON to `~/openlabtwin-backups/YYYY-MM-DD/` and keeps the newest 30 days (about 4 MB a day). The folder is mode 700 and outside the repo because it holds emails. To restore, insert each file's rows back in the order of `TABLES` in `backup.py` (parents first), with the service key.
+The Supabase free plan keeps **no** backups. Every night `scripts/backup.py` saves each table as JSON to `~/openlabtwin-backups/YYYY-MM-DD/` and keeps the newest 30 days (about 4 MB a day). The folder is mode 700 and outside the repo because it holds emails. To restore, see [OPERATIONS → Keeping the project alive, and backups](OPERATIONS.md#keeping-the-project-alive-and-backups).
+
+**The copy off this computer** ([0066](decisions/0066-the-backup-copy-is-fetched-by-the-owners-mac-encrypted.md)): the owner's Mac fetches the newest folder over Tailscale every day at 12:30 (a sleeping Mac does it when it wakes), checks that every table is there, encrypts it ([age](https://age-encryption.org)) and keeps it in `~/openlabtwin-offsite`: the newest 30 days, the first copy of each month, and the photos. This computer can't reach or delete those copies.
+
+- Once, on the Mac, in a clone outside `~/Documents` (macOS keeps scheduled jobs out of that folder): `uv run python scripts/offsite.py install`. It makes the key in the Mac's keychain ("openlabtwin offsite backup") and the daily job.
+- Now: `uv run python scripts/offsite.py`. Look inside the newest copy: `uv run python scripts/offsite.py check`. Log: `~/Library/Logs/openlabtwin-offsite.log`.
+- The office shows an alert when no copy was made for 3 days.
+- The key lives only on that Mac. If the Mac is lost, its copies are lost with it and the originals here are not; if this computer is lost, the Mac has both. To put copies anywhere else, first keep the key in a password manager.
 
 ## Loan sheet archive
 
-Photos of the old A4 loan sheets go into `smb://192.168.1.131/archive` (live since 2026-09-27) (`~/archive/inbox`, same Samba user as the TV folder). Every hour `scripts/archive_ocr.py` takes new photos in (turned upright, shrunk to 2000 px, a private copy in the Supabase Storage bucket `archive`, the original moved to `~/archive/originals`, the copy kept in `~/archive/copies`) and asks the vision model on Studio (`ARCHIVE_MODEL`, default `unsloth/gemma-4-26B-A4B-it-qat-GGUF`, with thinking off) to transcribe each sheet and extract its fields. Up to 5 sheets per run; a failed one is retried after 6 hours; the log is `~/archive_ocr.log`. Staff then check each sheet in the office. To try one photo from any machine without writing anything: `set -a; . ./.env; set +a; uv run python scripts/archive_ocr.py --file photo.jpg`. iPhone photos (HEIC) are read too.
+Photos of the old A4 loan sheets go into `smb://192.168.1.131/archive` (live since 2026-09-27) (`~/archive/inbox`, same Samba user as the TV folder). The former hourly job is removed by the next `edge-setup.sh` run (decision 0055). For historical manual use, `scripts/archive_ocr.py` takes new photos in (turned upright, shrunk to 2000 px, a private copy in the Supabase Storage bucket `archive`, the original moved to `~/archive/originals`, the copy kept in `~/archive/copies`) and asks the vision model on Studio (`ARCHIVE_MODEL`, default `unsloth/gemma-4-26B-A4B-it-qat-GGUF`, with thinking off) to transcribe each sheet and extract its fields. Up to 5 sheets per run; a failed one is retried after 6 hours; the log is `~/archive_ocr.log`. Staff then check each sheet in the office. To try one photo from any machine without writing anything: `set -a; . ./.env; set +a; uv run python scripts/archive_ocr.py --file photo.jpg`. iPhone photos (HEIC) are read too.
 
 ## Mirror
 
@@ -128,7 +138,7 @@ A read-only copy of the database in local Postgres 17 (Debian's `postgresql`, li
 
 At 04:00, `scripts/storage_snapshot.py` reads aggregate source rows over HTTPS and appends one counts-only JSON record to `~/storage_metrics.jsonl`. The `loans` metric covers tagged units and pairs each issue with the next return for that asset; movement channels map `tylog:*` to `tylog`, `stocktake` and unprefixed office form notes to `office`, and other note prefixes to themselves. Errors go to `~/storage_metrics.log`.
 
-Query it on the node with `psql openlabtwin`, for example `select * from stock` or `select code, name from places order by code`. Nothing writes to it except the nightly load, so any change made there is gone the next morning. It is also the tested restore: if the mirror loads, the backup is whole.
+Query it on the node with `psql openlabtwin`, for example `select * from stock` or `select code, name from places order by code`. Nothing writes to it except the nightly load, so any change made there is gone the next morning. It also shows that the backup can be read; the restore itself is tested in CI (`tests/restore_roundtrip.py`).
 
 ## What it does
 
@@ -145,3 +155,5 @@ Query it on the node with `psql openlabtwin`, for example `select * from stock` 
 - **Idea AI server:** `set -a; . ./.env; set +a; uv run python scripts/ideas_ai.py --check` runs one chat and one embedding against the configured servers (Studio for chat, the node's Ollama for embeddings) and writes nothing.
 - Approve a test booking in the office: within about 35 minutes it's on the schedule. Then cancel it.
 - If the node dies, publish by hand (Actions → Sync and deploy → Run workflow) until it's back.
+
+Log files are rotated daily with seven retained rotations after the next setup run; see [OPERATIONS](OPERATIONS.md#timetable-guard-memory-and-local-setup).

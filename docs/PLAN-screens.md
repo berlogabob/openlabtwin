@@ -82,7 +82,7 @@ Layout: originals stay in `~/tv-media` (Samba share, flat, never auto-deleted). 
 | [ ] 4.2 | **C** | Book me: don't overwrite an existing person's name with the number | migration + pgTAP | `sqltest.py` |
 | [ ] 4.3 | **C** | Rate limit on public forms: pick per-IP at the edge or Turnstile (spec first) | spec | review |
 | [ ] 4.4 | olt | Off-node backup: `scripts/backup_offsite.sh` copies the newest folder to the Mac over Tailscale, cron line in `edge-setup.sh` | script, `edge-setup.sh`, `docs/edge-node.md` | dry run |
-| [ ] 4.5 | olt | `tv.log` rotation (logrotate file in `edge-setup.sh`) | `scripts/edge-setup.sh` | by hand |
+| [x] 4.5 | olt | node log rotation (logrotate file in `edge-setup.sh`; installed on next setup run) | `scripts/edge-setup.sh` | by hand |
 | [ ] 4.6 | olt | Public forms: `autocomplete` and `required` attributes | `apps/site/lib/pages/*.dart` | `dart test` + e2e |
 | [ ] 4.7 | olt | Docs: Book me has no identity check (staff confirm) | `docs/ARCHITECTURE.md` | read once |
 

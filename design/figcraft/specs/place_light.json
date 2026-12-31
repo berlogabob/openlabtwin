@@ -170,6 +170,21 @@
     "s8",
     "s16"
    ]
+  },
+  {
+   "t": "tile",
+   "title": "Loan history",
+   "sub": "What was lent from here, and from the places inside",
+   "trail": [
+    {
+     "t": "icon",
+     "v": "chevron_right"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
   }
  ]
 }

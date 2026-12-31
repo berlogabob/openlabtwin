@@ -33,7 +33,7 @@ EVENT_DAYS = 14
 SLIDE_KEYS = {"kind", "title", "body", "seconds", "src", "video", "w", "h", "when", "place", "length", "full", "renditions",
               "from", "to", "takeover", "every", "tag", "cat"}
 CATS = {"Exposição", "Sessão orientada", "Game Jam", "Showcase", "Talks", "Workshops", "Sessão de Filmes", "Desafio", "Masterclass"}
-WEEK = "Semana 8"  # public_note prefix that marks the week's events (scripts/semana8.py): tagged, today only, first
+WEEK = "Semana 8"  # public_note prefix that marks the week's events: tagged, today only, first
 
 
 def exif_orientation(path):

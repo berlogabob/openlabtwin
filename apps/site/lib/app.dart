@@ -1,6 +1,7 @@
 import 'package:jaspr/jaspr.dart';
 import 'package:jaspr_router/jaspr_router.dart';
 
+import 'pages/archive_page.dart';
 import 'pages/book_page.dart';
 import 'pages/idea_status_page.dart';
 import 'pages/ideas_page.dart';
@@ -16,6 +17,7 @@ class App extends StatelessComponent {
   @override
   Component build(BuildContext context) => Router(routes: [
         Route(path: '/', title: 'IADE Schedule', builder: (context, state) => const SchedulePage()),
+        Route(path: '/archive', title: 'Loan archive · IADE Lab', builder: (context, state) => const ArchivePage()),
         Route(path: '/book', title: 'Book a consultation · IADE Lab', builder: (context, state) => const BookPage()),
         Route(path: '/book/status', title: 'Your consultation · IADE Lab', builder: (context, state) => const StatusPage()),
         Route(path: '/ideas', title: 'Share an idea · IADE Lab', builder: (context, state) => const IdeasPage()),
