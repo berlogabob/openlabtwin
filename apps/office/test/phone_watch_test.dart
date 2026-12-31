@@ -182,6 +182,28 @@ void main() {
     expect(await lastChecked(), isNull);
   });
 
+  test('no rows for someone who is not staff is a failure', () async {
+    final defaultFetch = fetchRows, defaultStaff = isStaff;
+    addTearDown(() {
+      fetchRows = defaultFetch;
+      isStaff = defaultStaff;
+    });
+    loadRows = defaultLoader;
+    signedIn = () => true;
+    fetchRows = () async => [];
+    isStaff = () async => false;
+    await expectLater(checkAlerts(notify: true), throwsA(isA<CheckFailed>()));
+    expect(await lastChecked(), isNull);
+    isStaff = () async => true;
+    expect(await checkAlerts(notify: true), isEmpty);
+  });
+
+  test('an error that repeats on every run is told once', () {
+    final again = Alert.fromRow(row(key: 'tv:error', n: 1, since: '2026-01-01T10:15:00Z'));
+    expect(newAlerts([again], {'tv:error': '1|2026-01-01T10:00:00Z'}), isEmpty);
+    expect(newAlerts([again], {}), [again]);
+  });
+
   test('no network says so in plain words', () async {
     loadRows = () async => throw TimeoutException('Test');
     await expectLater(checkAlerts(), throwsA(isA<CheckFailed>()));

@@ -182,8 +182,10 @@ Edit `design/tokens/tokens.json`, then `python3 scripts/design_tokens.py` writes
 A small Android app for staff: alerts, four numbers, links into the web office ([0069](decisions/0069-the-phone-app-checks-by-itself-no-push-service.md)). It lives in `apps/office` as a second start file, `lib/phone_app.dart`; `lib/phone_home.dart` is its screen, `lib/phone_watch.dart` the background check and the notifications. The web build does not contain it.
 
 - **Build** (on a computer with the Android SDK; the two values are the public ones CI uses): `cd apps/office && flutter build apk --release -t lib/phone_app.dart --dart-define=SUPABASE_URL=$(gh variable get SUPABASE_URL) --dart-define=SUPABASE_ANON_KEY=$(gh variable get SUPABASE_ANON_KEY)`. Build it on the same computer each time: Android updates an app only when it is signed with the same key.
+- **Signing key:** `android/key.properties` (never in git) names the keystore; without it the build uses the test key.
 - **Sign-in:** the mailed link returns to `org.openlabtwin.phone://login`. Without that address in Supabase Auth's redirect list the link opens the web office instead.
-- **Alerts** come from the staff view `alerts`. A new alert is a new key, a changed start, or a higher count.
+- **Alerts** come from the staff view `alerts`. A new alert is a new key, a changed start, or a higher count; an error that repeats on every run is told once.
+- **Google code:** the office's QR scanner brings ML Kit into the app. The manifest removes the parts that start by themselves and send statistics; the app has no camera permission.
 - **No notifications for hours:** Android delays the checks of an app that is seldom opened. In the phone's settings, set the battery use of Lab phone to unrestricted; the app shows when it last checked.
 
 ## Network

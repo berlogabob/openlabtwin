@@ -61,7 +61,7 @@ void main() {
     fail = true;
     await tester.fling(find.text('Needs attention'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
-    expect(find.text('Could not check: no connection'), findsOneWidget);
+    expect(find.text('no connection'), findsOneWidget);
     expect(find.text('Wall screens are off'), findsOneWidget);
     expect(find.text('Nothing needs you now'), findsNothing);
   });

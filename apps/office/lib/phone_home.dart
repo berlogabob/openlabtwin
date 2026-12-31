@@ -92,7 +92,7 @@ class _PhoneHomeState extends State<PhoneHome> with WidgetsBindingObserver {
     try {
       found = await widget.alerts();
     } on CheckFailed catch (e) {
-      wrong = e.notSwitchedOn ? 'Alerts are not switched on yet' : 'Could not check: ${e.message}';
+      wrong = e.message;
     } catch (e) {
       wrong = 'Could not check: $e';
     }
@@ -208,7 +208,7 @@ class _AlertRow extends StatelessWidget {
       _ => (Icons.info, Tone.info),
     };
     // the same words as the office's Alerts page
-    final row = {'title': alert.title, 'detail': alert.detail, 'since': alert.since?.toIso8601String(), 'n': alert.n};
+    final row = {'title': alert.title, 'detail': alert.detail, 'since': alert.since, 'n': alert.n};
     final below = alertLine(row);
     return ListTile(
       leading: Icon(icon, color: toneColor(context, tone)),

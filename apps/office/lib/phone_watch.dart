@@ -1,3 +1,4 @@
+// The phone app's background check and its notifications (docs/decisions/0069).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:isolate';
@@ -50,9 +51,10 @@ bool _isNew(Alert a, String? stamp) {
   if (split < 0) return true;
   final n = int.tryParse(stamp.substring(0, split));
   // Fewer cases also move `since` (the oldest one was solved): better, not new.
+  // An error's `since` is its last failed run (tv.py, the wall server), so it moves while the same error lasts.
   return n == null ||
       a.n > n ||
-      a.n == n && stamp.substring(split + 1) != (a.since ?? '');
+      a.n == n && !a.key.endsWith(':error') && stamp.substring(split + 1) != (a.since ?? '');
 }
 
 class CheckFailed implements Exception {
@@ -70,11 +72,16 @@ bool Function() signedIn = () => db.auth.currentSession != null;
 Future<List<Map<String, dynamic>>> Function() fetchRows = () =>
     db.from('alerts').select('key,area,level,title,detail,since,n');
 
+@visibleForTesting
+Future<bool> Function() isStaff = () async => await db.rpc('is_staff') == true;
+
 Future<List<Map<String, dynamic>>> _loadRows() async {
   if (!signedIn()) throw CheckFailed('Not signed in.');
   final rows = await fetchRows();
   // A sign-out during the query sends it as a visitor: no rows, but not "nothing wrong".
   if (!signedIn()) throw CheckFailed('Not signed in.');
+  // The database answers anyone who is not staff with no rows, which must not read as "nothing wrong".
+  if (rows.isEmpty && !await isStaff()) throw CheckFailed('This account is not lab staff.');
   return rows;
 }
 
