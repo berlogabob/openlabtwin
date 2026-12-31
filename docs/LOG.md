@@ -2,6 +2,10 @@
 
 Git is the source of truth. Entries cover work committed in openlabtwin and videowall; decision links point to the records.
 
+## 2026-12-31 (Thursday)
+
+- Phone app for staff ([0069](decisions/0069-the-phone-app-checks-by-itself-no-push-service.md)): one screen with the alerts, four numbers and links into the web office; the phone checks every 15 minutes and notifies, with no push service.
+
 ## 2026-12-26 (Saturday)
 
 - `scripts/export_tylog.py` writes the catalogue notes with the Typst helper the vault names (`_system/settings/helper.json`): `anthorum` in a converted vault, `tylog` only in one from before Anthorum 0.49.1. Before, it always wrote the old name and would have turned converted notes back. Test: both names, a rewrite of old notes, an unknown name refused, and the notes compile with Typst.

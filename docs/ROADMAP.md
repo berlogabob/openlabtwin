@@ -52,6 +52,10 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 | OLT.48 | The page picture of a scan by a lab-network link from the machine that holds the vault; no picture in Supabase or GitHub. |
 | OLT.49 | Public totals from the archive (a page or a TV slide), behind a switch, off by default. |
 
+## Next: the phone app
+
+Built ([0069](decisions/0069-the-phone-app-checks-by-itself-no-push-service.md)): alerts, numbers, background check. Left: a week on a real phone (how late do notifications arrive?), and only if that is too slow, ntfy on a server the phone reaches from outside.
+
 ## Next: lab loans in natural language
 
 Tracker: [PLAN-loans.md](PLAN-loans.md): addressed storage cells (now OLT.30), PS4 pairing key and import, staff guide, and the catalogue export that feeds TyLog.

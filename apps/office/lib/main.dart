@@ -1,4 +1,5 @@
 // Lab office: staff sign in with an email link, then log, approve and equip bookings.
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -100,7 +101,7 @@ class _LoginPageState extends State<LoginPage> {
         email: email.text.trim().toLowerCase(),
         shouldCreateUser: false, // staff accounts are created by an admin; nobody signs up here
         // Keep a scanned place or asset link through sign-in.
-        emailRedirectTo: Uri.base
+        emailRedirectTo: !kIsWeb ? 'org.openlabtwin.phone://login' : Uri.base
             .replace(
               queryParameters: {
                 for (final key in ['place', 'asset'])
@@ -114,7 +115,7 @@ class _LoginPageState extends State<LoginPage> {
       );
       setState(
         () => message =
-            'Check your inbox: the link signs you in on this browser.',
+            'Check your inbox: the link signs you in on this ${kIsWeb ? 'browser' : 'phone'}.',
       );
     } on AuthException catch (e) {
       setState(() {

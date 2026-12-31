@@ -6,6 +6,14 @@ For lab technicians. Everything here happens in the back office: https://berloga
 
 Type your staff email and press **Send sign-in link**. Open the link from the email in the same browser. If your email isn't a staff account, ask an admin ([Operations → Staff accounts](OPERATIONS.md#staff-accounts)).
 
+## The lab on your phone (Android)
+
+**Lab phone** is a small app next to the office: what needs attention now on top, then four numbers (requests waiting, bookings today, items on loan, late returns). Tap a line or a number to open that part of the office in the browser.
+
+- Sign in with your staff email, then open the link from the email on the same phone.
+- Allow notifications when it asks. The phone checks every 15 minutes, also when the app is closed; a phone that lies unused can be later. **Last checked** says when it last looked.
+- If notifications come hours late, set the app's battery use to unrestricted in the phone's settings.
+
 ## A request arrives by email
 
 1. **New booking.**

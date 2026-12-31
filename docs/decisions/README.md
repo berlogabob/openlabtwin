@@ -61,3 +61,4 @@ Dates are decision dates; records are numbered chronologically. Reversals add a 
 | [0063](0063-storage-first-twin-as-a-view.md) | 2026-12-25 | Storage first, twin as a view: one record, five faces | accepted |
 | [0064](0064-buttons-are-ink-red-is-for-the-brand-and-errors.md) | 2026-12-25 | Buttons are ink; red is for the brand and for errors | accepted |
 | [0065](0065-the-supabase-budget-is-data-sent-not-a-request-count.md) | 2026-12-25 | The Supabase budget is data sent, not a request count | accepted |
+| [0069](0069-the-phone-app-checks-by-itself-no-push-service.md) | 2026-12-31 | The phone app checks by itself; no push service | accepted |

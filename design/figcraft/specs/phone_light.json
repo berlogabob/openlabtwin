@@ -1,0 +1,223 @@
+{
+ "name": "Phone app · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/phone_home.dart PhoneHome",
+ "slot": 62,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Lab",
+   "actions": [
+    "more_vert"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "t": "section",
+   "v": "Needs attention"
+  },
+  {
+   "t": "tile",
+   "title": "Wall screen B3 is off",
+   "lead": "error",
+   "leadColor": "error",
+   "trail": [
+    {
+     "t": "icon",
+     "v": "chevron_right",
+     "color": "onSurfaceVariant"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "2 kits are late",
+   "lead": "warning_amber",
+   "leadColor": "warning",
+   "trail": [
+    {
+     "t": "icon",
+     "v": "chevron_right",
+     "color": "onSurfaceVariant"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "sub": "Oldest due 4 days ago"
+  },
+  {
+   "t": "tile",
+   "title": "3 requests wait for an answer",
+   "lead": "info",
+   "leadColor": "booking",
+   "trail": [
+    {
+     "t": "icon",
+     "v": "chevron_right",
+     "color": "onSurfaceVariant"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "section",
+   "v": "Now"
+  },
+  {
+   "t": "col",
+   "w": "fill",
+   "gap": "s12",
+   "pad": [
+    0,
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "row",
+     "w": "fill",
+     "gap": "s12",
+     "c": [
+      {
+       "t": "col",
+       "w": "fill",
+       "bg": "surfaceContainerHighest",
+       "radius": "medium",
+       "pad": "s16",
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "3",
+         "style": "headlineMedium",
+         "color": "onSurface"
+        },
+        {
+         "t": "text",
+         "v": "Requests waiting",
+         "style": "bodyMedium",
+         "color": "onSurface"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": "fill",
+       "bg": "surfaceContainerHighest",
+       "radius": "medium",
+       "pad": "s16",
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "5",
+         "style": "headlineMedium",
+         "color": "onSurface"
+        },
+        {
+         "t": "text",
+         "v": "Bookings today",
+         "style": "bodyMedium",
+         "color": "onSurface"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "row",
+     "w": "fill",
+     "gap": "s12",
+     "c": [
+      {
+       "t": "col",
+       "w": "fill",
+       "bg": "surfaceContainerHighest",
+       "radius": "medium",
+       "pad": "s16",
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "14",
+         "style": "headlineMedium",
+         "color": "onSurface"
+        },
+        {
+         "t": "text",
+         "v": "Items on loan",
+         "style": "bodyMedium",
+         "color": "onSurface"
+        }
+       ]
+      },
+      {
+       "t": "col",
+       "w": "fill",
+       "bg": "surfaceContainerHighest",
+       "radius": "medium",
+       "pad": "s16",
+       "gap": "s4",
+       "c": [
+        {
+         "t": "text",
+         "v": "2",
+         "style": "headlineMedium",
+         "color": "onSurface"
+        },
+        {
+         "t": "text",
+         "v": "Late returns",
+         "style": "bodyMedium",
+         "color": "onSurface"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "row",
+   "pad": "s16",
+   "c": [
+    {
+     "t": "text",
+     "v": "Last checked just now",
+     "style": "bodySmall",
+     "color": "onSurfaceVariant"
+    }
+   ]
+  }
+ ],
+ "bottom": [
+  {
+   "t": "row",
+   "w": "fill",
+   "main": "max",
+   "bg": "surfaceContainer",
+   "pad": [
+    "s12",
+    "s16"
+   ],
+   "c": [
+    {
+     "t": "button",
+     "kind": "filled",
+     "icon": "open_in_new",
+     "v": "Open the full office"
+    }
+   ]
+  }
+ ]
+}
