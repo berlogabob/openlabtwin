@@ -23,7 +23,7 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 | OLT.20 | Data budget ([0065](decisions/0065-the-supabase-budget-is-data-sent-not-a-request-count.md)): every loop is counted in the [table](edge-node.md#requests-to-supabase); `publish.sh` alone was near the whole budget and now asks for packed answers. Left: compare the estimate with Supabase's usage page at the end of January. | partly done |
 | OLT.21 | Public forms: a real bot check (the forms have only a hidden field), so one sender cannot fill the open consultation and kit request limits. The usual ones (Turnstile, reCAPTCHA) are third parties: the owner chooses. | open |
 | OLT.22 | Database tests off the live project: done. Left: storage bucket rules are not tested (the local storage tables are stand-ins). | partly done |
-| OLT.23 | The backup's copy on the owner's Mac ([0066](decisions/0066-the-backup-copy-is-fetched-by-the-owners-mac-encrypted.md)): built, restore tested in CI. Left: run `offsite.py install` on the Mac, and open the first real copy. | partly done |
+| OLT.23 | The backup's copy on the owner's Mac ([0066](decisions/0066-the-backup-copy-is-fetched-by-the-owners-mac-encrypted.md)): built, restore tested in CI. Optional, switched off: it only helps when the lab computer and Supabase are lost together. To switch it on: `offsite.py install` on the Mac, then open the first real copy. | partly done |
 | OLT.25 | Clean-up: `SP4/` and `graphify-out/` out of the repo (owner decides); the unused database function `free_slots`; retire iade-lab-schedule ([OPERATIONS → The old site](OPERATIONS.md#the-old-site)). | open |
 
 **Wave 1, storage core**
