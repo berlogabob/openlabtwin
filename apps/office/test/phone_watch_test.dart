@@ -204,6 +204,12 @@ void main() {
     expect(newAlerts([again], {}), [again]);
   });
 
+  test('a fault of the server is told in plain words', () async {
+    loadRows = () async => throw const PostgrestException(message: 'x', code: '57014');
+    await expectLater(checkAlerts(), throwsA(isA<CheckFailed>()));
+    expect(await lastProblem(), 'The server answered with a fault. Try again later.');
+  });
+
   test('no network says so in plain words', () async {
     loadRows = () async => throw TimeoutException('Test');
     await expectLater(checkAlerts(), throwsA(isA<CheckFailed>()));

@@ -66,6 +66,18 @@ void main() {
     expect(find.text('Nothing needs you now'), findsNothing);
   });
 
+  testWidgets('someone who stopped being staff sees no old alerts and no zeros', (tester) async {
+    var staff = true;
+    await tester.pumpWidget(_phone(alerts: () async => staff ? await fakePhone().alerts() : throw CheckFailed('This account is not lab staff.', notStaff: true)));
+    await tester.pumpAndSettle();
+    staff = false;
+    await tester.fling(find.text('Needs attention'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('This account is not lab staff.'), findsOneWidget);
+    expect(find.text('Wall screens are off'), findsNothing);
+    expect(find.text('–'), findsNWidgets(4));
+  });
+
   testWidgets('numbers that did not load are dashes, not zeros', (tester) async {
     await tester.pumpWidget(_phone(numbers: () async => throw Exception('x')));
     await tester.pumpAndSettle();

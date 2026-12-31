@@ -58,9 +58,9 @@ bool _isNew(Alert a, String? stamp) {
 }
 
 class CheckFailed implements Exception {
-  CheckFailed(this.message, {this.notSwitchedOn = false});
+  CheckFailed(this.message, {this.notSwitchedOn = false, this.notStaff = false});
   final String message;
-  final bool notSwitchedOn;
+  final bool notSwitchedOn, notStaff;
   @override
   String toString() => message;
 }
@@ -81,7 +81,7 @@ Future<List<Map<String, dynamic>>> _loadRows() async {
   // A sign-out during the query sends it as a visitor: no rows, but not "nothing wrong".
   if (!signedIn()) throw CheckFailed('Not signed in.');
   // The database answers anyone who is not staff with no rows, which must not read as "nothing wrong".
-  if (rows.isEmpty && !await isStaff()) throw CheckFailed('This account is not lab staff.');
+  if (rows.isEmpty && !await isStaff()) throw CheckFailed('This account is not lab staff.', notStaff: true);
   return rows;
 }
 
@@ -114,6 +114,7 @@ CheckFailed _failure(Object error) {
       error is AuthRetryableFetchException) {
     return CheckFailed('No answer from the server. Check the network.');
   }
+  if (error is PostgrestException) return CheckFailed('The server answered with a fault. Try again later.');
   if (error is AuthException) return CheckFailed('Please sign in again.');
   return CheckFailed('Could not check alerts: $error');
 }
