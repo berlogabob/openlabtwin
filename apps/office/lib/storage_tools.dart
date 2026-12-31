@@ -33,6 +33,7 @@ class StorageTools extends StatelessWidget {
           ),
           tool(Icons.error_outline, 'Needs attention', () => NeedsAttentionPage(refs: refs)),
           tool(Icons.schedule, 'Late returns', () => LateLoansPage(refs: refs)),
+          tool(Icons.checklist, 'Count due', () => PlacesDuePage(refs: refs)),
           const SectionTitle('Set up'),
           tool(Icons.place_outlined, 'Places', () => PlacesPage(refs: refs)),
           tool(Icons.link, 'Pair boxes and consoles', () => const PairingPage()),
@@ -227,6 +228,75 @@ class _LateLoansPageState extends State<LateLoansPage> {
               ListTile(
                 title: Text(_name(r['person_id'])),
                 subtitle: Text(lateLine(r)),
+              ),
+          ],
+        ));
+      },
+    ),
+  );
+}
+
+/// Places whose count is due, never counted ones first: tap one to count it.
+class PlacesDuePage extends StatefulWidget {
+  const PlacesDuePage({super.key, required this.refs, this.loader});
+  final Refs refs;
+  final Future<List<Rec>> Function()? loader;
+  @override
+  State<PlacesDuePage> createState() => _PlacesDuePageState();
+}
+
+class _PlacesDuePageState extends State<PlacesDuePage> {
+  late Future<List<Rec>> data = (widget.loader ?? placesDue)();
+
+  Future<void> _open(Object? id) async {
+    final place = widget.refs.places.where((p) => p['id'] == id).firstOrNull;
+    if (place == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => PlacePage(refs: widget.refs, place: place)),
+    );
+    if (mounted) {
+      setState(() {
+        data = (widget.loader ?? placesDue)();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Count due')),
+    body: FutureBuilder(
+      future: data,
+      builder: (context, snap) {
+        if (snap.hasError) {
+          final e = snap.error;
+          // the list's view is not in the database yet (PostgREST: no such table)
+          final waiting =
+              e is PostgrestException &&
+              (e.code == 'PGRST205' || e.code == '42P01');
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(kSpace16),
+              child: Text(
+                waiting
+                    ? 'Not switched on yet: the database is waiting for an update.'
+                    : 'Could not load: $e',
+              ),
+            ),
+          );
+        }
+        final rows = snap.data;
+        if (rows == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return PageBody(child: ListView(
+          children: [
+            if (rows.isEmpty) const ListTile(title: Text('Nothing is due for a count.')),
+            for (final r in rows)
+              ListTile(
+                title: Text(r['code'] == null ? '${r['name']}' : '${r['code']} · ${r['name']}'),
+                subtitle: Text(dueLine(r)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(r['place_id']),
               ),
           ],
         ));

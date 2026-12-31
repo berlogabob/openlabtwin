@@ -4,12 +4,14 @@ Usage: uv run --with pyyaml python scripts/seed_places.py [PLAN]          dry ru
        uv run --with pyyaml python scripts/seed_places.py [PLAN] --sql    prints one transaction
        uv run --with pyyaml python scripts/seed_places.py [PLAN] --apply  runs it; refuses conflicts
        --offline uses the known existing places instead of querying Supabase.
+The plan's format (shelves, cells, type, structural, sort) is shown at the end of docs/places.yaml.
 """
 import re
 import sys
 from pathlib import Path
 
 CODE = re.compile(r"^[A-Z0-9]+(-[A-Z0-9]+)*$")
+TYPES = ("zone", "room", "cabinet", "door", "rack", "shelf", "cell", "box")  # the check on places.type
 KNOWN_EXISTING = [
     {"code": "LAB", "name": "Tech Lab", "parent_code": None},
     {"code": "R15", "name": "Room 15", "parent_code": None},
@@ -31,19 +33,47 @@ def load_plan(path):
         return yaml.safe_load(f)
 
 
+def cells(shelf, cols, rows):
+    """The cells of a place, as add_cells makes them: letter = column from the left, number = row from the top."""
+    assert 1 <= cols <= 26 and 1 <= rows <= 30, f"{shelf['code']}: 1 to 26 columns and 1 to 30 rows of cells"
+    return [{"code": f"{shelf['code']}-{chr(64 + c)}{r}", "name": f"{shelf['name']}, cell {chr(64 + c)}{r}",
+             "kind": "storage", "tier": shelf["tier"], "parent": shelf["code"], "type": "cell",
+             "sort": (r - 1) * cols + c}
+            for r in range(1, rows + 1) for c in range(1, cols + 1)]
+
+
+def extras(entry):
+    return {key: entry[key] for key in ("type", "structural", "sort") if key in entry}
+
+
 def expand(doc):
     out = [dict(p) for p in doc.get("places", [])]
     for cabinet in doc.get("cabinets", []):
         code, name = cabinet["code"], cabinet["name"]
         tier = cabinet.get("tier", "fast")
-        out.append({"code": code, "name": name, "kind": "storage", "tier": tier, "parent": cabinet.get("parent")})
+        out.append({"code": code, "name": name, "kind": "storage", "tier": tier, "parent": cabinet.get("parent"),
+                    **extras(cabinet)})
+        shelves = cabinet.get("shelves", 0)
+        names = {code: name}
         for door in cabinet.get("doors", []):
             side = {"L": "left", "R": "right"}.get(door, door.lower())
             door_code = f"{code}-{door}"
-            out.append({"code": door_code, "name": f"{name}, {side} door", "kind": "storage", "tier": tier, "parent": code})
-            for n in range(1, cabinet.get("shelves", 0) + 1):
-                out.append({"code": f"{door_code}-S{n}", "name": f"{name}, {side} door, shelf {n}",
-                            "kind": "storage", "tier": tier, "parent": door_code})
+            names[door_code] = f"{name}, {side} door"
+            out.append({"code": door_code, "name": names[door_code], "kind": "storage", "tier": tier, "parent": code})
+            for n in range(1, shelves + 1 if isinstance(shelves, int) else 1):
+                out.append({"code": f"{door_code}-S{n}", "name": f"{names[door_code]}, shelf {n}",
+                            "kind": "storage", "tier": tier, "parent": door_code, "type": "shelf", "sort": n})
+        # named shelves: `code` is what follows the cabinet's code; L-S1 sits behind the door L, S1 in the cabinet
+        for entry in [] if isinstance(shelves, int) else shelves:
+            full = f"{code}-{entry['code']}"
+            parent = full.rsplit("-", 1)[0]
+            assert parent in names, f"{full}: no door {parent} in this cabinet"
+            last = entry["code"].rsplit("-", 1)[-1]
+            shelf = {"code": full, "name": entry.get("name") or f"{names[parent]}, shelf {last.removeprefix('S')}",
+                     "kind": "storage", "tier": tier, "parent": parent, "type": "shelf", **extras(entry)}
+            out.append(shelf)
+            if "cells" in entry:
+                out += cells(shelf, *entry["cells"])
     return out
 
 
@@ -56,6 +86,9 @@ def validate(plan, existing=KNOWN_EXISTING):
         assert p["name"] not in names, f"duplicate name: {p['name']}"
         assert p["kind"] in {"room", "storage"}
         assert p["tier"] in {"fast", "long", None}
+        assert p.get("type") in {None, *TYPES}, f"unknown type: {p.get('type')}"
+        assert isinstance(p.get("structural", False), bool), f"structural is true or false: {p['code']}"
+        assert p.get("sort") is None or type(p["sort"]) is int, f"sort is a whole number: {p['code']}"
         codes.add(p["code"])
         names.add(p["name"])
         if p["parent"] is not None:
@@ -100,14 +133,19 @@ def fetch_existing():
 
 
 def lit(value):
+    if isinstance(value, (bool, int)):
+        return str(value).lower()
     return "null" if value is None else "'" + str(value).replace("'", "''") + "'"
 
 
 def apply_sql(to_create):
-    return "\n".join(
-        f"insert into places (code,name,kind,tier,parent_id) select {lit(p['code'])},{lit(p['name'])},"
-        f"{lit(p['kind'])},{lit(p['tier'])},(select id from places where code={lit(p['parent'])}) "
-        "on conflict (code) do nothing;" for p in to_create)
+    def insert(p):
+        more = extras(p)  # only what the plan names: the rest takes the database's defaults
+        return (f"insert into places (code,name,kind,tier,parent_id{''.join(',' + k for k in more)}) "
+                f"select {lit(p['code'])},{lit(p['name'])},{lit(p['kind'])},{lit(p['tier'])},"
+                f"(select id from places where code={lit(p['parent'])}){''.join(',' + lit(v) for v in more.values())} "
+                "on conflict (code) do nothing;")
+    return "\n".join(insert(p) for p in to_create)
 
 
 def report(existing, proposed, conflicts):

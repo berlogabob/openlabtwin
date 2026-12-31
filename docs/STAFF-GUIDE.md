@@ -65,12 +65,16 @@ Things are in the **Storage** tab. Everyday work is on an item's, unit's or plac
 - **Storage** → **Tools** → **Late returns** lists who still holds a kit a day after its booking ended: the person, the kit, how many are out and the date it was due. Ask them; when the kit is back, record the return on the booking as usual and the line goes away.
 - When that person asks for equipment again, the booking form shows **Late: …** under their name. It is a warning for you: the public form does not refuse them and does not show it.
 
+### Count due
+
+**Storage** → **Tools** → **Count due** lists the places to count: those with things on them whose count date has come (the last count plus **Count every**), with how many days late, and those with a count plan that were never counted. Tap one to open it and count. A room or a zone is never listed. Until the database has the update, it says *Not switched on yet*.
+
 ### Count a shelf
 
 1. Open a place from search or scan its label, then tap **Count this shelf**. Type the actual quantity for each untagged item.
 2. Tick each tagged item you can see. Unticked ones are marked **missing**.
-3. For a tagged unit here but not listed, enter its tag or serial in **Found a tagged item that is not listed? Its tag or serial** and tap **Found here**. Or use the scan button beside it to scan several items in a row. The unit is moved here and ticked.
-4. Tap **Save count**. Differences are recorded as adjust movements marked “stocktake”, and the place shows today's date. A tagged item you did not find stays in stock, marked missing, until a later count finds it. The whole count is saved in one step: either all of it is recorded or none. A tagged item you found keeps its condition (a broken one stays broken; one that was missing is ok again). When the place has a count plan, the message gives the date of the next count.
+3. For a tagged unit here but not listed, enter its tag or serial in **Found a tagged item that is not listed? Its tag or serial** and tap **Found here**. Or use the scan button beside it to scan several items in a row. The unit is ticked. If it is recorded in another place, or with a person, it appears under **Moves here when saved** and moves when you save the count (a return, if a person had it); untick it there, or cancel the count, and nothing moves. A unit recorded nowhere is added here at once.
+4. Tap **Save count**. Differences are recorded as adjust movements marked “stocktake”, and the place shows today's date. A tagged item you did not find stays in stock, marked missing, until a later count finds it. The whole count, with the units that move here, is saved in one step: either all of it is recorded or none (until the database has the update, units that move are recorded just before the count). A tagged item you found keeps its condition (a broken one stays broken; one that was missing is ok again). When the place has a count plan, the message gives the date of the next count.
 
 If an untagged item is here but not on the list, cancel the count. Open **Tools** → **Record movement**, choose **Add stock** into the place, then count again.
 
@@ -115,6 +119,8 @@ On a place's screen:
 - **More options** → **Add cells** on a shelf or cabinet that has a code: type the columns and rows, and the cells are added as places (`B2-R1-S1-A1`, `B2-R1-S1-B1`: letter = column from the left, number = row from the top). Asking again adds only the missing ones. Print their labels as for any place;
 - a place with places inside lists them under **Inside**, each with the number of items it holds, and **In the places inside** sums what they hold, so a rack shows what is on its shelves. A room has no **Count** button: count its shelves;
 - **More options** → **Tag an item**: give one of the items here a tag. Leave the tag empty for the next `TL-` number, or type its old tag (`GS-031`). Then print its label.
+
+A **structural** place only organises others: every room that existed when places got types (the Tech Lab among them), every place whose type you set to zone or room, and any the seed plan marks. It takes no stock: **Add stock**, **Move**, **Take back** or a count that would put something there is refused, and it has no **Tag an item**. What is already recorded there stays; move it to a shelf, box or cell (or correct it downwards). If **Take back** or **Return kit** offers such a place, pick a shelf instead.
 
 ### Needs attention
 

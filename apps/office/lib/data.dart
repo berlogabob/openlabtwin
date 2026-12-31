@@ -250,13 +250,32 @@ Future<int> addCells(String code, int cols, int rows) async =>
 
 /// A whole count in one database step (count_place): adjust rows for untagged differences, tagged units found or missing,
 /// the count date. counted: item id -> untagged quantity; seen: ids of the tagged units ticked.
-/// Answers counted_at, adjusted, found, missing, unexpected (ids) and next_count (a date, or null).
-Future<Rec> countPlace(int placeId, Map<int, num> counted, Iterable<int> seen) async => Map<String, dynamic>.from(
-    await db.rpc('count_place', params: {
-      'p_place': placeId,
-      'p_counts': {for (final e in counted.entries) '${e.key}': e.value},
-      'p_seen': seen.toList(),
-    }) as Map);
+/// moves: the movements (foundRows) that bring here the ticked units recorded elsewhere; the database makes them itself
+/// (p_move) in the same step. A database without p_move yet gets them written first, then the count.
+/// Answers counted_at, adjusted, found, missing, moved, unexpected (ids) and next_count (a date, or null).
+Future<Rec> countPlace(int placeId, Map<int, num> counted, Iterable<int> seen, {List<Rec> moves = const []}) async {
+  final params = <String, dynamic>{
+    'p_place': placeId,
+    'p_counts': {for (final e in counted.entries) '${e.key}': e.value},
+    'p_seen': seen.toList(),
+  };
+  Future<Rec> call(Rec p) async => Map<String, dynamic>.from(await db.rpc('count_place', params: p) as Map);
+  if (moves.isEmpty) return call(params);
+  try {
+    return await call({...params, 'p_move': true});
+  } on PostgrestException catch (e) {
+    if (e.code != 'PGRST202') rethrow; // PostgREST: no function with these arguments
+    await addMovements(moves);
+    return call(params);
+  }
+}
+
+/// Places to count (places_due): never counted first, then the longest overdue.
+Future<List<Rec>> placesDue() => db
+    .from('places_due')
+    .select('place_id,code,name,due_on,days_late')
+    .order('days_late', ascending: false, nullsFirst: true)
+    .order('name');
 
 Future<Rec> addAsset(int itemId, String tag, String serial) => db
     .from('assets')

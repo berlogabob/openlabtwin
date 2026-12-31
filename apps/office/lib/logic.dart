@@ -568,6 +568,14 @@ List<Map<String, dynamic>> searchArchive(List<Map<String, dynamic>> lines, Strin
 String lateLine(Map<String, dynamic> r, {DateTime? now}) =>
     '${r['title']}: ${r['n_out']} not returned, due ${dayLabel(DateTime.parse(r['due'] as String).toLocal(), now: now)}';
 
+/// Why a place is on the Count due list (a places_due row).
+String dueLine(Map<String, dynamic> r, {DateTime? now}) {
+  if (r['due_on'] == null) return 'never counted';
+  final late = r['days_late'] as int;
+  return 'due ${dayLabel(DateTime.parse(r['due_on'] as String), now: now)}'
+      '${late <= 0 ? '' : ' · $late ${late == 1 ? 'day' : 'days'} late'}';
+}
+
 /// What a place can be (places.type), from the biggest to the smallest.
 const placeTypes = ['zone', 'room', 'cabinet', 'door', 'rack', 'shelf', 'cell', 'box'];
 

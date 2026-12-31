@@ -150,8 +150,9 @@ Future<Rec?> editPlace(
       'code': c.isEmpty ? null : c,
       'parent_id': parent,
       'type': type,
-      // zones and rooms only organise the tree: nothing lies on them to count
-      'structural': type == 'zone' || type == 'room',
+      // zones and rooms only organise the tree: nothing lies on them to count. A flag set by the seed stays
+      // while the type does.
+      'structural': type == 'zone' || type == 'room' || (place?['structural'] == true && type == place?['type']),
       'count_every': days,
       if (!isRoom) ...{'kind': 'storage', 'tier': tier},
     }, place?['id'] as int?);
@@ -255,6 +256,8 @@ class _PlacePageState extends State<PlacePage> {
   final counts = <int, TextEditingController>{};
   final seen = <int>{};
   final found = TextEditingController();
+  // tagged units seen here but recorded elsewhere or with a person: id -> the movement that brings it here on save
+  final moving = <int, Rec>{};
   var _untagged = <int, num>{}; // last computed, for tagging
 
   int get id => place['id'] as int;
@@ -296,6 +299,7 @@ class _PlacePageState extends State<PlacePage> {
   void _startCount(Map<int, num> untagged) => setState(() {
     counting = true;
     seen.clear();
+    moving.clear();
     counts
       ..clear()
       ..addAll({
@@ -317,9 +321,9 @@ class _PlacePageState extends State<PlacePage> {
       counted[e.key] = n;
     }
     try {
-      final result = await countPlace(id, counted, seen);
+      final result = await countPlace(id, counted, seen, moves: moving.values.toList());
       final missing = {...(result['missing'] as List? ?? const [])};
-      for (final a in tagged) {
+      for (final a in [...tagged, ...refs.assets.where((a) => moving.containsKey(a['id']))]) {
         if (missing.contains(a['id'])) {
           a['condition'] = 'missing';
         } else if (a['condition'] == 'missing') {
@@ -335,6 +339,7 @@ class _PlacePageState extends State<PlacePage> {
           context,
           [
             'Counted.',
+            if (moving.isNotEmpty) '${moving.length} tagged moved here.',
             if (missing.isNotEmpty)
               '${missing.length} tagged not found, marked missing.',
             if (result['next_count'] != null)
@@ -426,7 +431,8 @@ class _PlacePageState extends State<PlacePage> {
     }
   }
 
-  /// Count mode: a tagged unit that is here but recorded elsewhere (or on loan, or nowhere) is brought here and ticked.
+  /// Count mode: a tagged unit that is here but recorded elsewhere or on loan is ticked and moves here when the count is
+  /// saved; one recorded nowhere is received here at once.
   Future<void> _found(List<Rec> where, [String? code]) async {
     final typed = (code ?? found.text).trim();
     final a = refs.assets
@@ -445,31 +451,36 @@ class _PlacePageState extends State<PlacePage> {
         'No tagged item "$typed". Tag it first (More options → Tag an item).',
       );
     }
+    final rows = foundRows(
+      a,
+      where.where((w) => w['asset_id'] == a['id']).firstOrNull,
+      id,
+      byStaff: refs.me,
+    );
+    final kind = rows.firstOrNull?['kind'];
     try {
-      final rows = foundRows(
-        a,
-        where.where((w) => w['asset_id'] == a['id']).firstOrNull,
-        id,
-        byStaff: refs.me,
-      );
-      if (rows.isNotEmpty) await addMovements(rows);
+      if (kind == 'receive') await addMovements(rows);
+      if (!mounted) return;
       found.clear();
       setState(() {
         seen.add(a['id'] as int);
-        data = _load();
+        if (kind == 'receive') data = _load();
+        if (kind == 'move' || kind == 'return') moving[a['id'] as int] = rows.single;
       });
-      if (mounted) {
-        say(
-          context,
-          rows.isEmpty
-              ? '${a['tag']} is listed here: ticked.'
-              : '${a['tag']} recorded as here (${rows.single['kind']}), ticked.',
-        );
-      }
+      say(context, switch (kind) {
+        null => '${a['tag']} is listed here: ticked.',
+        'receive' => '${a['tag']} recorded as here (receive), ticked.',
+        _ => '${a['tag']} is ${_from(rows.single)}. It moves here when you save the count.',
+      });
     } catch (e) {
       if (mounted) say(context, 'Could not record: $e');
     }
   }
+
+  /// Where a unit that is to be moved here is recorded now.
+  String _from(Rec move) => move['kind'] == 'move'
+      ? 'recorded in ${refs.placeName(move['from_place'] as int)}'
+      : 'with ${refs.people.where((p) => p['id'] == move['person_id']).firstOrNull?['name'] ?? 'someone'}';
 
   static String _items(int n) => switch (n) {
     0 => 'empty',
@@ -670,7 +681,9 @@ class _PlacePageState extends State<PlacePage> {
                   value: 'move',
                   child: Text('Move to another place'),
                 ),
-              const PopupMenuItem(value: 'tag', child: Text('Tag an item')),
+              // tagging writes a movement into the place, which a structural one refuses
+              if (place['structural'] != true)
+                const PopupMenuItem(value: 'tag', child: Text('Tag an item')),
             ],
           ),
         ],
@@ -836,6 +849,19 @@ class _PlacePageState extends State<PlacePage> {
                           ],
                         ),
                 ),
+              if (counting && moving.isNotEmpty) ...[
+                const SectionTitle('Moves here when saved'),
+                for (final a in refs.assets.where((a) => moving.containsKey(a['id'])))
+                  CheckboxListTile(
+                    value: true,
+                    onChanged: (_) => setState(() {
+                      moving.remove(a['id']);
+                      seen.remove(a['id']);
+                    }),
+                    title: Text('${a['tag']} · ${refs.itemNames[a['item_id']]}'),
+                    subtitle: Text(capital(_from(moving[a['id']]!))),
+                  ),
+              ],
               if (tagged.isNotEmpty)
                 const SectionTitle('Tagged'),
               for (final a in tagged)

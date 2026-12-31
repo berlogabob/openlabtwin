@@ -179,6 +179,15 @@ CollectionPage fakeCollection() => CollectionPage(
   ],
 );
 
+/// Two places to count.
+PlacesDuePage fakeDuePage() => PlacesDuePage(
+  refs: fakeRefs(),
+  loader: () async => [
+    {'place_id': 11, 'code': 'R15-L-S1', 'name': 'Shelf 1', 'due_on': null, 'days_late': null},
+    {'place_id': 10, 'code': 'R15-L', 'name': 'Rack 1', 'due_on': '2030-01-04', 'days_late': 4},
+  ],
+);
+
 /// Two late kits.
 LateLoansPage fakeLatePage() => LateLoansPage(
   refs: Refs([], [{'id': 2, 'name': 'Ana Prova'}, {'id': 6, 'name': 'Rui Exemplo'}], [], [], [], 2),
@@ -200,7 +209,9 @@ Refs fakeRefs() => Refs(
 /// Call once per test file, in setUpAll. [extra] adds or replaces tables; a table named in [failing] answers with an error
 /// (a test fills and empties that set to break and mend the connection). Without [pictures] no signed link is given,
 /// for a screen that would load the picture.
-Future<void> startFakeDb({Map<String, List<Rec>> extra = const {}, Set<String>? failing, bool pictures = true}) async {
+/// [answer] may take over a request before the tables answer it.
+Future<void> startFakeDb({Map<String, List<Rec>> extra = const {}, Set<String>? failing, bool pictures = true,
+    http.Response? Function(http.Request)? answer}) async {
   final messenger = TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/shared_preferences'), (_) async => <String, Object>{});
   // a computer without a camera: the scanner says so
@@ -214,6 +225,8 @@ Future<void> startFakeDb({Map<String, List<Rec>> extra = const {}, Set<String>? 
     publishableKey: 'fake',
     authOptions: const FlutterAuthClientOptions(persistSession: false, detectSessionInUri: false, autoRefreshToken: false),
     httpClient: MockClient((request) async {
+      final own = answer?.call(request);
+      if (own != null) return own;
       final path = request.url.pathSegments;
       if (failing != null && failing.contains(path.last)) {
         return http.Response(jsonEncode({'message': 'no connection', 'code': 'TEST'}), 400, headers: {'content-type': 'application/json'}, request: request);
