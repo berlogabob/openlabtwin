@@ -62,7 +62,7 @@ void main() {
     await tester.fling(find.text('Needs attention'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
     expect(find.text('Could not check: no connection'), findsOneWidget);
-    expect(find.text('Wall screen B3 is off'), findsOneWidget);
+    expect(find.text('Wall screens are off'), findsOneWidget);
     expect(find.text('Nothing needs you now'), findsNothing);
   });
 
@@ -77,7 +77,7 @@ void main() {
     final opened = <Uri>[];
     await tester.pumpWidget(_phone(alerts: fakePhone().alerts, opened: opened));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Wall screen B3 is off'));
+    await tester.tap(find.text('Wall screens are off'));
     await tester.tap(find.text('Items on loan'));
     await tester.tap(find.text('Open the full office'));
     await tester.pumpAndSettle();

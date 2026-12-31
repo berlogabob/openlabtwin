@@ -158,7 +158,8 @@ class _PhoneHomeState extends State<PhoneHome> with WidgetsBindingObserver {
               if (problem != null) StatusLine(problem!, tone: Tone.neutral),
               if (alerts == null && problem == null) const LinearProgressIndicator(),
               if (alerts != null && alerts!.isEmpty && problem == null) const StatusLine('Nothing needs you now', tone: Tone.good),
-              for (final a in alerts ?? const <Alert>[]) _AlertRow(a, onTap: () => _go(a.area)),
+              // the office has no page for the lab computer (area node)
+              for (final a in alerts ?? const <Alert>[]) _AlertRow(a, onTap: a.area == 'node' ? null : () => _go(a.area)),
               const SectionTitle('Now'),
               if (numbersProblem != null) StatusLine(numbersProblem!, tone: Tone.neutral),
               Padding(
@@ -197,7 +198,7 @@ class _PhoneHomeState extends State<PhoneHome> with WidgetsBindingObserver {
 class _AlertRow extends StatelessWidget {
   const _AlertRow(this.alert, {required this.onTap});
   final Alert alert;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -206,16 +207,14 @@ class _AlertRow extends StatelessWidget {
       'warning' => (Icons.warning_amber, Tone.warn),
       _ => (Icons.info, Tone.info),
     };
-    final since = alert.since;
-    final below = [
-      ?alert.detail,
-      if (since != null) 'since ${whenWords(since.toIso8601String())}',
-    ].join(' · ');
+    // the same words as the office's Alerts page
+    final row = {'title': alert.title, 'detail': alert.detail, 'since': alert.since?.toIso8601String(), 'n': alert.n};
+    final below = alertLine(row);
     return ListTile(
       leading: Icon(icon, color: toneColor(context, tone)),
-      title: Text(alert.title),
+      title: Text(alertTitle(row)),
       subtitle: below.isEmpty ? null : Text(below),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: onTap == null ? null : const Icon(Icons.chevron_right),
       onTap: onTap,
     );
   }

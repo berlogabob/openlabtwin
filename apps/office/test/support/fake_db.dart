@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:office/alerts.dart';
 import 'package:office/archive_screen.dart';
 import 'package:office/data.dart';
 import 'package:office/item_page.dart';
+import 'package:office/loan_history.dart';
 import 'package:office/logic.dart';
 import 'package:office/movements_report_screen.dart';
 import 'package:office/phone_home.dart';
@@ -181,6 +183,27 @@ CollectionPage fakeCollection() => CollectionPage(
   ],
 );
 
+/// One of each level.
+AlertsPage fakeAlerts() => AlertsPage(
+  onOpen: (_) {},
+  loader: () async => [
+    {'key': 'requests:waiting', 'area': 'requests', 'level': 'info', 'title': 'Requests wait for an answer', 'since': at(10), 'n': 3},
+    {'key': 'wall:screens', 'area': 'wall', 'level': 'warning', 'title': 'Wall screens are off', 'detail': 'B3, C1', 'n': 2},
+    {'key': 'node:silent', 'area': 'node', 'level': 'urgent', 'title': 'The lab computer does not answer', 'detail': 'TV, publishing and backups have stopped', 'since': at(9), 'n': 1},
+  ],
+);
+
+/// A camera lent now and on a paper form.
+LoanHistoryPage fakeLoans() => LoanHistoryPage(
+  refs: _cameraRefs(),
+  title: 'Camera',
+  itemId: 3,
+  loader: () async => [
+    {'source': 'live', 'item_id': 3, 'person_id': 2, 'qty': 1, 'out_on': '2030-01-08', 'course': 'Project Factory'},
+    {'source': 'archive', 'item_id': 3, 'person_id': null, 'qty': 2, 'out_on': '2019-03-01', 'back_on': '2019-03-08', 'item_text': 'camera'},
+  ],
+);
+
 /// Two late kits.
 LateLoansPage fakeLatePage() => LateLoansPage(
   refs: Refs([], [{'id': 2, 'name': 'Ana Prova'}, {'id': 6, 'name': 'Rui Exemplo'}], [], [], [], 2),
@@ -193,12 +216,12 @@ LateLoansPage fakeLatePage() => LateLoansPage(
 /// The phone app with one alert of each level.
 PhoneHome fakePhone() => PhoneHome(
   alerts: () async => [
-    for (final (key, area, level, title, detail) in [
-      ('wall:screen:b3', 'wall', 'urgent', 'Wall screen B3 is off', null),
-      ('loans:late', 'storage', 'warning', '2 kits are late', 'Oldest due 4 days ago'),
-      ('requests:waiting', 'requests', 'info', '3 requests wait for an answer', null),
+    for (final (key, area, level, title, detail, n) in [
+      ('wall:screens', 'wall', 'urgent', 'Wall screens are off', 'B3', 1),
+      ('loans:late', 'storage', 'warning', 'Loans are late', null, 2),
+      ('requests:waiting', 'requests', 'info', 'Requests wait for an answer', null, 3),
     ])
-      Alert.fromRow({'key': key, 'area': area, 'level': level, 'title': title, 'detail': detail, 'since': null, 'n': 1}),
+      Alert.fromRow({'key': key, 'area': area, 'level': level, 'title': title, 'detail': detail, 'since': null, 'n': n}),
   ],
   numbers: () async => (waiting: 3, today: 5, onLoan: 14, late: 2),
   watch: () async => true,

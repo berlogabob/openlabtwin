@@ -33,6 +33,7 @@ rows = {
         {"asset_id": 21, "place_id": None, "person_id": 77},
     ],
     "loans": [{"item_id": 11, "qty": 1}, {"item_id": 11, "qty": 2}],
+    "history": [{"item_id": 11, "loans": 4, "units": 7, "last_on": "2026-12-01"}, {"item_id": 99, "loans": 1, "units": 1, "last_on": None}],
 }
 out = twin.build(rows, 5, "2026-12-25T12:00:00+00:00")
 twin.assert_shape(out)
@@ -45,6 +46,7 @@ assert out["units"] == [
     {"tag": "TL-0002", "item": 11, "name": "Camera", "condition": "ok", "place": "ARM1-A2", "on_loan": False},
     {"tag": "TL-0003", "item": 11, "name": "Camera", "condition": "ok", "place": None, "on_loan": False},
 ]
+assert out["history"] == [{"item": 11, "name": "Camera", "loans": 4, "units": 7, "last_on": "2026-12-01"}], "ever lent, as counts"
 assert out["loans"] == [{"item": 11, "name": "Camera", "qty": 3}], "totals per item"
 assert "77" not in json.dumps(out) and "person" not in json.dumps(out), "no people in the file"
 

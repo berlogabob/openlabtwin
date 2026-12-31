@@ -12,6 +12,7 @@ The IADE game lab's system of record: rooms, storage, equipment, people, booking
 | Book a consultation (QR) | https://berlogabob.github.io/openlabtwin/book/ |
 | Share an idea (QR) | https://berlogabob.github.io/openlabtwin/ideas/ |
 | Ask for equipment: class, lab work, take home (QR) | https://berlogabob.github.io/openlabtwin/kit/ |
+| Paper archive totals (linked from nowhere; numbers off by default) | https://berlogabob.github.io/openlabtwin/archive/ |
 | Back office (staff) | https://berlogabob.github.io/openlabtwin/office/ |
 | A storage place (its QR label; staff) | https://berlogabob.github.io/openlabtwin/office/?place=R15-L-S3 |
 
@@ -32,7 +33,8 @@ supabase/migrations/   schema, row-level security, grants, audit      supabase/t
 scripts/               timetable.py (scrape), export.py (public JSON + lab.ics), db.py (PostgREST over urllib),
                        sqltest.py (migrations + DB tests over HTTPS), publish.sh + edge-setup.sh (edge node), backup.py, ideas_ai.py, tv.py, twin.py,
                        ics.py, timetable_parse.py, import_inventory.py (one-off spreadsheet import), labels.py (QR labels),
-                       mirror.py (read-only Postgres copy on the node)
+                       mirror.py (read-only Postgres copy on the node), offsite.py (encrypted backup copy on the owner's Mac),
+                       restore.py (a backup into an empty project), job.py (job reports for the office's Alerts)
 tests/                 Python tests (plain asserts: uv run python tests/test_x.py)
 apps/site/             public site + TV (Jaspr, static)                 apps/office/  back office (Flutter web)
 apps/tv/               showcase TV (plain HTML, served by the edge node)

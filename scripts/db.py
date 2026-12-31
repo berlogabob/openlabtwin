@@ -1,4 +1,5 @@
 """Thin PostgREST access over urllib for the batch scripts. Service key only: it bypasses RLS, so callers select explicit columns."""
+import gzip
 import json
 import os
 import sys
@@ -21,9 +22,11 @@ def request(db, method, table, params=None, body=None, headers=None):
     req = urllib.request.Request(f"{base}/{table}{query}", method=method,
                                  data=None if body is None else json.dumps(body).encode(),
                                  headers={"apikey": key, "Authorization": f"Bearer {key}",
-                                          "Content-Type": "application/json", **(headers or {})})
+                                          "Content-Type": "application/json", "Accept-Encoding": "gzip", **(headers or {})})
     with urllib.request.urlopen(req, timeout=60) as r:
         data = r.read()
+        if r.headers.get("Content-Encoding") == "gzip":  # the lessons alone are 0.5 MB a run, 48 runs a day (decision 0065)
+            data = gzip.decompress(data)
     return json.loads(data) if data else None
 
 

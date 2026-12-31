@@ -4,6 +4,13 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 
 ## 2026-12-31 (Thursday)
 
+- Alerts (OLT.44, [0067](decisions/0067-alerts-are-a-view-computed-when-read.md)): the view `alerts` says what is wrong now (lab computer, its jobs, TV, wall, late kits, open requests), without names, so a phone can show it. The office has More → Alerts with a number on the tab, and `office/?open=wall` opens an alert's page. The jobs report through `scripts/job.py` into `job_status`. Migration `20261231100000`, pgTAP test 22.
+- Loan history (OLT.47): the item page and the place page open every loan, from the movements and the checked paper forms (view `loan_history`); the twin gets counts per item (`loan_counts`). Migration `20261231110000`, pgTAP test 23.
+- Backup off the lab computer (OLT.23, [0066](decisions/0066-the-backup-copy-is-fetched-by-the-owners-mac-encrypted.md)): `scripts/offsite.py` on the owner's Mac fetches, checks and encrypts the newest backup every day. Trying the restore from zero showed that `restore.py` could not work: every table numbers its own rows and refused the old ids. It now loads by SQL, keeps ids and the change log, and CI proves the whole way with made-up rows.
+- Data budget (OLT.20): `publish.sh` read all lessons unpacked 48 times a day, about 30 MB, the whole daily budget. `db.py` now asks for gzip, about 4 MB.
+- Timetable (OLT.24): after a forced bad scrape the next good one goes in by itself; the last good scrape is kept as counts in `scripts/timetable-good.json`. A refusal shows in the office's Alerts.
+- Clean-up (OLT.22, OLT.25): `semana8.py`, `isGone` and the `archive_ocr` cron line are gone; `seed.sql` and `config.toml` match the live project; log rotation in `edge-setup.sh` (from its next run).
+- Public totals of the paper archive (OLT.49, [0068](decisions/0068-public-archive-totals-behind-a-switch.md)): built, switched off.
 - Phone app for staff ([0069](decisions/0069-the-phone-app-checks-by-itself-no-push-service.md)): one screen with the alerts, four numbers and links into the web office; the phone checks every 15 minutes and notifies, with no push service.
 
 ## 2026-12-26 (Saturday)

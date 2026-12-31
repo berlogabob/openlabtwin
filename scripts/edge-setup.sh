@@ -13,7 +13,7 @@ step() { echo; echo "== $*"; }
 
 step "1/10 packages (git, curl, openssh-server) and SSH at boot"
 run sudo apt-get update -qq
-run sudo apt-get install -y -qq git curl openssh-server cron
+run sudo apt-get install -y -qq git curl openssh-server cron logrotate
 if command -v systemctl >/dev/null && [ -d /run/systemd/system ]; then run sudo systemctl enable --now ssh cron
 else run sudo update-rc.d ssh enable; run sudo update-rc.d cron enable; run sudo service ssh start; run sudo service cron start; fi
 
@@ -60,7 +60,7 @@ else echo "  only ${RAM_GB} GB RAM: ornith (about 8 GB) won't fit comfortably. I
 step "7/10 first run (sync deps, scrape, export, push if changed, backup)"
 run sh -c "cd '$DIR' && uv sync -q && scripts/publish.sh --scrape && set -a && . ./.env && set +a && uv run python scripts/backup.py && { uv run python scripts/ideas_ai.py || echo '  idea AI not reachable now; cron retries every hour'; }"
 
-step "8/10 cron (publish every 30 min, scrape every 6 h, idea AI hourly, TV playlist every 5 min, twin feed a minute after it, archive sheets hourly (decision 0051: under 2,000 Supabase requests a day), backup, mirror and storage metrics nightly)"
+step "8/10 cron (publish every 30 min, scrape every 6 h, idea AI hourly, TV playlist every 5 min, twin feed a minute after it, backup, mirror and storage metrics nightly)"
 CRON="*/30 * * * *  cd $DIR && scripts/publish.sh          >> \$HOME/publish.log 2>&1
 45 */6 * * *  cd $DIR && scripts/publish.sh --scrape >> \$HOME/publish.log 2>&1
 5 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/ideas_ai.py >> \$HOME/ideas_ai.log 2>&1
@@ -68,12 +68,25 @@ CRON="*/30 * * * *  cd $DIR && scripts/publish.sh          >> \$HOME/publish.log
 1-59/5 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/twin.py > /dev/null 2>> \$HOME/twin.log
 30 3 * * *    cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/backup.py >> \$HOME/backup.log 2>&1
 45 3 * * *    cd $DIR && $HOME/.local/bin/uv run python scripts/mirror.py >> \$HOME/mirror.log 2>&1
-0 4 * * *      cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/storage_snapshot.py --out $HOME/storage_metrics.jsonl >> \$HOME/storage_metrics.log 2>&1
-37 * * * *  cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/archive_ocr.py >> \$HOME/archive_ocr.log 2>&1${OLLAMA_BOOT:+
+0 4 * * *      cd $DIR && set -a && . ./.env && set +a && $HOME/.local/bin/uv run python scripts/storage_snapshot.py --out $HOME/storage_metrics.jsonl >> \$HOME/storage_metrics.log 2>&1${OLLAMA_BOOT:+
 $OLLAMA_BOOT}"
 if [ "$DRY" = 1 ]; then echo "  would install (replacing older openlabtwin lines):"; echo "$CRON" | sed 's/^/    /'
 else { crontab -l 2>/dev/null | grep -v openlabtwin || true; echo "PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"; echo "$CRON"; } \
   | awk '!seen[$0]++' | crontab -; crontab -l; fi
+
+# copytruncate keeps long-running writers (including Ollama) on the same file.
+LOGROTATE="\"$HOME/publish.log\" \"$HOME/ideas_ai.log\" \"$HOME/tv.log\" \"$HOME/twin.log\" \"$HOME/backup.log\" \"$HOME/mirror.log\" \"$HOME/storage_metrics.log\" \"$HOME/ollama.log\" \"$HOME/archive_ocr.log\" {
+    su $USER $(id -gn)
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}"
+if [ "$DRY" = 1 ]; then echo "  would install /etc/logrotate.d/openlabtwin:"; echo "$LOGROTATE"
+else printf '%s\n' "$LOGROTATE" | sudo tee /etc/logrotate.d/openlabtwin >/dev/null; fi
 
 step "9/10 TV showcase (nginx serves http://<ip>/tv/, Samba shares ~/tv-media as smb://<ip>/tv)"
 run sudo apt-get install -y -qq nginx-light samba ffmpeg

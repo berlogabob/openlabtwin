@@ -75,6 +75,8 @@ final screens = <String, (Widget Function(), List<String>)>{
         loans: [ListTile(title: Text('Camera · TL-0004'))],
       ), const []),
   'not_found': (() => const UnknownCodePage(what: 'place', code: 'R99'), const []),
+  'alerts': (fakeAlerts, const []),
+  'loans': (fakeLoans, const []),
   'more': (() => OfficeHome(refs: fakeRefs()), ['More']),
   'hours': (() => HoursPage(refs: fakeRefs()), const []),
   'scan': (() => ScanPage(refs: fakeRefs()), ['> TL-0099']),

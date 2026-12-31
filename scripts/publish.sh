@@ -7,8 +7,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 echo "== $(date -u +%FT%TZ) publish ${1:-}"
+git checkout -q -- scripts/timetable-good.json  # left over when a run stopped before its commit; it would block the pull
 git pull -q --rebase
 set -a; . ./.env; set +a
+# Tell the office how it went (Alerts); a refused scrape reports itself as "scrape", and stops this run too.
+trap 'code=$?; if [ $code = 0 ]; then uv run python scripts/job.py publish; else uv run python scripts/job.py publish "publish.sh stopped (code $code), see publish.log"; fi' EXIT
 if [ "${1:-}" = "--scrape" ]; then uv run python scripts/timetable.py; fi
 uv run python scripts/export.py
 
@@ -29,7 +32,7 @@ public_tv() {
   git -C "$p" rev-parse HEAD > apps/site/web/data/tv-public.sha
 }
 public_tv || echo "tv-public push failed"
-git add apps/site/web/data apps/site/web/calendar
+git add apps/site/web/data apps/site/web/calendar scripts/timetable-good.json
 if git diff --cached --quiet; then echo "no changes"; exit 0; fi
 git commit -q -m "Publish schedule (edge node)"
 git push -q

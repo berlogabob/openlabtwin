@@ -5,6 +5,7 @@
 // Generated with jaspr_builder
 
 import 'package:jaspr/server.dart';
+import 'package:site/pages/archive_page.dart' as _archive_page;
 import 'package:site/pages/book_page.dart' as _book_page;
 import 'package:site/pages/idea_status_page.dart' as _idea_status_page;
 import 'package:site/pages/ideas_page.dart' as _ideas_page;
@@ -32,6 +33,9 @@ import 'package:site/pages/status_page.dart' as _status_page;
 ServerOptions get defaultServerOptions => ServerOptions(
   clientId: 'main.client.dart.js',
   clients: {
+    _archive_page.ArchivePage: ClientTarget<_archive_page.ArchivePage>(
+      'archive_page',
+    ),
     _book_page.BookPage: ClientTarget<_book_page.BookPage>('book_page'),
     _idea_status_page.IdeaStatusPage:
         ClientTarget<_idea_status_page.IdeaStatusPage>('idea_status_page'),

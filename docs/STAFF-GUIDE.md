@@ -73,6 +73,10 @@ Things are in the **Storage** tab. Everyday work is on an item's, unit's or plac
 - **Storage** → **Tools** → **Late returns** lists who still holds a kit a day after its booking ended: the person, the kit, how many are out and the date it was due. Ask them; when the kit is back, record the return on the booking as usual and the line goes away.
 - When that person asks for equipment again, the booking form shows **Late: …** under their name. It is a warning for you: the public form does not refuse them and does not show it.
 
+### Loan history
+
+An item's page and a place's page end with **Loan history**: every loan, newest first, with who had it, from when to when and for which course. Loans from the paper forms are in it too, marked "paper form". A place also counts what was lent from the places inside it.
+
 ### Count a shelf
 
 1. Open a place from search or scan its label, then tap **Count this shelf**. Type the actual quantity for each untagged item.
@@ -133,6 +137,10 @@ A label link with a code the office does not know (an old label, a mistyped link
 ### Printing labels
 
 From the Mac, in the repo: `uv run python scripts/labels.py --root R15` (one room and everything in it) or `--assets` for tagged items. It writes `~/Downloads/labels.html`; open it and print at 100 % on A4 (3 × 8 labels).
+
+## Alerts
+
+**More** → **Alerts** lists what needs a look: the lab computer or a backup that stopped, wall screens that are off or too hot, TV pages without their file, late kits, open requests. Red is urgent. Tap a line to go to its page; it goes away by itself when the fault is solved. The number on **More** counts everything but open requests and ideas.
 
 ## Scan a label
 
@@ -248,4 +256,4 @@ On the lab network, open the wall server's page and use **Upload** there to add 
 
 ## Semana 8 highlight
 
-Events whose public note starts with `Semana 8` get an orange tag on the TV (carousel, on their day) and an orange card in the day column. The day column lists every Semana 8 event of the day, in any room (its room on the second line); finished ones drop out. `uv run python scripts/semana8.py` loads or reloads the week's programme; delete the rows after 30 Oct.
+Events whose public note starts with `Semana 8` get an orange tag on the TV (carousel, on their day) and an orange card in the day column. The day column lists every Semana 8 event of the day, in any room (its room on the second line); finished ones drop out. The one-off October 2026 programme loader has been retired; maintain events through the schedule.

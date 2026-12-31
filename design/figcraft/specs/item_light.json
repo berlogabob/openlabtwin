@@ -161,6 +161,20 @@
      ]
     },
     {
+     "t": "tile",
+     "title": "Loan history",
+     "trail": [
+      {
+       "t": "icon",
+       "v": "chevron_right"
+      }
+     ],
+     "pad": [
+      "s8",
+      "s16"
+     ]
+    },
+    {
      "t": "row",
      "pad": [
       "s8",

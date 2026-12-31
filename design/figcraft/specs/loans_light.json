@@ -1,0 +1,56 @@
+{
+ "name": "Loan history · Light",
+ "page": "Main pages",
+ "mode": "light",
+ "source": "apps/office/lib/loan_history.dart LoanHistoryPage",
+ "slot": 64,
+ "top": [
+  {
+   "t": "appbar",
+   "v": "Loans: Camera",
+   "leading": "arrow_back"
+  }
+ ],
+ "body": [
+  {
+   "t": "tile",
+   "title": "2 loans, 3 units",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Ana Prova",
+   "sub": "Tue 8 Jan 2030 (still out) · Project Factory",
+   "trail": [
+    {
+     "t": "text",
+     "v": "1",
+     "style": "labelSmall"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
+   "title": "Name not known",
+   "sub": "Fri 1 Mar 2019 to Fri 8 Mar 2019 · paper form",
+   "trail": [
+    {
+     "t": "text",
+     "v": "2",
+     "style": "labelSmall"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  }
+ ]
+}

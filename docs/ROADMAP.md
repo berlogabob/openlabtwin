@@ -20,12 +20,11 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 
 | Id | Task | State |
 |---|---|---|
-| OLT.20 | Data budget ([0065](decisions/0065-the-supabase-budget-is-data-sent-not-a-request-count.md), was the request budget of 0051): cron intervals in `edge-setup.sh`; `tv.py` writes on change; the office Wall screen asks less; the wall server, `tv.py` and `twin.py` ask only for the newest change id; the budget is counted in megabytes ([table](edge-node.md#requests-to-supabase)). Left: count `publish.sh`, `ideas_ai.py`, `archive_ocr.py`; compare the estimate with Supabase's usage page after a month. | partly done |
-| OLT.21 | Public forms: a form no longer changes a person on file, and ideas have a limit for all senders together (migration `20261225100000`, not yet applied to the live project). Left: a real bot check (the forms have only a hidden field), so one sender cannot fill the open consultation and kit request limits. | partly done |
-| OLT.22 | Database tests off the live project: done in CI and locally (`scripts/sqltest.py --local`). Left: bring `seed.sql` and `config.toml` (sign-ups off) in line; storage bucket rules are not tested (the local storage tables are stand-ins). | partly done |
-| OLT.23 | The nightly backup leaves the node, encrypted; a restore test. | open |
-| OLT.24 | Timetable scrape: an index of other programmes is refused before it is written, the refusal says how to repair, node and GitHub scrape half an hour apart, and the workflow pulls before it pushes. Left: after a forced bad scrape the normal one is still refused until a forced rerun (it needs a memory of refusals); a refusal shows only as a failed GitHub run and a line in `~/publish.log`, not in the office. | partly done |
-| OLT.25 | Clean-up: `SP4/` and `graphify-out/` out of the repo (owner decides), `semana8.py`, the `archive_ocr` cron line (replaced by [0055](decisions/0055-archive-scans-reviewed-in-tylog-photos-stay-off-the-cloud.md)), `isGone`, `free_slots`; retire iade-lab-schedule ([OPERATIONS → The old site](OPERATIONS.md#the-old-site)). | open |
+| OLT.20 | Data budget ([0065](decisions/0065-the-supabase-budget-is-data-sent-not-a-request-count.md)): every loop is counted in the [table](edge-node.md#requests-to-supabase); `publish.sh` alone was near the whole budget and now asks for packed answers. Left: compare the estimate with Supabase's usage page at the end of January. | partly done |
+| OLT.21 | Public forms: a real bot check (the forms have only a hidden field), so one sender cannot fill the open consultation and kit request limits. The usual ones (Turnstile, reCAPTCHA) are third parties: the owner chooses. | open |
+| OLT.22 | Database tests off the live project: done. Left: storage bucket rules are not tested (the local storage tables are stand-ins). | partly done |
+| OLT.23 | The backup's copy on the owner's Mac ([0066](decisions/0066-the-backup-copy-is-fetched-by-the-owners-mac-encrypted.md)): built, restore tested in CI. Left: run `offsite.py install` on the Mac, and open the first real copy. | partly done |
+| OLT.25 | Clean-up: `SP4/` and `graphify-out/` out of the repo (owner decides); the unused database function `free_slots`; retire iade-lab-schedule ([OPERATIONS → The old site](OPERATIONS.md#the-old-site)). | open |
 
 **Wave 1, storage core**
 
@@ -45,12 +44,11 @@ Decided 2026-12-25 after an audit ([0063](decisions/0063-storage-first-twin-as-a
 | OLT.41 | The Godot twin (repository olt-twin, [0061](decisions/0061-the-godot-twin-is-its-own-repository-cells-are-child-nodes.md)): scene nodes named by place code, colour states, find an item. |
 | OLT.42 | Material Design 3 ([0062](decisions/0062-one-token-file-for-every-face-material-3-with-our-red-and-paper.md)): see "Next: Material Design 3" above. |
 | OLT.43 | Design review by screen and flow, fed into OLT.42 and the wave 1 screens. |
-| OLT.44 | Screens: one set of schedule rules for the TV and the wall, each screen a device in a room, health alerts, hourly proof of play, draft and publish. Done: the office has one **Screens** tab (TV and Video wall side by side) and one set of schedule checks and wording in `logic.dart` for both. Left: screens as devices in rooms, health alerts, proof of play, draft and publish. The wall's own open items stay in videowall `docs/ROADMAP.md`. |
+| OLT.44 | Screens: one set of schedule rules for the TV and the wall, each screen a device in a room, hourly proof of play, draft and publish. Done: health alerts (view `alerts`, More → Alerts, [0067](decisions/0067-alerts-are-a-view-computed-when-read.md)); the office has one **Screens** tab (TV and Video wall side by side) and one set of schedule checks and wording in `logic.dart` for both. Left: screens as devices in rooms (with the labs of [PLAN-screens.md](PLAN-screens.md)), a heartbeat of the TV's own Pi, proof of play, draft and publish. The wall's own open items stay in videowall `docs/ROADMAP.md`. |
 | OLT.45 | The wall shows twin data, for example where a booked kit is stored. |
 | OLT.46 | Archive: the digitised collections in the office. Done: the list of collections with their numbers, a collection as checked lines with a search by item, course, year or person (views `archive_collections`, `archive_lines`); `import_scans.py` sends only the collections named to it. Left: reader accuracy per collection; the sheet itself as text from a line. |
-| OLT.47 | Loan history on the item page, the place page and, as counts, in the twin. |
 | OLT.48 | The page picture of a scan by a lab-network link from the machine that holds the vault; no picture in Supabase or GitHub. |
-| OLT.49 | Public totals from the archive (a page or a TV slide), behind a switch, off by default. |
+| OLT.49 | Public totals from the archive: built (`/archive/`, [0068](decisions/0068-public-archive-totals-behind-a-switch.md)) and switched off. Left: the owner's yes to publish; a TV slide from the same file. |
 
 ## Next: the phone app
 

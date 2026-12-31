@@ -3,7 +3,7 @@
  "page": "Main pages",
  "mode": "dark",
  "source": "apps/office/lib/phone_home.dart PhoneHome",
- "slot": 63,
+ "slot": 69,
  "top": [
   {
    "t": "appbar",
@@ -20,9 +20,27 @@
   },
   {
    "t": "tile",
-   "title": "Wall screen B3 is off",
+   "title": "Wall screens are off",
    "lead": "error",
    "leadColor": "error",
+   "trail": [
+    {
+     "t": "icon",
+     "v": "chevron_right",
+     "color": "onSurfaceVariant"
+    }
+   ],
+   "pad": [
+    "s8",
+    "s16"
+   ],
+   "sub": "B3"
+  },
+  {
+   "t": "tile",
+   "title": "Loans are late (2)",
+   "lead": "warning_amber",
+   "leadColor": "warning",
    "trail": [
     {
      "t": "icon",
@@ -37,25 +55,7 @@
   },
   {
    "t": "tile",
-   "title": "2 kits are late",
-   "lead": "warning_amber",
-   "leadColor": "warning",
-   "trail": [
-    {
-     "t": "icon",
-     "v": "chevron_right",
-     "color": "onSurfaceVariant"
-    }
-   ],
-   "pad": [
-    "s8",
-    "s16"
-   ],
-   "sub": "Oldest due 4 days ago"
-  },
-  {
-   "t": "tile",
-   "title": "3 requests wait for an answer",
+   "title": "Requests wait for an answer (3)",
    "lead": "info",
    "leadColor": "booking",
    "trail": [

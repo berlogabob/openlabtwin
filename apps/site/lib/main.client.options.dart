@@ -6,6 +6,7 @@
 
 import 'package:jaspr/client.dart';
 
+import 'package:site/pages/archive_page.dart' deferred as _archive_page;
 import 'package:site/pages/book_page.dart' deferred as _book_page;
 import 'package:site/pages/idea_status_page.dart' deferred as _idea_status_page;
 import 'package:site/pages/ideas_page.dart' deferred as _ideas_page;
@@ -32,6 +33,10 @@ import 'package:site/pages/status_page.dart' deferred as _status_page;
 /// ```
 ClientOptions get defaultClientOptions => ClientOptions(
   clients: {
+    'archive_page': ClientLoader(
+      (p) => _archive_page.ArchivePage(),
+      loader: _archive_page.loadLibrary,
+    ),
     'book_page': ClientLoader(
       (p) => _book_page.BookPage(),
       loader: _book_page.loadLibrary,
