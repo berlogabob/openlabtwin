@@ -15,6 +15,7 @@ Git is the source of truth. Entries cover work committed in openlabtwin and vide
 - Count due (OLT.31): Storage → Tools → Count due lists the places to count, most days late first; units found in the wrong place now move in the same step as the count. `places.yaml` can name shelves and cells (OLT.30). The rule "a room takes no stock" was tried and left out: the Tech Lab still holds the imported stock, so it would refuse returns. Migration `20261231150000`, pgTAP test 24.
 - Back by (OLT.32): a hand out without a booking can carry the day it should come back; past that day it shows under Late returns and in Alerts. Migration `20261231160000`, pgTAP test 25.
 - The FigCraft file is rebuilt on the Mac: 74 frames, all match their specs.
+- Typed rows (OLT.34): places, items, units and stock lines are read through `lib/models.dart` in the storage code, so a misspelt column is a compile error. Nothing changes on a screen.
 
 ## 2026-12-26 (Saturday)
 

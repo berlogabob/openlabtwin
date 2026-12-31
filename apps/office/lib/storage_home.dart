@@ -104,8 +104,8 @@ class _StorageHomeState extends State<StorageHome> {
                                 w['person_id'] == l['person_id'] &&
                                 refs.assets.any(
                                   (a) =>
-                                      a['id'] == w['asset_id'] &&
-                                      a['item_id'] == l['item_id'],
+                                      a.id == w['asset_id'] &&
+                                      a.itemId == l['item_id'],
                                 ),
                           )
                           .length !=
@@ -121,8 +121,8 @@ class _StorageHomeState extends State<StorageHome> {
                                 w['person_id'] == l['person_id'] &&
                                 refs.assets.any(
                                   (a) =>
-                                      a['id'] == w['asset_id'] &&
-                                      a['item_id'] == l['item_id'],
+                                      a.id == w['asset_id'] &&
+                                      a.itemId == l['item_id'],
                                 ),
                           )
                           .length,
@@ -131,11 +131,11 @@ class _StorageHomeState extends State<StorageHome> {
             for (final w in locations)
               if (w['person_id'] != null)
                 for (final a in refs.assets)
-                  if (a['id'] == w['asset_id'])
+                  if (a.id == w['asset_id'])
                     (
                       w['person_id'] as int?,
-                      a['item_id'] as int?,
-                      a['tag'] as String?,
+                      a.itemId,
+                      a.tag,
                       1,
                       w['at'] as String?,
                     ),
@@ -149,7 +149,7 @@ class _StorageHomeState extends State<StorageHome> {
             );
           });
           Future<void> openItem(int? id) async {
-            final item = refs.items.where((i) => i['id'] == id).firstOrNull;
+            final item = refs.items.where((i) => i.id == id).firstOrNull;
             if (item == null) return;
             await Navigator.push(
               context,
@@ -207,28 +207,28 @@ class _StorageHomeState extends State<StorageHome> {
                 ),
               ] else ...[
                 const SectionTitle('Items'),
-                for (final i in refs.items.where((i) => matches(i['name'])))
+                for (final i in refs.items.where((i) => matches(i.name)))
                   ListTile(
-                    title: Text('${i['name']}'),
-                    onTap: () => openItem(i['id'] as int),
+                    title: Text('${i.name}'),
+                    onTap: () => openItem(i.id!),
                   ),
                 const SectionTitle('Tagged units'),
                 for (final a in refs.assets.where(
-                  (a) => matches(a['tag']) || matches(a['serial']),
+                  (a) => matches(a.tag) || matches(a.serial),
                 ))
                   ListTile(
-                    title: Text('${a['tag']}'),
+                    title: Text('${a.tag}'),
                     subtitle: Text(
-                      '${a['serial'] ?? ''} · ${refs.itemNames[a['item_id']] ?? '?'}',
+                      '${a.serial ?? ''} · ${refs.itemNames[a.itemId] ?? '?'}',
                     ),
-                    onTap: () => openCode('${a['tag']}'),
+                    onTap: () => openCode('${a.tag}'),
                   ),
                 const SectionTitle('Places'),
                 for (final p in refs.places.where(
-                  (p) => matches(p['code']) || matches(p['name']),
+                  (p) => matches(Place(p).code) || matches(Place(p).name),
                 ))
                   ListTile(
-                    title: Text(refs.placeName(p['id'] as int)),
+                    title: Text(refs.placeName(Place(p).id!)),
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(

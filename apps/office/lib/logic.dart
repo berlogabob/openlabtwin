@@ -1,3 +1,5 @@
+import 'models.dart';
+
 // Booking logic with no Flutter in it, so `flutter test` covers it.
 // Times are the browser's local wall clock. ponytail: staff and lab are in Lisbon; store UTC, show local.
 
@@ -18,7 +20,7 @@ String dayLabel(DateTime d, {DateTime? now}) {
   List<Map<String, dynamic>> loans,
   Object? itemId,
 ) {
-  final shelves = [for (final s in stock) if (s['item_id'] == itemId && s['qty'] != 0) s];
+  final shelves = [for (final s in stock) if (StockLine(s).itemId == itemId && StockLine(s).qty != 0) s];
   final held = [for (final l in loans) if (l['item_id'] == itemId && (l['qty'] as num) > 0) l];
   return (shelves: shelves, held: held, total: [...shelves, ...held].fold<num>(0, (n, r) => n + (r['qty'] as num)));
 }
@@ -187,10 +189,10 @@ const movementKindWords = {
 /// A place in the list of places, in words: what it is, how much it holds, when it was counted.
 /// A room or a zone holds no stock itself and is never counted, so it says only what it is.
 String placeListLine(Map<String, dynamic> p, int items, {DateTime? now}) {
-  final type = p['type'] as String? ?? (p['kind'] == 'room' ? 'room' : null);
-  final what = switch (p['tier']) { 'fast' => 'quick reach', 'deep' => 'deep storage', _ => null };
-  final counted = p['counted_at'] == null ? 'never counted' : 'counted ${dayLabel(DateTime.parse(p['counted_at'] as String).toLocal(), now: now)}';
-  final structural = p['structural'] == true || p['kind'] == 'room';
+  final type = Place(p).type ?? (Place(p).kind == 'room' ? 'room' : null);
+  final what = switch (Place(p).tier) { 'fast' => 'quick reach', 'deep' => 'deep storage', _ => null };
+  final counted = Place(p).countedAt == null ? 'never counted' : 'counted ${dayLabel(DateTime.parse(Place(p).countedAt!).toLocal(), now: now)}';
+  final structural = Place(p).structural == true || Place(p).kind == 'room';
   return [
     if (type != null) type[0].toUpperCase() + type.substring(1),
     ?what,
@@ -459,25 +461,25 @@ bool validCode(String code) => _code.hasMatch(code);
 
 /// Places parents first, each with its depth; siblings by code, then name. A place whose parent is missing is a root.
 List<(Map<String, dynamic>, int)> placeTree(List<Map<String, dynamic>> places) {
-  final ids = {for (final p in places) p['id']};
+  final ids = {for (final p in places) Place(p).id};
   final kids = <Object?, List<Map<String, dynamic>>>{};
   for (final p in places) {
-    kids.putIfAbsent(ids.contains(p['parent_id']) ? p['parent_id'] : null, () => []).add(p);
+    kids.putIfAbsent(ids.contains(Place(p).parentId) ? Place(p).parentId : null, () => []).add(p);
   }
-  String key(Map<String, dynamic> p) => '${p['code'] ?? '~'} ${p['name']}';
+  String key(Map<String, dynamic> p) => '${Place(p).code ?? '~'} ${Place(p).name}';
   final out = <(Map<String, dynamic>, int)>[];
   final seen = <Object?>{};
   void walk(Object? parent, int depth) {
     for (final p in (kids[parent] ?? <Map<String, dynamic>>[])..sort((a, b) => key(a).compareTo(key(b)))) {
-      if (!seen.add(p['id'])) continue;
+      if (!seen.add(Place(p).id)) continue;
       out.add((p, depth));
-      walk(p['id'], depth + 1);
+      walk(Place(p).id, depth + 1);
     }
   }
 
   walk(null, 0);
   // a parent loop: show those places at the top rather than lose them
-  out.addAll([for (final p in places) if (!seen.contains(p['id'])) (p, 0)]);
+  out.addAll([for (final p in places) if (!seen.contains(Place(p).id)) (p, 0)]);
   return out;
 }
 
@@ -577,11 +579,11 @@ const placeTypes = ['zone', 'room', 'cabinet', 'door', 'rack', 'shelf', 'cell', 
 
 /// The places directly inside a place: by their sort order (cells in reading order), then by code and name.
 List<Map<String, dynamic>> placesInside(List<Map<String, dynamic>> places, Object? id) {
-  String key(Map<String, dynamic> p) => '${p['code'] ?? '~'} ${p['name']}';
-  int order(Map<String, dynamic> p) => (p['sort'] as int?) ?? 1 << 30;
+  String key(Map<String, dynamic> p) => '${Place(p).code ?? '~'} ${Place(p).name}';
+  int order(Map<String, dynamic> p) => (Place(p).sort) ?? 1 << 30;
   return [
     for (final p in places)
-      if (p['parent_id'] == id) p
+      if (Place(p).parentId == id) p
   ]..sort((a, b) => order(a) != order(b) ? order(a).compareTo(order(b)) : key(a).compareTo(key(b)));
 }
 
@@ -592,7 +594,7 @@ Set<Object?> placesUnder(List<Map<String, dynamic>> places, Object? id) {
   while (edge.isNotEmpty) {
     edge = [
       for (final p in places)
-        if (edge.contains(p['parent_id']) && p['id'] != id && out.add(p['id'])) p['id']
+        if (edge.contains(Place(p).parentId) && Place(p).id != id && out.add(Place(p).id)) Place(p).id
     ];
   }
   return out;
@@ -609,8 +611,8 @@ String? scannedPlaceCode(String raw) {
 /// Why a place can't go inside another; null when it can. Not inside itself, and not inside a place that is inside it.
 String? moveProblem(List<Map<String, dynamic>> places, Object? id, Map<String, dynamic>? target) {
   if (target == null) return 'No place has that code.';
-  if (target['id'] == id) return 'That is this place.';
-  if (placesUnder(places, id).contains(target['id'])) return 'That place is inside this one.';
+  if (Place(target).id == id) return 'That is this place.';
+  if (placesUnder(places, id).contains(Place(target).id)) return 'That place is inside this one.';
   return null;
 }
 
@@ -619,7 +621,7 @@ Map<int, num> stockInside(List<Map<String, dynamic>> places, List<Map<String, dy
   final under = placesUnder(places, id);
   final out = <int, num>{};
   for (final s in stockRows) {
-    if (under.contains(s['place_id'])) out[s['item_id'] as int] = (out[s['item_id'] as int] ?? 0) + (s['qty'] as num);
+    if (under.contains(StockLine(s).placeId)) out[StockLine(s).itemId!] = (out[StockLine(s).itemId!] ?? 0) + (StockLine(s).qty!);
   }
   return out..removeWhere((_, qty) => qty == 0);
 }
@@ -629,7 +631,7 @@ int itemsAt(List<Map<String, dynamic>> places, List<Map<String, dynamic>> stockR
   final here = {...placesUnder(places, id), id};
   return {
     for (final s in stockRows)
-      if (here.contains(s['place_id']) && s['qty'] != 0) s['item_id']
+      if (here.contains(StockLine(s).placeId) && StockLine(s).qty != 0) StockLine(s).itemId
   }.length;
 }
 
@@ -657,11 +659,11 @@ List<Map<String, dynamic>> tagRows(int itemId, int assetId, int placeId, num unt
     var left = k['qty'] as num;
     for (final a in assets) {
       if (left < 1) break;
-      if (a['item_id'] != item || !pool.remove(a['id'])) continue;
+      if (Unit(a).itemId != item || !pool.remove(Unit(a).id)) continue;
       left -= 1;
-      picked.add(a['tag'] as String);
+      picked.add(Unit(a).tag!);
       rows.add(movementRow(
-          kind: kind, itemId: item, qty: 1, from: placeId, to: placeId, personId: personId, activityId: activityId, byStaff: byStaff, assetId: a['id'] as int));
+          kind: kind, itemId: item, qty: 1, from: placeId, to: placeId, personId: personId, activityId: activityId, byStaff: byStaff, assetId: Unit(a).id!));
     }
     if (left > 0) {
       rows.add(movementRow(kind: kind, itemId: item, qty: left, from: placeId, to: placeId, personId: personId, activityId: activityId, byStaff: byStaff));
@@ -678,12 +680,12 @@ List<Map<String, dynamic>> foundRows(Map<String, dynamic> asset, Map<String, dyn
   return [
     movementRow(
         kind: from != null ? 'move' : (person != null ? 'return' : 'receive'),
-        itemId: asset['item_id'] as int,
+        itemId: Unit(asset).itemId!,
         qty: 1,
         from: from,
         to: placeId,
         personId: person,
-        assetId: asset['id'] as int,
+        assetId: Unit(asset).id!,
         byStaff: byStaff,
         note: 'stocktake')
   ];

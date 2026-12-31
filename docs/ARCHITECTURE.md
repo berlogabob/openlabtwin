@@ -132,4 +132,6 @@ This follows UNIDCOM RIMS, which learned the hard way that row-level security ha
 
 What's next is in [ROADMAP.md](ROADMAP.md). Deferred on purpose: RFID, procurement, professor and student sign-in, consultation self-booking, and local-first sync.
 
+The office’s `lib/models.dart` provides map-backed extension types for places, items, tagged units and stock lines, with nullable partial-select getters and numeric ID conversion.
+
 The office home shares reference lists across Bookings and Storage tabs; Ideas and TV are their own tabs, built only while open; More links to Video wall, Consultation hours and sign-out. Storage searches the catalogue and shows current loans and attention issues, with maintenance actions under Tools. Item and tagged-unit pages offer hand-out, take-back and move forms; place pages put counting first. Tagged loans sort by the asset-location timestamp; untagged loans have no timestamp and follow by item name.
