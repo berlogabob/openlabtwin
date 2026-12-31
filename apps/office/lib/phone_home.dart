@@ -55,7 +55,7 @@ class _PhoneHomeState extends State<PhoneHome> with WidgetsBindingObserver {
   LabNumbers? numbers;
   DateTime? checked;
   String? problem, numbersProblem;
-  bool watching = true;
+  bool watching = true, notStaff = false;
 
   @override
   void initState() {
@@ -89,17 +89,20 @@ class _PhoneHomeState extends State<PhoneHome> with WidgetsBindingObserver {
   Future<void> _loadAlerts() async {
     List<Alert>? found;
     String? wrong;
+    var stranger = false;
     try {
       found = await widget.alerts();
     } on CheckFailed catch (e) {
       wrong = e.message;
+      stranger = e.notStaff;
     } catch (e) {
       wrong = 'Could not check: $e';
     }
     final at = await widget.checkedAt();
     if (!mounted) return;
     setState(() {
-      alerts = found ?? alerts; // the last answer stays on a failed check, with the problem above it
+      notStaff = stranger;
+      alerts = stranger ? null : found ?? alerts; // the last answer stays on a failed check, with the problem above it
       problem = wrong;
       checked = at;
     });
@@ -137,7 +140,7 @@ class _PhoneHomeState extends State<PhoneHome> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final n = numbers;
+    final n = notStaff ? null : numbers; // the database gives others no rows, which would read as zeros
     return Scaffold(
       appBar: AppBar(
         title: const Text('Lab'),
