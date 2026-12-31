@@ -50,7 +50,7 @@ To remove access, set `is_staff = false` (RLS then shows them nothing) or delete
 
 Current staff: Andrey Dyakov (people id 4).
 
-Sign-in links may only return to `https://berlogabob.github.io/openlabtwin/office/**` and `http://127.0.0.1:8765/**` (local tests). Both are set in Supabase Auth → URL configuration, and in `supabase/config.toml` (`site_url`, `additional_redirect_urls`); a new project needs `supabase config push --project-ref <ref>` (answer n to the storage prompt), or links land on `localhost:3000`. Supabase's built-in mailer sends a few emails per hour. Enough for staff; if links stop arriving, configure custom SMTP.
+Sign-in links may only return to `https://berlogabob.github.io/openlabtwin/office/**` `http://127.0.0.1:8765/**` (local tests) and `org.openlabtwin.phone://login` (the phone app). They are set in Supabase Auth → URL configuration, and in `supabase/config.toml` (`site_url`, `additional_redirect_urls`); a new project needs `supabase config push --project-ref <ref>` (answer n to the storage prompt), or links land on `localhost:3000`. Supabase's built-in mailer sends a few emails per hour. Enough for staff; if links stop arriving, configure custom SMTP.
 
 ## The public write path ("Book me")
 
@@ -176,6 +176,17 @@ Edit `design/tokens/tokens.json`, then `python3 scripts/design_tokens.py` writes
 - `bash design/figcraft/build.sh check` checks the specs. After a change of a spec or a token run `bash design/figcraft/build.sh audit --queue` and commit `rebuild-queue.txt`; CI checks both.
 - The builder is anthorum's ([SPEC.md](https://github.com/anthorum/anthorum/blob/main/design/figcraft/SPEC.md)), at the commit named in `build.sh`.
 - `openlabtwin-screens.figcraft` is built from the specs on the Mac, with FigCraft running, from an up-to-date main: `bash design/figcraft/build.sh all --save`. Never edit or save it by hand.
+
+## Phone app
+
+A small Android app for staff: alerts, four numbers, links into the web office ([0069](decisions/0069-the-phone-app-checks-by-itself-no-push-service.md)). It lives in `apps/office` as a second start file, `lib/phone_app.dart`; `lib/phone_home.dart` is its screen, `lib/phone_watch.dart` the background check and the notifications. The web build does not contain it.
+
+- **Build** (on a computer with the Android SDK; the two values are the public ones CI uses): `cd apps/office && flutter build apk --release -t lib/phone_app.dart --dart-define=SUPABASE_URL=$(gh variable get SUPABASE_URL) --dart-define=SUPABASE_ANON_KEY=$(gh variable get SUPABASE_ANON_KEY)`. Build it on the same computer each time: Android updates an app only when it is signed with the same key.
+- **Signing key:** `android/key.properties` (never in git) names the keystore; without it the build uses the test key.
+- **Sign-in:** the mailed link returns to `org.openlabtwin.phone://login`. Without that address in Supabase Auth's redirect list the link opens the web office instead.
+- **Alerts** come from the staff view `alerts`. A new alert is a new key, a changed start, or a higher count; an error that repeats on every run is told once.
+- **Google code:** the office's QR scanner brings ML Kit into the app. The manifest removes the parts that start by themselves and send statistics; the app has no camera permission.
+- **No notifications for hours:** Android delays the checks of an app that is seldom opened. In the phone's settings, set the battery use of Lab phone to unrestricted; the app shows when it last checked.
 
 ## Network
 
