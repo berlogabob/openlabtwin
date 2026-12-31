@@ -362,7 +362,7 @@ class _BookingFormState extends State<BookingForm> {
     if (ok != true) return;
     if (item == null && newName.text.trim().isNotEmpty) {
       item = await addItem(newName.text, newKind);
-      refs.items.add(item!);
+      refs.items.add(Item(item!));
     }
     if (item == null) return;
     await setEquipment(a.id!, item!['id'] as int, num.tryParse(qty.text) ?? 1, false);

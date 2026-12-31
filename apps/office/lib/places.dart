@@ -29,15 +29,15 @@ Future<Rec?> editPlace(
   Rec? place,
   int? parentId,
 }) async {
-  final name = TextEditingController(text: place?['name'] as String? ?? '');
-  final code = TextEditingController(text: place?['code'] as String? ?? '');
-  var tier = place?['tier'] as String? ?? 'fast';
-  var type = place?['type'] as String?;
+  final name = TextEditingController(text: (place == null ? null : Place(place).name) ?? '');
+  final code = TextEditingController(text: (place == null ? null : Place(place).code) ?? '');
+  var tier = (place == null ? null : Place(place).tier) ?? 'fast';
+  var type = (place == null ? null : Place(place).type);
   final every = TextEditingController(
-    text: '${place?['count_every'] ?? ''}',
+    text: '${(place == null ? null : Place(place).countEvery) ?? ''}',
   );
-  int? parent = place == null ? parentId : place['parent_id'] as int?;
-  final isRoom = place?['kind'] == 'room';
+  int? parent = place == null ? parentId : Place(place).parentId;
+  final isRoom = (place == null ? null : Place(place).kind) == 'room';
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => StatefulBuilder(
@@ -59,7 +59,7 @@ Future<Rec?> editPlace(
                 textCapitalization: TextCapitalization.characters,
                 decoration: InputDecoration(
                   labelText: 'Code (e.g. B2-R1-S2)',
-                  helperText: place?['code'] == null
+                  helperText: (place == null ? null : Place(place).code) == null
                       ? null
                       : 'Changing it breaks printed labels and the Godot link.',
                   helperMaxLines: 2,
@@ -109,8 +109,8 @@ Future<Rec?> editPlace(
                 nullText: 'Top level',
                 options: [
                   for (final (p, _) in placeTree(refs.places))
-                    if (p['id'] != place?['id'])
-                      (p['id'] as int, refs.placeName(p['id'] as int)),
+                    if (Place(p).id != (place == null ? null : Place(place).id))
+                      (Place(p).id!, refs.placeName(Place(p).id!)),
                 ],
                 onChanged: (v) => set(() => parent = v),
               ),
@@ -153,13 +153,13 @@ Future<Rec?> editPlace(
       'type': type,
       // zones and rooms only organise the tree: nothing lies on them to count. A flag set by the seed stays
       // while the type does.
-      'structural': type == 'zone' || type == 'room' || (place?['structural'] == true && type == place?['type']),
+      'structural': type == 'zone' || type == 'room' || ((place == null ? null : Place(place).structural) == true && type == (place == null ? null : Place(place).type)),
       'count_every': days,
       if (!isRoom) ...{'kind': 'storage', 'tier': tier},
-    }, place?['id'] as int?);
+    }, (place == null ? null : Place(place).id));
     refs.places
-      ..removeWhere((p) => p['id'] == saved['id'])
-      ..add(saved);
+      ..removeWhere((p) => p.id == Place(saved).id)
+      ..add(Place(saved));
     return saved;
   } catch (e) {
     if (context.mounted) say(context, 'Could not save: $e');
@@ -213,8 +213,8 @@ class _PlacesPageState extends State<PlacesPage> {
                   left: 16.0 + 20 * depth,
                   right: kSpace16,
                 ),
-                title: Text(refs.placeName(p['id'] as int)),
-                subtitle: Text(placeListLine(p, rows.where((s) => s['place_id'] == p['id'] && s['qty'] != 0).length)),
+                title: Text(refs.placeName(Place(p).id!)),
+                subtitle: Text(placeListLine(p, rows.where((s) => StockLine(s).placeId == Place(p).id && StockLine(s).qty != 0).length)),
                 onTap: () async {
                   await Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -261,7 +261,7 @@ class _PlacePageState extends State<PlacePage> {
   final moving = <int, Rec>{};
   var _untagged = <int, num>{}; // last computed, for tagging
 
-  int get id => place['id'] as int;
+  int get id => Place(place).id!;
 
   Future<(List<Rec>, List<Rec>)> _load() async => widget.loader == null
       ? (await stock(), await assetPlaces())
@@ -279,8 +279,8 @@ class _PlacePageState extends State<PlacePage> {
   ) {
     final total = {
       for (final s in stockRows)
-        if (s['place_id'] == id && s['qty'] != 0)
-          s['item_id'] as int: s['qty'] as num,
+        if (StockLine(s).placeId == id && StockLine(s).qty != 0)
+          StockLine(s).itemId!: StockLine(s).qty!,
     };
     final hereIds = {
       for (final w in where)
@@ -288,11 +288,11 @@ class _PlacePageState extends State<PlacePage> {
     };
     final tagged = [
       for (final a in refs.assets)
-        if (hereIds.contains(a['id'])) a,
+        if (hereIds.contains(Unit(a).id)) a,
     ];
     final untagged = {
       for (final e in total.entries)
-        e.key: e.value - tagged.where((a) => a['item_id'] == e.key).length,
+        e.key: e.value - tagged.where((a) => Unit(a).itemId == e.key).length,
     };
     return (total, untagged, tagged);
   }
@@ -324,17 +324,17 @@ class _PlacePageState extends State<PlacePage> {
     try {
       final result = await countPlace(id, counted, seen, moves: moving.values.toList());
       final missing = {...(result['missing'] as List? ?? const [])};
-      for (final a in [...tagged, ...refs.assets.where((a) => moving.containsKey(a['id']))]) {
-        if (missing.contains(a['id'])) {
+      for (final a in [...tagged, ...refs.assets.where((a) => moving.containsKey(Unit(a).id))]) {
+        if (missing.contains(Unit(a).id)) {
           a['condition'] = 'missing';
-        } else if (a['condition'] == 'missing') {
+        } else if (Unit(a).condition == 'missing') {
           a['condition'] = 'ok';
         }
       }
       place = {...place, 'counted_at': result['counted_at']};
       refs.places
-        ..removeWhere((p) => p['id'] == id)
-        ..add(place);
+        ..removeWhere((p) => p.id == id)
+        ..add(Place(place));
       if (mounted) {
         say(
           context,
@@ -376,7 +376,7 @@ class _PlacePageState extends State<PlacePage> {
                 value: itemId,
                 options: [
                   for (final i in refs.items)
-                    (i['id'] as int, i['name'] as String),
+                    (Item(i).id!, Item(i).name!),
                 ],
                 onChanged: (v) => set(() => itemId = v),
               ),
@@ -413,17 +413,17 @@ class _PlacePageState extends State<PlacePage> {
       await addMovements(
         tagRows(
           itemId!,
-          a['id'] as int,
+          Unit(a).id!,
           id,
           _untagged[itemId] ?? 0,
           byStaff: refs.me,
         ),
       );
-      refs.assets.add(a);
+      refs.assets.add(Unit(a));
       if (mounted) {
         say(
           context,
-          'Tagged ${a['tag']}. Print its label with scripts/labels.py --assets.',
+          'Tagged ${Unit(a).tag}. Print its label with scripts/labels.py --assets.',
         );
       }
       _reload();
@@ -439,10 +439,10 @@ class _PlacePageState extends State<PlacePage> {
     final a = refs.assets
         .where(
           (a) =>
-              a['tag'] == typed.toUpperCase() ||
-              (a['serial'] != null &&
+              Unit(a).tag == typed.toUpperCase() ||
+              (Unit(a).serial != null &&
                   normaliseSerial(typed).isNotEmpty &&
-                  normaliseSerial(a['serial'] as String) ==
+                  normaliseSerial(Unit(a).serial!) ==
                       normaliseSerial(typed)),
         )
         .firstOrNull;
@@ -454,7 +454,7 @@ class _PlacePageState extends State<PlacePage> {
     }
     final rows = foundRows(
       a,
-      where.where((w) => w['asset_id'] == a['id']).firstOrNull,
+      where.where((w) => w['asset_id'] == Unit(a).id).firstOrNull,
       id,
       byStaff: refs.me,
     );
@@ -464,14 +464,14 @@ class _PlacePageState extends State<PlacePage> {
       if (!mounted) return;
       found.clear();
       setState(() {
-        seen.add(a['id'] as int);
+        seen.add(Unit(a).id!);
         if (kind == 'receive') data = _load();
-        if (kind == 'move' || kind == 'return') moving[a['id'] as int] = rows.single;
+        if (kind == 'move' || kind == 'return') moving[Unit(a).id!] = rows.single;
       });
       say(context, switch (kind) {
-        null => '${a['tag']} is listed here: ticked.',
-        'receive' => '${a['tag']} recorded as here (receive), ticked.',
-        _ => '${a['tag']} is ${_from(rows.single)}. It moves here when you save the count.',
+        null => '${Unit(a).tag} is listed here: ticked.',
+        'receive' => '${Unit(a).tag} recorded as here (receive), ticked.',
+        _ => '${Unit(a).tag} is ${_from(rows.single)}. It moves here when you save the count.',
       });
     } catch (e) {
       if (mounted) say(context, 'Could not record: $e');
@@ -502,7 +502,7 @@ class _PlacePageState extends State<PlacePage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Cells get the codes ${place['code']}-A1, ${place['code']}-B1 and so on: '
+              'Cells get the codes ${Place(place).code}-A1, ${Place(place).code}-B1 and so on: '
               'letter = column from the left, number = row from the top. Cells that exist stay.',
             ),
             TextField(
@@ -536,11 +536,11 @@ class _PlacePageState extends State<PlacePage> {
       return say(context, 'Type 1 to 26 columns and 1 to 99 rows.');
     }
     try {
-      final added = await addCells(place['code'] as String, c, r);
+      final added = await addCells(Place(place).code!, c, r);
       final fresh = await loadPlaces();
       refs.places
         ..clear()
-        ..addAll(fresh);
+        ..addAll(fresh.cast<Place>());
       if (mounted) {
         say(context, added == 0 ? 'These cells exist already.' : 'Added $added cells.');
         setState(() {});
@@ -597,13 +597,13 @@ class _PlacePageState extends State<PlacePage> {
     );
     if (target == null || !mounted) return;
     try {
-      final saved = await savePlace({'parent_id': target['id']}, id);
+      final saved = await savePlace({'parent_id': Place(target).id}, id);
       refs.places
-        ..removeWhere((p) => p['id'] == id)
-        ..add(saved);
+        ..removeWhere((p) => p.id == id)
+        ..add(Place(saved));
       if (mounted) {
         setState(() => place = saved);
-        say(context, 'Moved into ${refs.placeName(target['id'] as int)}.');
+        say(context, 'Moved into ${refs.placeName(Place(target).id!)}.');
       }
     } catch (e) {
       if (mounted) say(context, 'Could not move: $e');
@@ -635,9 +635,9 @@ class _PlacePageState extends State<PlacePage> {
 
   @override
   Widget build(BuildContext context) {
-    final parent = place['parent_id'] == null
+    final parent = Place(place).parentId == null
         ? null
-        : refs.placeName(place['parent_id'] as int);
+        : refs.placeName(Place(place).parentId!);
     return Scaffold(
       appBar: AppBar(
         // opened from a QR label: nothing to go back to, so offer the office instead
@@ -675,9 +675,9 @@ class _PlacePageState extends State<PlacePage> {
                 value: 'add',
                 child: Text('Add a place inside'),
               ),
-              if (place['code'] != null)
+              if (Place(place).code != null)
                 const PopupMenuItem(value: 'cells', child: Text('Add cells')),
-              if (place['kind'] != 'room')
+              if (Place(place).kind != 'room')
                 const PopupMenuItem(
                   value: 'move',
                   child: Text('Move to another place'),
@@ -705,20 +705,20 @@ class _PlacePageState extends State<PlacePage> {
             padding: const EdgeInsets.only(bottom: 80),
             children: [
               // a room or a zone only organises the tree: nothing lies on it to count
-              if (!counting && place['structural'] != true)
+              if (!counting && Place(place).structural != true)
                 Padding(
                   padding: const EdgeInsets.all(kSpace16),
                   child: FilledButton(
                     onPressed: () => _startCount(untagged),
-                    child: Text('Count this ${place['type'] ?? 'place'}'),
+                    child: Text('Count this ${Place(place).type ?? 'place'}'),
                   ),
                 ),
               ListTile(
                 title: Text(
                   [
                     if (parent != null) 'in $parent',
-                    place['type'] ?? place['tier'] ?? place['kind'],
-                    _day(place['counted_at']),
+                    Place(place).type ?? Place(place).tier ?? Place(place).kind,
+                    _day(Place(place).countedAt),
                   ].join(' · '),
                 ),
                 subtitle: counting
@@ -774,8 +774,8 @@ class _PlacePageState extends State<PlacePage> {
                 const SectionTitle('Inside'),
                 for (final child in inside)
                   ListTile(
-                    title: Text(refs.placeName(child['id'] as int)),
-                    subtitle: Text(_items(itemsAt(refs.places, loaded.$1, child['id']))),
+                    title: Text(refs.placeName(Place(child).id!)),
+                    subtitle: Text(_items(itemsAt(refs.places, loaded.$1, Place(child).id))),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () async {
                       await Navigator.of(context).push(
@@ -829,7 +829,7 @@ class _PlacePageState extends State<PlacePage> {
                             TextButton(
                               onPressed: () async {
                                 final item = refs.items
-                                    .where((i) => i['id'] == e.key)
+                                    .where((i) => Item(i).id == e.key)
                                     .firstOrNull;
                                 if (item != null &&
                                     await everydayMovement(
@@ -850,15 +850,15 @@ class _PlacePageState extends State<PlacePage> {
                 ),
               if (counting && moving.isNotEmpty) ...[
                 const SectionTitle('Moves here when saved'),
-                for (final a in refs.assets.where((a) => moving.containsKey(a['id'])))
+                for (final a in refs.assets.where((a) => moving.containsKey(Unit(a).id)))
                   CheckboxListTile(
                     value: true,
                     onChanged: (_) => setState(() {
-                      moving.remove(a['id']);
-                      seen.remove(a['id']);
+                      moving.remove(Unit(a).id);
+                      seen.remove(Unit(a).id);
                     }),
-                    title: Text('${a['tag']} · ${refs.itemNames[a['item_id']]}'),
-                    subtitle: Text(capital(_from(moving[a['id']]!))),
+                    title: Text('${Unit(a).tag} · ${refs.itemNames[Unit(a).itemId]}'),
+                    subtitle: Text(capital(_from(moving[Unit(a).id]!))),
                   ),
               ],
               if (tagged.isNotEmpty)
@@ -866,27 +866,27 @@ class _PlacePageState extends State<PlacePage> {
               for (final a in tagged)
                 counting
                     ? CheckboxListTile(
-                        value: seen.contains(a['id']),
+                        value: seen.contains(Unit(a).id),
                         onChanged: (v) => setState(
                           () => v!
-                              ? seen.add(a['id'] as int)
-                              : seen.remove(a['id']),
+                              ? seen.add(Unit(a).id!)
+                              : seen.remove(Unit(a).id),
                         ),
                         title: Text(
-                          '${a['tag']} · ${refs.itemNames[a['item_id']]}',
+                          '${Unit(a).tag} · ${refs.itemNames[Unit(a).itemId]}',
                         ),
-                        subtitle: a['serial'] == null
+                        subtitle: Unit(a).serial == null
                             ? null
-                            : Text('${a['serial']}'),
+                            : Text('${Unit(a).serial}'),
                       )
                     : ListTile(
                         title: Text(
-                          '${a['tag']} · ${refs.itemNames[a['item_id']]}',
+                          '${Unit(a).tag} · ${refs.itemNames[Unit(a).itemId]}',
                         ),
                         subtitle: Text(
                           [
-                            if (a['serial'] != null) a['serial'],
-                            capital(a['condition'] as String),
+                            if (Unit(a).serial != null) Unit(a).serial,
+                            capital(Unit(a).condition!),
                           ].join(' · '),
                         ),
                         trailing: TextButton(
@@ -911,7 +911,7 @@ class _PlacePageState extends State<PlacePage> {
                   onTap: () => Navigator.push(context, MaterialPageRoute<void>(
                     builder: (_) => LoanHistoryPage(
                       refs: refs,
-                      title: '${place['code'] ?? place['name']}',
+                      title: '${Place(place).code ?? Place(place).name}',
                       placeIds: [id, ...placesUnder(refs.places, id).cast<int>()],
                     ),
                   )),
@@ -983,13 +983,13 @@ Future<void> changeCondition(BuildContext context, Rec asset, {
   Future<void> Function({required int itemId, int? assetId, required Uint8List bytes, Uint8List? thumb, required String state, String? note})? savePhoto,
 }) async {
   final condition = await showDialog<String>(context: context, builder: (c) => SimpleDialog(
-    title: Text('${asset['tag']} is…'),
+    title: Text('${Unit(asset).tag} is…'),
     children: [for (final value in const ['ok', 'broken', 'missing', 'disassembled'])
       SimpleDialogOption(onPressed: () => Navigator.pop(c, value), child: Text(value))],
   ));
   if (condition == null || !context.mounted) return;
   try {
-    await (update ?? updateAssets)([asset['id'] as int], {'condition': condition});
+    await (update ?? updateAssets)([Unit(asset).id!], {'condition': condition});
     asset['condition'] = condition;
     if (!context.mounted || (condition != 'broken' && condition != 'disassembled')) return;
     final take = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
@@ -1001,7 +1001,7 @@ Future<void> changeCondition(BuildContext context, Rec asset, {
     ));
     if (take == true) {
       final picked = await (pick ?? pickPhoto)();
-      if (picked != null) await (savePhoto ?? addItemPhoto)(itemId: asset['item_id'] as int, assetId: asset['id'] as int, bytes: picked.full, thumb: picked.thumb, state: condition);
+      if (picked != null) await (savePhoto ?? addItemPhoto)(itemId: Unit(asset).itemId!, assetId: Unit(asset).id!, bytes: picked.full, thumb: picked.thumb, state: condition);
     }
   } catch (e) {
     if (context.mounted) say(context, 'Could not save: $e');
