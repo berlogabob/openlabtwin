@@ -6,6 +6,9 @@ import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'logic.dart';
+import 'models.dart';
+
+export 'models.dart';
 
 SupabaseClient get db => Supabase.instance.client;
 
@@ -18,19 +21,23 @@ class TimeoutClient extends http.BaseClient {
       _inner.send(request).timeout(const Duration(seconds: 20));
 }
 
-typedef Rec = Map<String, dynamic>;
-
 /// Reference lists the pages need, loaded once per page.
 class Refs {
-  Refs(this.places, this.people, this.orgs, this.items, this.assets, this.me);
-  final List<Rec> places, people, orgs, items, assets;
+  Refs(List<Rec> places, this.people, this.orgs, List<Rec> items, List<Rec> assets, this.me)
+      : places = places as List<Place>,
+        items = items as List<Item>,
+        assets = assets as List<Unit>;
+  final List<Place> places;
+  final List<Item> items;
+  final List<Unit> assets;
+  final List<Rec> people, orgs;
   final int? me; // the signed-in staff member's people.id
-  List<Rec> get rooms => [for (final p in places) if (p['kind'] == 'room') p];
-  Map<int, String> get itemNames => {for (final i in items) i['id'] as int: i['name'] as String};
-  Rec? placeByCode(String code) => places.where((p) => p['code'] == code).firstOrNull;
+  List<Rec> get rooms => [for (final p in places) if (p.kind == 'room') p];
+  Map<int, String> get itemNames => {for (final i in items) i.id!: i.name!};
+  Rec? placeByCode(String code) => places.where((p) => p.code == code).firstOrNull;
   String placeName(int? id) {
-    final p = places.where((p) => p['id'] == id).firstOrNull;
-    return p == null ? '?' : (p['code'] == null ? p['name'] as String : '${p['code']} · ${p['name']}');
+    final p = places.where((p) => p.id == id).firstOrNull;
+    return p == null ? '?' : (p.code == null ? p.name! : '${p.code} · ${p.name}');
   }
 }
 

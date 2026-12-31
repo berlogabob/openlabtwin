@@ -33,13 +33,13 @@ Future<bool> recordMovement(
           value: value,
           options: [
             for (final (p, _) in placeTree(refs.places))
-              (p['id'] as int, refs.placeName(p['id'] as int)),
+              (Place(p).id!, refs.placeName(Place(p).id!)),
           ],
           onChanged: (v) => set(() => change(v)),
         );
         final tagged = [
           for (final a in refs.assets)
-            if (a['item_id'] == itemId) a,
+            if (Unit(a).itemId == itemId) a,
         ];
         return AlertDialog(
           title: const Text('Record movement'),
@@ -63,7 +63,7 @@ Future<bool> recordMovement(
                   value: itemId,
                   options: [
                     for (final i in refs.items)
-                      (i['id'] as int, '${i['name']} (${i['kind']})'),
+                      (Item(i).id!, '${Item(i).name} (${Item(i).kind})'),
                   ],
                   onChanged: (v) => set(() => (itemId, assetId) = (v, null)),
                 ),
@@ -97,8 +97,8 @@ Future<bool> recordMovement(
                     options: [
                       for (final a in tagged)
                         (
-                          a['id'] as int,
-                          '${a['tag']}${a['serial'] == null ? '' : ' · ${a['serial']}'}',
+                          Unit(a).id!,
+                          '${Unit(a).tag}${Unit(a).serial == null ? '' : ' · ${Unit(a).serial}'}',
                         ),
                     ],
                     onChanged: (v) => set(() {
@@ -170,8 +170,8 @@ Future<bool> recordMovement(
         return false;
       }
       final item = await addItem(newName.text, newKind);
-      refs.items.add(item);
-      itemId = item['id'] as int;
+      refs.items.add(Item(item));
+      itemId = Item(item).id!;
     }
     final row = movementRow(
       kind: kind,
@@ -201,17 +201,17 @@ Future<bool> recordMovement(
 
 /// An item's details: its note from the spreadsheet, and whether the public /kit/ list offers it.
 Future<void> showItem(BuildContext context, Rec i) async {
-  var lendable = i['lendable'] == true;
+  var lendable = Item(i).lendable == true;
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, set) => AlertDialog(
-        title: Text(i['name'] as String),
+        title: Text(Item(i).name!),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (i['note'] != null) Text(i['note'] as String),
+            if (Item(i).note != null) Text(Item(i).note!),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Can be requested (public equipment list)'),
@@ -233,9 +233,9 @@ Future<void> showItem(BuildContext context, Rec i) async {
       ),
     ),
   );
-  if (ok != true || lendable == (i['lendable'] == true)) return;
+  if (ok != true || lendable == (Item(i).lendable == true)) return;
   try {
-    await setLendable(i['id'] as int, lendable);
+    await setLendable(Item(i).id!, lendable);
     i['lendable'] = lendable;
   } catch (e) {
     if (context.mounted) say(context, 'Could not save: $e');

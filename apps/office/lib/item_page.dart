@@ -47,18 +47,18 @@ Future<bool> everydayMovement(
 }) async {
   final available =
       stockRows
-          .where((s) => s['item_id'] == item['id'] && (s['qty'] as num) > 0)
+          .where((s) => StockLine(s).itemId == Item(item).id && (StockLine(s).qty!) > 0)
           .toList()
-        ..sort((a, b) => (b['qty'] as num).compareTo(a['qty'] as num));
+        ..sort((a, b) => StockLine(b).qty!.compareTo(StockLine(a).qty!));
   int? from =
       location?['place_id'] as int? ??
-      available.firstOrNull?['place_id'] as int?;
+      (available.firstOrNull == null ? null : StockLine(available.first).placeId);
   int? to = action == 'Take back' && asset != null
       ? (history.where((h) => h['kind'] == 'issue').firstOrNull?['from_place']
             as int?)
       : null;
   final holders = loans
-      .where((l) => l['item_id'] == item['id'] && (l['qty'] as num) > 0)
+      .where((l) => l['item_id'] == Item(item).id && (l['qty'] as num) > 0)
       .map((l) => l['person_id'] as int?)
       .toSet();
   // One holder means nothing to ask (user 2026-12-04).
@@ -81,8 +81,8 @@ Future<bool> everydayMovement(
           value: value,
           options: [
             for (final p in refs.places)
-              if (action != 'Use' || available.any((s) => s['place_id'] == p['id']))
-              (p['id'] as int, refs.placeName(p['id'] as int)),
+              if (action != 'Use' || available.any((s) => StockLine(s).placeId == Place(p).id))
+              (Place(p).id!, refs.placeName(Place(p).id!)),
           ],
           onChanged: (v) => set(() => change(v)),
         );
@@ -105,7 +105,7 @@ Future<bool> everydayMovement(
                         if (action != 'Take back' ||
                             loans.any(
                               (l) =>
-                                  l['item_id'] == item['id'] &&
+                                  l['item_id'] == Item(item).id &&
                                   l['person_id'] == p['id'] &&
                                   (l['qty'] as num) > 0,
                             ))
@@ -243,7 +243,7 @@ Future<bool> everydayMovement(
                               : action == 'Take back'
                               ? 'return'
                               : action == 'Use' ? 'consume' : 'move',
-                          itemId: item['id'] as int,
+                          itemId: Item(item).id!,
                           qty: asset == null
                               ? num.tryParse(qty.text.trim()) ?? 0
                               : 1,
@@ -251,7 +251,7 @@ Future<bool> everydayMovement(
                           to: to,
                           personId: person,
                           byStaff: refs.me,
-                          assetId: asset?['id'] as int?,
+                          assetId: (asset == null ? null : Unit(asset).id),
                         );
                         if (action == 'Hand out' && course.text.trim().isNotEmpty) {
                           row['course'] = course.text.trim();
@@ -279,7 +279,7 @@ Future<bool> everydayMovement(
     ),
   );
   if (result == true && context.mounted) {
-    final name = asset?['tag'] ?? item['name'];
+    final name = (asset == null ? null : Unit(asset).tag) ?? Item(item).name;
     final who =
         refs.people.where((p) => p['id'] == person).firstOrNull?['name'] ?? '?';
     say(
@@ -322,13 +322,13 @@ class ItemPage extends StatefulWidget {
 class _ItemPageState extends State<ItemPage> {
   late Future<ItemRows> data = load();
   late Future<List<Rec>> photos = loadPhotos();
-  Future<List<Rec>> loadPhotos() => widget.loadPhotos != null ? widget.loadPhotos!(widget.item['id'] as int) : widget.loader != null ? Future.value([]) : itemPhotos(widget.item['id'] as int);
+  Future<List<Rec>> loadPhotos() => widget.loadPhotos != null ? widget.loadPhotos!(Item(widget.item).id!) : widget.loader != null ? Future.value([]) : itemPhotos(Item(widget.item).id!);
   Future<ItemRows> load() async => widget.loader == null
       ? (
           await stock(),
           await onLoan(),
           await assetPlaces(),
-          await itemHistory(widget.item['id'] as int),
+          await itemHistory(Item(widget.item).id!),
         )
       : widget.loader!();
   void reload() => setState(() {
@@ -337,7 +337,7 @@ class _ItemPageState extends State<ItemPage> {
   });
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('${widget.item['name']}')),
+    appBar: AppBar(title: Text('${Item(widget.item).name}')),
     body: FutureBuilder<ItemRows>(
       future: data,
       builder: (context, snap) {
@@ -349,9 +349,9 @@ class _ItemPageState extends State<ItemPage> {
         }
         final (stocks, loans, locations, history) = snap.data!;
         final item = widget.item, refs = widget.refs;
-        final (:shelves, :held, :total) = itemStock(stocks, loans, item['id']);
+        final (:shelves, :held, :total) = itemStock(stocks, loans, Item(item).id);
         final units = refs.assets
-            .where((a) => a['item_id'] == item['id'])
+            .where((a) => Unit(a).itemId == Item(item).id)
             .toList();
         String person(Object? id) =>
             '${refs.people.where((p) => p['id'] == id).firstOrNull?['name'] ?? '?'}';
@@ -374,7 +374,7 @@ class _ItemPageState extends State<ItemPage> {
                     try {
                       final picked = await (widget.pickPhoto ?? pickPhoto)();
                       if (picked != null) {
-                        await (widget.savePhoto ?? addItemPhoto)(itemId: item['id'] as int, bytes: picked.full, thumb: picked.thumb, state: 'reference');
+                        await (widget.savePhoto ?? addItemPhoto)(itemId: Item(item).id!, bytes: picked.full, thumb: picked.thumb, state: 'reference');
                         if (mounted) reload();
                       }
                     } catch (e) {
@@ -385,10 +385,10 @@ class _ItemPageState extends State<ItemPage> {
                 ]);
               },
             ),
-            Text('${capital('${item['kind'] ?? ''}')} · Total $total'),
+            Text('${capital(Item(item).kind ?? '')} · Total $total'),
             SwitchListTile(
               title: const Text('Consumable'),
-              value: item['kind'] == 'consumable',
+              value: Item(item).kind == 'consumable',
               onChanged: (v) async {
                 final kind = v
                     ? 'consumable'
@@ -410,7 +410,7 @@ class _ItemPageState extends State<ItemPage> {
                       );
                 if (kind == null) return;
                 try {
-                  await (widget.saveKind ?? setItemKind)(item['id'] as int, kind);
+                  await (widget.saveKind ?? setItemKind)(Item(item).id!, kind);
                   item['kind'] = kind;
                   if (mounted) reload();
                 } catch (e) {
@@ -422,12 +422,12 @@ class _ItemPageState extends State<ItemPage> {
               spacing: kSpace8,
               children: [
                 for (final action in [
-                  if (item['kind'] == 'consumable') 'Use' else 'Hand out',
-                  if (item['kind'] != 'consumable' && (held.isNotEmpty ||
+                  if (Item(item).kind == 'consumable') 'Use' else 'Hand out',
+                  if (Item(item).kind != 'consumable' && (held.isNotEmpty ||
                       locations.any(
                         (l) =>
                             l['person_id'] != null &&
-                            units.any((a) => a['id'] == l['asset_id']),
+                            units.any((a) => Unit(a).id == l['asset_id']),
                       )))
                     'Take back',
                   'Move',
@@ -447,8 +447,8 @@ class _ItemPageState extends State<ItemPage> {
             const SectionTitle('Where', indent: 0),
             for (final s in shelves)
               ListTile(
-                title: Text(refs.placeName(s['place_id'] as int?)),
-                trailing: Text('${s['qty']} here'),
+                title: Text(refs.placeName(StockLine(s).placeId)),
+                trailing: Text('${StockLine(s).qty} here'),
               ),
             const SectionTitle('Out with', indent: 0),
             for (final l in held)
@@ -458,20 +458,20 @@ class _ItemPageState extends State<ItemPage> {
               ),
             for (final a in units)
               if (locations.any(
-                (l) => l['asset_id'] == a['id'] && l['person_id'] != null,
+                (l) => l['asset_id'] == Unit(a).id && l['person_id'] != null,
               ))
                 ListTile(
                   title: Text(
-                    '${a['tag']} · ${person(locations.firstWhere((l) => l['asset_id'] == a['id'])['person_id'])}',
+                    '${Unit(a).tag} · ${person(locations.firstWhere((l) => l['asset_id'] == Unit(a).id)['person_id'])}',
                   ),
                 ),
             const SectionTitle('Units', indent: 0),
             for (final a in units)
               ListTile(
-                title: Text('${a['tag']}'),
+                title: Text('${Unit(a).tag}'),
                 subtitle: Text(
-                  '${a['serial'] ?? '—'} · ${a['condition'] ?? '—'} · ${() {
-                    final l = locations.where((l) => l['asset_id'] == a['id']).firstOrNull;
+                  '${Unit(a).serial ?? '—'} · ${Unit(a).condition ?? '—'} · ${() {
+                    final l = locations.where((l) => l['asset_id'] == Unit(a).id).firstOrNull;
                     return l?['person_id'] != null ? person(l!['person_id']) : refs.placeName(l?['place_id'] as int?);
                   }()}',
                 ),
@@ -489,7 +489,7 @@ class _ItemPageState extends State<ItemPage> {
               title: const Text('Loan history'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(context, MaterialPageRoute<void>(
-                builder: (_) => LoanHistoryPage(refs: refs, title: '${item['name']}', itemId: item['id'] as int),
+                builder: (_) => LoanHistoryPage(refs: refs, title: '${Item(item).name}', itemId: Item(item).id!),
               )),
             ),
             const SectionTitle('History', indent: 0),
@@ -500,13 +500,13 @@ class _ItemPageState extends State<ItemPage> {
                 title: Text(movementWords(h, refs)),
                 subtitle: Text(whenWords(h['at'] as String?)),
               ),
-            if (item['note'] != null) ListTile(title: Text('${item['note']}')),
+            if (Item(item).note != null) ListTile(title: Text('${Item(item).note}')),
             SwitchListTile(
               title: const Text('Can be requested (public equipment list)'),
-              value: item['lendable'] == true,
+              value: Item(item).lendable == true,
               onChanged: (v) async {
                 try {
-                  await setLendable(item['id'] as int, v);
+                  await setLendable(Item(item).id!, v);
                   setState(() => item['lendable'] = v);
                 } catch (e) {
                   if (context.mounted) say(context, 'Could not save: $e');
