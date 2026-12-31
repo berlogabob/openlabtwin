@@ -41,7 +41,7 @@ select 'job:' || job || ':late', 'node', 'warning', label || ' did not run', nul
 from jobs where error is null and coalesce(ok_at < now() - late_after, true)
   and (job = 'offsite' or not exists (select 1 from tv where silent))
 union all
-select 'tv:error', 'tv', 'warning', 'The TV list could not be built', left(error, 200), error_at, 1
+select 'tv:error', 'tv', 'warning', 'The TV list could not be built', left(error, 200), built_at, 1  -- error_at moves with every failed run; the last good build does not
 from tv where error is not null and not silent
 union all
 select 'tv:files', 'tv', 'warning', 'TV pages without their file', null, null, count(*)::int
@@ -52,7 +52,7 @@ union all
 select 'wall:silent', 'wall', 'warning', 'The video wall does not answer', null, seen_at, 1
 from wall where silent
 union all
-select 'wall:error', 'wall', 'warning', 'The video wall reports a fault', left(error, 200), error_at, 1
+select 'wall:error', 'wall', 'warning', 'The video wall reports a fault', left(error, 200), null, 1  -- its error_at moves too, so no start is known
 from wall where error is not null and not silent
 union all
 select 'wall:screens', 'wall', case when bool_and(not is_on) then 'urgent' else 'warning' end,
