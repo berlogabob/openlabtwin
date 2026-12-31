@@ -4,7 +4,7 @@ Usage: uv run python scripts/twin.py
 Writes ~/twin-out/twin.json (TWIN_OUT); nginx serves it on the lab network as /twin/twin.json, see docs/edge-node.md.
 The twin (github.com/berlogabob/olt-twin) matches a node to a place by its code and shows what the place holds.
 Runs with the service key, so it selects explicit columns and never a person: a unit on loan has no place and
-on_loan = true, loans are totals per item. assert_shape() checks the keys before anything is written.
+on_loan = true, loans (out now) and history (ever lent) are totals per item. assert_shape() checks the keys before anything is written.
 """
 import json
 import os
@@ -21,6 +21,7 @@ KEYS = {
     "stock": {"place", "item", "name", "qty"},
     "units": {"tag", "item", "name", "place", "condition", "on_loan"},
     "loans": {"item", "name", "qty"},
+    "history": {"item", "name", "loans", "units", "last_on"},
 }
 
 
@@ -33,6 +34,7 @@ def read_rows(db):
         "assets": select(db, "assets", {"select": "id,item_id,tag,condition", "order": "id"}),
         "where": select(db, "asset_place", {"select": "asset_id,place_id,person_id", "order": "asset_id"}),
         "loans": select(db, "on_loan", {"select": "item_id,qty", "order": "item_id"}),
+        "history": select(db, "loan_counts", {"select": "item_id,loans,units,last_on", "order": "item_id"}),
     }
 
 
@@ -71,8 +73,10 @@ def build(rows, stamp, generated_at):
     for r in rows["loans"]:
         out[r["item_id"]] = out.get(r["item_id"], 0) + r["qty"]
     loans = [{"item": item, "name": names.get(item, ""), "qty": qty} for item, qty in sorted(out.items()) if qty]
+    history = [{"item": r["item_id"], "name": names[r["item_id"]], "loans": r["loans"], "units": r["units"], "last_on": r["last_on"]}
+               for r in rows["history"] if r["item_id"] in names]
     return {"generated_at": generated_at, "stamp": stamp, "places": sorted(places, key=lambda p: p["code"]),
-            "stock": stock, "units": sorted(units, key=lambda u: u["tag"]), "loans": loans}
+            "stock": stock, "units": sorted(units, key=lambda u: u["tag"]), "loans": loans, "history": history}
 
 
 def assert_shape(twin):

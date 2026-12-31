@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import 'data.dart';
 import 'inventory.dart';
+import 'loan_history.dart';
 import 'logic.dart';
 import 'pick.dart';
 import 'pick_photo.dart';
@@ -464,6 +465,13 @@ class _ItemPageState extends State<ItemPage> {
                   if (mounted) reload();
                 },
               ),
+            ListTile(
+              title: const Text('Loan history'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(context, MaterialPageRoute<void>(
+                builder: (_) => LoanHistoryPage(refs: refs, title: '${item['name']}', itemId: item['id'] as int),
+              )),
+            ),
             const SectionTitle('History', indent: 0),
             if (history.isEmpty)
               const ListTile(title: Text('No movements recorded.')),

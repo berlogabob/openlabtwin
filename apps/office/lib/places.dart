@@ -10,6 +10,7 @@ import 'bookings.dart';
 import 'data.dart';
 import 'inventory.dart';
 import 'item_page.dart';
+import 'loan_history.dart';
 import 'logic.dart';
 import 'pick.dart';
 import 'pick_photo.dart';
@@ -878,6 +879,19 @@ class _PlacePageState extends State<PlacePage> {
                           if (mounted) _reload();
                         },
                       ),
+              if (!counting)
+                ListTile(
+                  title: const Text('Loan history'),
+                  subtitle: const Text('What was lent from here, and from the places inside'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(context, MaterialPageRoute<void>(
+                    builder: (_) => LoanHistoryPage(
+                      refs: refs,
+                      title: '${place['code'] ?? place['name']}',
+                      placeIds: [id, ...placesUnder(refs.places, id).cast<int>()],
+                    ),
+                  )),
+                ),
             ],
           ));
         },

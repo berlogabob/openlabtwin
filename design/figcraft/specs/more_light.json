@@ -13,6 +13,16 @@
  "body": [
   {
    "t": "tile",
+   "title": "Alerts",
+   "sub": "What needs a look",
+   "lead": "notifications",
+   "pad": [
+    "s8",
+    "s16"
+   ]
+  },
+  {
+   "t": "tile",
    "title": "Consultation hours",
    "lead": "schedule",
    "pad": [

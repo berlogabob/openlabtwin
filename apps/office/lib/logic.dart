@@ -200,10 +200,6 @@ String placeListLine(Map<String, dynamic> p, int items, {DateTime? now}) {
 }
 
 
-bool isGone(int itemId, List<Map<String, dynamic>> stock, List<Map<String, dynamic>> loans) =>
-    stock.where((s) => s['item_id'] == itemId).fold<num>(0, (total, s) => total + (s['qty'] as num)) == 0 &&
-    !loans.any((l) => l['item_id'] == itemId && (l['qty'] as num) > 0);
-
 /// A `movements` row, checked against the same shape rule the database enforces (movement_shape).
 /// Fields a kind doesn't use are sent as null, so the check constraint never trips on leftovers.
 Map<String, dynamic> movementRow({
@@ -945,3 +941,45 @@ String renderWords(String job) => switch (job) {
 
 /// Why two ideas match: the AI's reason and how close they are.
 String matchWords(Map<String, dynamic> m) => '${m['reason']} · ${((m['score'] as num) * 100).round()} % match';
+
+const _levels = ['urgent', 'warning', 'info'];
+
+/// Urgent first; inside a level as the database sent them.
+List<Map<String, dynamic>> sortAlerts(List<Map<String, dynamic>> rows) => [
+  for (final level in _levels) ...rows.where((r) => r['level'] == level),
+];
+
+/// "Wall screens are off (3)"; a single fault needs no number.
+String alertTitle(Map<String, dynamic> r) => (r['n'] as num? ?? 1) > 1 ? '${r['title']} (${r['n']})' : '${r['title']}';
+
+String alertLine(Map<String, dynamic> r, {DateTime? now}) => [
+  if (r['detail'] != null) '${r['detail']}',
+  if (r['since'] != null) 'since ${whenWords('${r['since']}', now: now)}',
+].join(' · ');
+
+/// The faults that deserve a number on the More tab: open requests have their own page.
+int alertCount(List<Map<String, dynamic>> rows) => rows.where((r) => r['level'] != 'info').length;
+
+String _dayWords(Object? day, {DateTime? now}) => dayLabel(DateTime.parse('$day'), now: now);
+
+/// "Fri 1 Mar 2019 to Fri 8 Mar 2019 · Project Factory · paper form". A paper form without a return date is not "still out".
+String loanLine(Map<String, dynamic> r, {DateTime? now}) {
+  final paper = r['source'] == 'archive';
+  return [
+    [
+      r['out_on'] == null ? 'No date' : _dayWords(r['out_on'], now: now),
+      if (r['back_on'] != null) 'to ${_dayWords(r['back_on'], now: now)}' else if (!paper) '(still out)',
+    ].join(' '),
+    if (r['course'] != null) '${r['course']}',
+    if (paper) 'paper form',
+  ].join(' · ');
+}
+
+const loanLimit = 500;
+
+/// "14 loans, 22 units".
+String loanTotals(List<Map<String, dynamic>> rows) {
+  if (rows.isEmpty) return 'Never lent.';
+  final units = rows.fold<num>(0, (sum, r) => sum + (r['qty'] as num));
+  return '${rows.length >= loanLimit ? 'The newest ${rows.length}' : rows.length} loan${rows.length == 1 ? '' : 's'}, $units unit${units == 1 ? '' : 's'}';
+}

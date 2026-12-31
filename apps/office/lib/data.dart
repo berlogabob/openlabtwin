@@ -466,3 +466,13 @@ Future<void> deleteWallSlide(int id) async => await db.from('wall_slides').delet
 
 Future<void> reorderWallSlides(List<int> ids) async =>
     await Future.wait([for (var i = 0; i < ids.length; i++) db.from('wall_slides').update({'position': i}).eq('id', ids[i])]);
+
+/// What is wrong now, one row per fault (view alerts): key, area, level, title, detail, since, n. No names in it.
+Future<List<Rec>> alertRows() => db.from('alerts').select('key,area,level,title,detail,since,n');
+
+/// The loans of an item, or of what left these places, newest first: movements and the checked paper forms.
+Future<List<Rec>> loanHistory({int? itemId, List<int>? placeIds}) {
+  final q = db.from('loan_history').select('source,item_id,asset_id,person_id,qty,course,item_text,out_on,back_on');
+  return (itemId != null ? q.eq('item_id', itemId) : q.inFilter('place_id', placeIds ?? const []))
+      .order('out_on', ascending: false).limit(loanLimit);
+}
