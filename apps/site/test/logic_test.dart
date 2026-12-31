@@ -1,4 +1,5 @@
 // Run: dart test (from apps/site). Calendar asserts are ported 1:1 from iade-lab-schedule/tests/test_calendar.mjs.
+import 'package:site/archive.dart';
 import 'package:site/book.dart';
 import 'package:site/calendar.dart';
 import 'package:site/ideas.dart';
@@ -9,6 +10,18 @@ import 'package:test/test.dart';
 Lesson at(String start, String end, String course) => Lesson(date: '2026-09-17', start: start, end: end, course: course);
 
 void main() {
+  test('archive totals', () {
+    final t = ArchiveTotals.parse('{"loans":16,"units":31,"first_year":2023,"last_year":2024,'
+        '"items":[{"name":"Câmara","loans":6},{"name":"Tripod","loans":5}],"years":[{"year":2023,"loans":10}]}');
+    expect(t.summary, '16 loans · 31 units · 2023–2024');
+    expect(t.years, [(2023, 10)]);
+    expect(t.pick([]), t.items);
+    expect(t.pick(['Tripod']), [('Tripod', 5)]);
+    expect(t.pick(['camara']), [('Câmara', 6)]); // typed text, accents ignored
+    final undated = ArchiveTotals.parse('{"loans":1,"units":1.5,"first_year":null,"last_year":null,"items":[],"years":[]}');
+    expect(undated.summary, '1 loans · 1.5 units');
+  });
+
   test('periods', () {
     expect(periodRange('day', '2026-09-17'), ('2026-09-17', '2026-09-17'));
     expect(periodRange('week', '2026-09-17'), ('2026-09-14', '2026-09-20')); // Thursday -> Mon..Sun

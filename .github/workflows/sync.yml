@@ -27,6 +27,7 @@ jobs:
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+      PUBLIC_ARCHIVE_TOTALS: ${{ vars.PUBLIC_ARCHIVE_TOTALS }} # "1" publishes data/archive.json; unset: off
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
